@@ -7,7 +7,6 @@ Hello, y'all from Lora
 More spacing
 
 Brooklyn
-<<<<<<< HEAD
 "Make some sort of change right now"
 
 Whoooooooo
@@ -28,9 +27,7 @@ Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
 
 Dragon tales Dragon tales 
-=======
 
 "Make some sort of change right now"
 
 another change for brayden
->>>>>>> origin/main

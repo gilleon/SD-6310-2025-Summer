@@ -15,6 +15,14 @@ app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot"});
 });
 
+app.get("/api/game", (req, res) => {
+  res.json({
+    game: "Secret",
+    status: "Unknown",
+    rules: "Each player must guess the secret word",
+  });
+});
+
 // Start the server
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);

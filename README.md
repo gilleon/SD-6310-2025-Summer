@@ -1,6 +1,5 @@
 # SD-6310-2025-Summer
-
-# Stephen is winning 
+ Nic is winning 
 
 Brayden was here
 Tucker Morin

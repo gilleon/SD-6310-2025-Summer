@@ -1,11 +1,13 @@
 # SD-6310-2025-Summer
 
-# Stephen is winning
-
 # 👥 Simple Express Users API
 
 This is a basic Node.js and Express API that provides a single endpoint to retrieve a hard-coded list of users, respsonse in JSON.
 
+### 🔨 Let's build this 🔨
+```yaml
+- 1. Create a new REST endpoint for this backend express app.
+```
 Brayden was here
 Tucker Morin
 Brooklyn

@@ -22,9 +22,7 @@ Yourbranch changes
 Brooklyn
 
 
-
 brayden's branch was here
-
 
 "Make some sort of change right now"
 
@@ -47,8 +45,6 @@ Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
 
 Dragon tales Dragon tales 
-
-
 
 
 brayden's branch deleted stuff

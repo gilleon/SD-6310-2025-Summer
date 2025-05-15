@@ -2,6 +2,9 @@
  Nic is winning 
 
 Brayden was here
+Tucker Morin
+Brooklyn
+"Make some sort of change right now"
 Nico was also here
 Antoine was here
 
@@ -38,6 +41,9 @@ another change for brayden
 
 Gilbert was here
 
+Melekelekemaka is the thing to say on a bright hawaiian christmas day
+that's the island greeting that we bring to you
+from the land where palm trees sway~ 
 
 
 

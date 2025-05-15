@@ -37,3 +37,7 @@ Dragon tales Dragon tales
 another change for brayden
 
 Gilbert was here
+
+Melekelekemaka is the thing to say on a bright hawaiian christmas day
+that's the island greeting that we bring to you
+from the land where palm trees sway~ 

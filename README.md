@@ -4,7 +4,7 @@
 
 # 👥 Simple Express Users API
 
-This is a basic Node.js and Express API that provides a single endpoint to retrieve a hard-coded list of users.
+This is a basic Node.js and Express API that provides a single endpoint to retrieve a hard-coded list of users, respsonse in JSON.
 
 Brayden was here
 Tucker Morin
@@ -24,9 +24,7 @@ More spacing
 Yourbranch changes
 Brooklyn
 
-
 topher branch
-
 
 brayden's branch was here
 
@@ -42,11 +40,9 @@ By the Dawn's early liiiiiiiight
 
 Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
-
 Dragon tales Dragon tales
 
-Dragon tales Dragon tales 
-
+Dragon tales Dragon tales
 
 brayden's branch deleted stuff
 
@@ -97,25 +93,23 @@ S | | | | | | |
 |、˜ 〵  
 じし ˍ,)ノ
 
-|、˜〵          
-じしˍ,)ノ
-
+|、˜ 〵  
+じし ˍ,)ノ
 
 Create new branch Gilbert
 I made a change right here - Antoine Branch
 
-
-     /| _ ╱|、  
+     /| _ ╱|、
     (•̀ㅅ •́)
- ＿ノ ヽ   ノ＼＿ 
+
+＿ノ ヽ ノ＼＿
 /　`/ ⌒Ｙ⌒ Ｙ　 \
 ( 　(三ヽ人　/　 |
 |　ﾉ⌒＼ ￣￣ヽ　 ノ
 ヽ＿＿＿＞､＿＿／
   ｜( 王 ﾉ 〈 
-  /ﾐ`ー---―彡\ 
- | ╰       ╯ )   
- |    /\     |
- |   /   \   |                    
- |   )   (   |              
-
+  /ﾐ`ー---―彡\
+| ╰ ╯ )  
+ | /\ |
+| / \ |  
+ | ) ( |

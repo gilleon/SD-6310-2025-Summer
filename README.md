@@ -12,8 +12,11 @@ Hello, y'all from Lora
 More spacing
 
 Brooklyn
-<<<<<<< HEAD
+
+brayden's branch was here
+
 "Make some sort of change right now"
+
 
 Whoooooooo
 Lives in a pineapple under the sea
@@ -33,7 +36,9 @@ Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
 
 Dragon tales Dragon tales 
-=======
+
+
+brayden's branch deleted stuff
 
 "Make some sort of change right now"
 

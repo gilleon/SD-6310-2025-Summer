@@ -5,11 +5,14 @@ Brayden was here
 Tucker Morin
 Brooklyn
 "Make some sort of change right now"
+Nico was also here
+Antoine was here
 
 Hello, y'all from Lora
 More spacing
 
 Brooklyn
+<<<<<<< HEAD
 "Make some sort of change right now"
 
 Whoooooooo
@@ -30,6 +33,7 @@ Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
 
 Dragon tales Dragon tales 
+=======
 
 "Make some sort of change right now"
 

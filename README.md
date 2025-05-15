@@ -21,7 +21,12 @@ Hello, y'all from Lora
 
 More spacing
 
+Yourbranch changes
 Brooklyn
+
+
+topher branch
+
 
 brayden's branch was here
 
@@ -37,7 +42,11 @@ By the Dawn's early liiiiiiiight
 
 Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
+
 Dragon tales Dragon tales
+
+Dragon tales Dragon tales 
+
 
 brayden's branch deleted stuff
 
@@ -56,6 +65,8 @@ that's the island greeting that we bring to you
 from the land where palm trees sway~
 
 # Can you solve this maze?
+
+```
 
 ==================================================.
 S | | | | | | |
@@ -78,8 +89,33 @@ S | | | | | | |
 | | | | | '=' | .== '== | ====. '=====' ====' | | |
 | | | | | | | E
 '==================================================
+```
 
 ╱|、
 (˚ˎ 。7
+
 |、˜ 〵  
 じし ˍ,)ノ
+
+|、˜〵          
+じしˍ,)ノ
+
+
+Create new branch Gilbert
+I made a change right here - Antoine Branch
+
+
+     /| _ ╱|、  
+    (•̀ㅅ •́)
+ ＿ノ ヽ   ノ＼＿ 
+/　`/ ⌒Ｙ⌒ Ｙ　 \
+( 　(三ヽ人　/　 |
+|　ﾉ⌒＼ ￣￣ヽ　 ノ
+ヽ＿＿＿＞､＿＿／
+  ｜( 王 ﾉ 〈 
+  /ﾐ`ー---―彡\ 
+ | ╰       ╯ )   
+ |    /\     |
+ |   /   \   |                    
+ |   )   (   |              
+

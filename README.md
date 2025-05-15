@@ -1,8 +1,14 @@
 # SD-6310-2025-Summer
- Nic is winning 
+
+Nic is winning
 
 Brayden was here
+
+Brooklyn --testing
+More spacing
+
 Brooklyn
+<<<<<<< HEAD
 "Make some sort of change right now"
 
 Whoooooooo
@@ -23,3 +29,9 @@ Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
 
 Dragon tales Dragon tales 
+=======
+
+"Make some sort of change right now"
+
+another change for brayden
+>>>>>>> origin/main

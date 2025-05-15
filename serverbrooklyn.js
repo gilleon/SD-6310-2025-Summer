@@ -2,6 +2,7 @@ const express = require("express");
 const app = express();
 const cors = require("cors");
 app.use(cors());
+//END POINT TO GET USERS
 
 app.use(express.json());
 

@@ -1,5 +1,6 @@
 # SD-6310-2025-Summer
- Nic is winning 
+
+# Stephen is winning 
 
 Brayden was here
 Tucker Morin
@@ -8,12 +9,22 @@ Brooklyn
 Nico was also here
 Antoine was here
 
+
+TOPHER WAS HERE
+
+Brooklyn --testing
+
 Hello, y'all from Lora
+
 More spacing
 
 Brooklyn
 
+
+brayden's branch was here
+
 "Make some sort of change right now"
+
 
 Whoooooooo
 Lives in a pineapple under the sea
@@ -34,12 +45,55 @@ Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
 Dragon tales Dragon tales 
 
+
+brayden's branch deleted stuff
+
+
 "Make some sort of change right now"
+
 
 another change for brayden
 
+
+another change for brayden
+
+
 Gilbert was here
+
 
 Melekelekemaka is the thing to say on a bright hawaiian christmas day
 that's the island greeting that we bring to you
 from the land where palm trees sway~ 
+
+
+
+# Can you solve this maze?
+==================================================.
+S       |           |       |       |   |   |     |
+.=====. '=====. | | '==== | '==== | | | | | '=. ==|
+| |   |       | | |       |       | | |   |   |   |
+| | | '=====. '=| '===============| | |=====. '== |
+|   |   |   |   |   |   |         |   |     |     |
+| ==| | | | '=. '== | | | ====. =========== '==== |
+|   | |   |   |     | | |     |               |   |
+|== | |== |=========| | '=. .==== .=========. | ==|
+|   | |   |         | |   | |     |         | |   |
+| ==| | ==| ======= | |== | | .====== | .===' '=. |
+|   | |   |   |     | |   | | |       | |       | |
+|===' |=. |=. | .===| | ==' | '===. ==+=' ======' |
+|     | | | | | |   | |     |     |   |       |   |
+| ====| | | | | | | | |=====+==== | | | ======' .=|
+|     |     | |   |   |     |     | |     |     | |
+| .=. |===. | |=======' .== | ====' '=====' .===| |
+| | | |   | | |     |   |   |   |     |     |   | |
+| | | | | '=' | .== '== | ====. '=====' ====' | | |
+|   |   |       |       |     |               |   E
+'==================================================
+
+
+
+ ╱|、
+(˚ˎ 。7
+|、˜〵          
+じしˍ,)ノ
+

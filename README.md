@@ -3,9 +3,7 @@
 
 Brayden was here
 
-<<<<<<< HEAD
 Hello, y'all from Lora
-=======
 More spacing
 
 Brooklyn
@@ -13,4 +11,3 @@ Brooklyn
 "Make some sort of change right now"
 
 another change for brayden
->>>>>>> origin/main

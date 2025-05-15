@@ -10,6 +10,11 @@ app.get('/', (req, res) => {
   res.send('Hello, World!');
 });
 
+// Route to confirm tea pot
+app.get("/confirm-teapot", (req, res) => {
+  res.status(418).json({ message: "You are in fact, a tea-pot"});
+});
+
 // Start the server
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);

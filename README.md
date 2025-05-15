@@ -37,3 +37,8 @@ Dragon tales Dragon tales
 another change for brayden
 
 Gilbert was here
+
+ ╱|、
+(˚ˎ 。7
+|、˜〵          
+じしˍ,)ノ

@@ -1,13 +1,12 @@
 # SD-6310-2025-Summer
-
-Nic is winning
+ Nic is winning 
 
 Brayden was here
 Tucker Morin
 Brooklyn
 "Make some sort of change right now"
 
-Brooklyn --testing
+Hello, y'all from Lora
 More spacing
 
 Brooklyn

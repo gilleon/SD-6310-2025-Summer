@@ -23,6 +23,11 @@ app.get("/api/game", (req, res) => {
   });
 });
 
+// New endpoint from Stephen
+app.get('/api/status', (req, res) => {
+  res.json({ status: 'active', timestamp: new Date().toISOString() });
+});
+
 // Start the server
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);

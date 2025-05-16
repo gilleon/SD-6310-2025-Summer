@@ -8,7 +8,7 @@ Brooklyn
 "Make some sort of change right now"
 Nico was also here
 Antoine was here
-
+◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈⁘◈
 
 TOPHER WAS HERE
 
@@ -20,7 +20,7 @@ More spacing
 
 Brooklyn
 
-
+╰┈➤┈┈╰┈➤┈┈╰┈➤┈┈╰┈➤┈┈╰┈➤┈┈╰┈➤┈┈
 brayden's branch was here
 
 "Make some sort of change right now"
@@ -38,7 +38,7 @@ All by my-seellfffff
 Jooooosé Can you seeeeeeee
 By the Dawn's early liiiiiiiight 
 
-
+∿∿∿∿∿∿∿∿∿∿|||||∿∿∿∿∿∿∿∿∿∿|||||
 
 Mamaaaaaa oooooohh ohhhhhhhhhhhh
 
@@ -50,7 +50,7 @@ brayden's branch deleted stuff
 
 
 "Make some sort of change right now"
-
+~|~|~|~|~|~|~|~|~|~|◇|~|~|~|~|~|~|~|~|~|◇|~|~|~|~|~|~|~|~|~|
 
 another change for brayden
 

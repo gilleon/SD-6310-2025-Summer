@@ -115,3 +115,12 @@ I made a change right here - Antoine Branch
  | /\ |
 | / \ |  
  | ) ( |
+
+
+New REST Endpoint PR:
+
+[link to merged PR]
+
+New README.md Changes PR:
+
+[link to merged PR]

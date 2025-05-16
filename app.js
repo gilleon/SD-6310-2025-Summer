@@ -23,6 +23,32 @@ app.get("/api/game", (req, res) => {
   });
 });
 
+// New endpoint from Stephen
+app.get('/api/status', (req, res) => {
+  res.json({ status: 'active', timestamp: new Date().toISOString() });
+});
+
+// Endpoint from Lora
+app.get('/api/fortune-cookie', (req, res) => {
+  const fortunes = [
+    "You will debug on the first try today... just kidding.",
+    "A mysterious pull request will appear in your future.",
+    "The code you seek has been in your git stash all along.",
+    "Your next commit will break production in a spectacular way.",
+    "A cup of coffee prevents three hours of debugging.",
+    "Your merge conflicts are actually trying to tell you something.",
+    "The bug isn't in your code—it's in your understanding of the requirements."
+  ];
+  
+  const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+  
+  res.json({ 
+    message: "Your developer fortune:", 
+    fortune: randomFortune,
+    luckNumber: Math.floor(Math.random() * 42) + 1
+  });
+});
+
 // Start the server
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);

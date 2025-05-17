@@ -73,7 +73,8 @@ app.get('/api/quote', (req, res) => {
       message: "Your developer quote:", 
       quote: randomQuote
     });
-  });  
+});
+
 
 // Start the server
 app.listen(port, () => {

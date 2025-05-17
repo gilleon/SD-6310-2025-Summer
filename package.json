@@ -1,23 +1,16 @@
 {
-  "name": "sd-6310-2025-summer",
+  "name": "hello-world-express",
   "version": "1.0.0",
-  "description": "# Stephen is winning",
+  "description": "A simple Hello World Express application",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/UTT-Connole/SD-6310-2025-Summer.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/UTT-Connole/SD-6310-2025-Summer/issues"
-  },
-  "homepage": "https://github.com/UTT-Connole/SD-6310-2025-Summer#readme",
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
   }
 }

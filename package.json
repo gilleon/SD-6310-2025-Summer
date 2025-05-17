@@ -1,0 +1,23 @@
+{
+  "name": "sd-6310-2025-summer",
+  "version": "1.0.0",
+  "description": "# Stephen is winning",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UTT-Connole/SD-6310-2025-Summer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/UTT-Connole/SD-6310-2025-Summer/issues"
+  },
+  "homepage": "https://github.com/UTT-Connole/SD-6310-2025-Summer#readme",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

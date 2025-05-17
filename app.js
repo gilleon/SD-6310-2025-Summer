@@ -62,3 +62,27 @@ app.get('/api/fortune-cookie', (req, res) => {
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
+
+
+//Spirit animal
+app.get("/api/spirit-animal", (req, res) => {
+  const animals = [
+    "otter",
+    "sloth",
+    "red panda",
+    "raven",
+    "capybara",
+    "honey badger",
+    "koala",
+    "octopus",
+    "fox",
+    "pangolin"
+  ];
+
+  const randomAnimal = animals[Math.floor(Math.random() * animals.length)];
+
+  res.json({
+    spiritAnimal: randomAnimal,
+    message: `You are a ${randomAnimal}!`
+  });
+});

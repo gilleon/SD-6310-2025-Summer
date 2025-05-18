@@ -58,7 +58,7 @@ app.get('/api/fortune-cookie', (req, res) => {
   });
 });
 
-//Endpoint from Nico
+//Endpoint from Nico *
 app.get('/api/quote', (req, res) => {
     const quotes = [
       "Code is like humor. When you have to explain it, it’s bad.",

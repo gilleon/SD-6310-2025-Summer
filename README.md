@@ -131,3 +131,15 @@ Response:
 {
   "message": "Hello from summer endpoint"
 }
+
+
+Tucker Endpoint:
+
+- **GET /api/ping**  
+  **New!**  
+  Returns JSON:
+  ```json
+  {
+    "message": "pong",
+    "timestamp": "2025-05-19T14:23:42.123Z"
+  }

@@ -109,3 +109,8 @@ app.get("/api/spirit-animal", (req, res) => {
     message: `You are a ${randomAnimal}!`
   });
 });
+
+// Tucker ENDPOINT: GET /api/ping
+app.get("/api/ping", function(req, res) {
+  res.json({message: "pong", timestamp: new Date().toISOString() });
+})

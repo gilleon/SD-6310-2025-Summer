@@ -75,6 +75,11 @@ app.get('/api/quote', (req, res) => {
     });
 });
 
+// New endpoint from Gilbert
+app.get('/api/hello', (req, res) => {
+  res.json({ message: 'Hello from summer endpoint' });
+});
+
 
 // Start the server
 app.listen(port, () => {

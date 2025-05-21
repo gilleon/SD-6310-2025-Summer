@@ -2,7 +2,6 @@ import cors from "cors";
 import express from "express";
 
 const app = express();
-const port = process.env.PORT || 3000;
 
 let corsOptions = {
   origin: "*",
@@ -13,7 +12,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 
 app.get("/", (req, res) => {
-  res.send("Hello, World!");
+  res.json({ message: "Hello World!" });
 });
 
 // Route to confirm tea pot
@@ -87,11 +86,6 @@ app.get("/api/hello", (req, res) => {
   res.json({ message: "Hello from summer endpoint" });
 });
 
-// Start the server
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
-});
-
 //Spirit animal
 app.get("/api/spirit-animal", (req, res) => {
   const animals = [
@@ -114,3 +108,5 @@ app.get("/api/spirit-animal", (req, res) => {
     message: `You are a ${randomAnimal}!`,
   });
 });
+
+export default app;

@@ -6,6 +6,9 @@ import express from "express";
 
 const app = express();
 
+import gameRouter from "./routes/gameroutes.js"
+import gameAssetRouter from "./routes/gameassetroutes.js"
+
 app.use(express.json());
 
 // Allow any website to access this API
@@ -37,6 +40,11 @@ app.get("/users", (request, response) => {
   response.json(users);
 });
 
+// Antoine's Endpoints
+app.use('/api/games', gameRouter)
+app.use('/api/gameassets', gameAssetRouter)
+
+//Listings Endpoint
 app.get("/listings", (request, response) => {
   const listings = [
     {
@@ -102,14 +110,6 @@ app.get("/listings", (request, response) => {
     },
   ];
   response.json(listings);
-});
-
-app.get("/api/game", (req, res) => {
-  res.json({
-    game: "Secret",
-    status: "Unknown",
-    rules: "Each player must guess the secret word",
-  });
 });
 
 // =====================================================================

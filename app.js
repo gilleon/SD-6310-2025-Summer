@@ -29,8 +29,6 @@ app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });
 
-// =====================================================================
-//get users route
 app.get("/users", (request, response) => {
   const users = [
     { id: 1, name: "Jane Doe" },

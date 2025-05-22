@@ -23,8 +23,4 @@ app.get("/users", (request, response) => {
   ];
   response.json(users);
 });
-
-// Start the server
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
-});
+export default app;

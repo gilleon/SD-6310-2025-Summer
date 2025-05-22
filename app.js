@@ -44,6 +44,74 @@ app.get("/users", (request, response) => {
 app.use('/api/games', gameRouter)
 app.use('/api/gameassets', gameAssetRouter)
 
+//Listings Endpoint
+app.get("/listings", (request, response) => {
+  const listings = [
+    {
+      id: 1,
+      title: "Mountain Bike",
+      price: "$120",
+      description: "Great for trails and rugged terrain.",
+    },
+    {
+      id: 2,
+      title: "Kayak Rental",
+      price: "$40",
+      description: "Single-person kayak for day-long river adventures.",
+    },
+    {
+      id: 3,
+      title: "Tent - 2 Person",
+      price: "$25",
+      description: "Lightweight and easy to set up.",
+    },
+    {
+      id: 4,
+      title: "Snowboard",
+      price: "$50",
+      description:
+        "All-mountain board suitable for beginners and intermediates.",
+    },
+    {
+      id: 5,
+      title: "Climbing Gear Set",
+      price: "$75",
+      description: "Includes harness, shoes, and chalk bag.",
+    },
+    {
+      id: 6,
+      title: "Camping Stove",
+      price: "$15",
+      description: "Portable gas stove with adjustable flame.",
+    },
+    {
+      id: 7,
+      title: "Fishing Rod",
+      price: "$18",
+      description: "Telescoping rod perfect for lake or river fishing.",
+    },
+    {
+      id: 8,
+      title: "Stand-Up Paddleboard",
+      price: "$60",
+      description: "Stable and beginner-friendly.",
+    },
+    {
+      id: 9,
+      title: "Backpacking Pack",
+      price: "$35",
+      description: "60L pack with hydration sleeve and rain cover.",
+    },
+    {
+      id: 10,
+      title: "Hiking Poles",
+      price: "$12",
+      description: "Collapsible poles with adjustable height.",
+    },
+  ];
+  response.json(listings);
+});
+
 // =====================================================================
 // New endpoint from Stephen
 app.get("/api/status", (req, res) => {
@@ -123,7 +191,7 @@ app.get("/api/spirit-animal", (req, res) => {
 
 // =====================================================================
 // Endpoint Alannah
-app.get('/api/bighelp', (req, res) => {
+app.get("/api/bighelp", (req, res) => {
   const sarcasm = [
     "Wouldn't you like to know?",
     "Yes. But can you handle the truth?",
@@ -145,7 +213,7 @@ app.get('/api/bighelp', (req, res) => {
     "Why are you asking me?",
     "Just follow the blue dot. And don't ask me again.",
     "Oh no, you're wrong. I'm not answering that again.",
-    "No. It's not oging to work out, and I am being sarcastic."
+    "No. It's not oging to work out, and I am being sarcastic.",
   ];
 
   const therapy = [
@@ -173,7 +241,7 @@ app.get('/api/bighelp', (req, res) => {
     "That's a very... human response.",
     "Can you sit with the discomfort without inviting it to move in?",
     "Mmm. Yes, we love a metaphorical spiral.",
-    "What would happen if we unpack that but don't fold it yet?"
+    "What would happen if we unpack that but don't fold it yet?",
   ];
 
   const confuciusSay = [
@@ -209,7 +277,7 @@ app.get('/api/bighelp', (req, res) => {
     "A cracked bell still rings -- especially at inconvenient times.",
     "Don't ask what time it is -- ask if time is even invited.",
     "To know the way is to forget the shoes entirely.",
-    "Your next step may be a mataphor. Tread poetically."
+    "Your next step may be a mataphor. Tread poetically.",
   ];
 
   const encouragement = [
@@ -232,7 +300,7 @@ app.get('/api/bighelp', (req, res) => {
     "Even if it's messy, you're still moving forward.",
     "You got this!",
     "YAAAS QUEEN!",
-    ""
+    "",
   ];
 
   const tech = [
@@ -242,7 +310,7 @@ app.get('/api/bighelp', (req, res) => {
     "Hmm, works on my machine.",
     "Just clear your cache. That fixes everything.",
     "The bug is sentient now. Please be nice to it.",
-    "Honestly, it's probably a semicolon."
+    "Honestly, it's probably a semicolon.",
   ];
 
   const chaotic = [
@@ -251,7 +319,7 @@ app.get('/api/bighelp', (req, res) => {
     "Fake it 'til you forget you're faking it.",
     "Never understimate the power of snacks.",
     "Buy the glitter. You'll figure out why later.",
-    "Ask forgiveness, not permission... unless it's legal stuff."
+    "Ask forgiveness, not permission... unless it's legal stuff.",
   ];
 
   const wConfidence = [
@@ -259,7 +327,7 @@ app.get('/api/bighelp', (req, res) => {
     "Your vibe is legally unbeatable.",
     "You contain multitudes. One of them probably knows what to do.",
     "Mistakes? No. That was jazz coding.",
-    "If nothing else, your aura is immaculate."
+    "If nothing else, your aura is immaculate.",
   ];
 
   const prophetic = [
@@ -267,7 +335,7 @@ app.get('/api/bighelp', (req, res) => {
     "The snacks will run out when you least expect it.",
     "Your next breakthrough comes with a side of regret.",
     "Someone is about to email you 'just checking in' -- brace yourself.",
-    "Today you will remember something you forgot to do last week."
+    "Today you will remember something you forgot to do last week.",
   ];
 
   const wisdom = [
@@ -299,31 +367,31 @@ app.get('/api/bighelp', (req, res) => {
     "Wanderers find what seekers overlook.",
     "The stars aren't distant -- they're just shy.",
     "A crown weighs less than a grudge.",
-    "True magic? A warm cloak and someone who waits for you."
+    "True magic? A warm cloak and someone who waits for you.",
   ];
 
-
   const categories = [
-    sarcasm, 
-    therapy, 
-    confuciusSay, 
-    encouragement, 
-    tech, 
-    chaotic, 
-    wConfidence, 
-    prophetic, 
-    wisdom
+    sarcasm,
+    therapy,
+    confuciusSay,
+    encouragement,
+    tech,
+    chaotic,
+    wConfidence,
+    prophetic,
+    wisdom,
   ];
 
   // Get a category
-  const responseArray = categories[Math.floor(Math.random() * categories.length)];
+  const responseArray =
+    categories[Math.floor(Math.random() * categories.length)];
 
   // Random item
   const help = responseArray[Math.floor(Math.random() * responseArray.length)];
 
-  res.json({ 
+  res.json({
     response: help,
-    message: "You're welcome :)"
+    message: "You're welcome :)",
   });
 });
 

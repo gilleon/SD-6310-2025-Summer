@@ -22,3 +22,28 @@ describe("GET /users", () => {
     }
   });
 });
+
+describe("GET /listings", () => {
+  test("returns 200", () => {
+    return request(app).get("/listings").expect(200);
+  });
+
+  test("each user has required fields", async () => {
+    const response = await request(app).get("/listings");
+    for (const item of response.body) {
+      expect(item).toHaveProperty("id");
+      expect(item).toHaveProperty("title");
+      expect(item).toHaveProperty("price");
+      expect(item).toHaveProperty("description");
+    }
+  });
+  test("each listing has correct data types", async () => {
+    const response = await request(app).get("/listings");
+    for (const item of response.body) {
+      expect(typeof item.id).toBe("number");
+      expect(typeof item.title).toBe("string");
+      expect(typeof item.price).toBe("string");
+      expect(typeof item.description).toBe("string");
+    }
+  });
+});

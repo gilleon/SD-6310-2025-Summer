@@ -3,4 +3,5 @@ function sum(a, b) {
     b = parseInt(b);
   return a + b;
 }
-module.exports = sum;
+
+export default sum;

@@ -8,6 +8,7 @@ const app = express();
 
 import gameRouter from "./routes/gameroutes.js"
 import gameAssetRouter from "./routes/gameassetroutes.js"
+import categories from "./categories.js";
 
 app.use(express.json());
 
@@ -192,186 +193,6 @@ app.get("/api/spirit-animal", (req, res) => {
 // =====================================================================
 // Endpoint Alannah
 app.get("/api/bighelp", (req, res) => {
-  const categories = {
-    sarcasm: [ 
-      "Wouldn't you like to know?",
-      "Yes. But can you handle the truth?",
-      "How about NO? And maybe don't ask again.",
-      "Great question! Now go ask someone else.",
-      "Definitely probably. Or maybe probably definitely. Don't rely on that.",
-      "As likely as I'm a dinosaur.",
-      "The butler did it. Duh.",
-      "That sounds like a question for a crystal ball.",
-      "Google it.",
-      "Do I look like a wizard to you?",
-      "I'll see what I can do. Eventually.",
-      "If it doesn't work, you probably messed it up.",
-      "Have you tried turning it off and back on again?",
-      "Don't count on it. I'm not guaranteeing anything.",
-      "Outlook not so good. Unless you change your attitude.",
-      "My sources say no, but I might be lying.",
-      "You're probably just gonna get it wrong anyway, so I'll just skip that part.",
-      "Why are you asking me?",
-      "Just follow the blue dot. And don't ask me again.",
-      "Oh no, you're wrong. I'm not answering that again.",
-      "No. It's not oging to work out, and I am being sarcastic.",
-    ],
-
-    therapy: [
-      "How does that make you feel?",
-      "That's interesting.",
-      "Tell me more about that.",
-      "What do you think that means?",
-      "Hmm",
-      "Where do you think that's coming from?",
-      "It sounds like there's a lot going on.",
-      "And how are you handling that?",
-      "There's no right or wrong here.",
-      "It's okay to feel that way.",
-      "That must be hard.",
-      "Do you notice any patterns?",
-      "What would it be like if things were different?",
-      "Let's just sit with that for a moment.",
-      "That's something we can keep exploring.",
-      "You're the expert on your own experience.",
-      "Let's just... notice that.",
-      "What does your inner cactus say about that?",
-      "We're not trying to solve this. We're just being with it.",
-      "Have you tried breathing at it?",
-      "Let's hold space... for ambiguity.",
-      "That's a very... human response.",
-      "Can you sit with the discomfort without inviting it to move in?",
-      "Mmm. Yes, we love a metaphorical spiral.",
-      "What would happen if we unpack that but don't fold it yet?",
-    ],
-
-    confuciusSay: [
-      "Time moves forward, but the heart remembers sideways.",
-      "The river does not rush, yet it always arrives.",
-      "What you seek is often seeking the version of you that no longer seeks.",
-      "Even the moon forgets it is full sometimes.",
-      "A closed door is still a part of the house.",
-      "When the winds change, adjust your eyebrows.",
-      "The tree that bends hears more secrets.",
-      "Silence often says what words can only whisper.",
-      "Not all who wander are wondering why they wander.",
-      "A candle loses nothing by lighting the darkness, unless it is windy.",
-      "To be still is not to be silent, but to let the moment speak first.",
-      "One cannot pour tea from a cup that is imagining it's already poured.",
-      "The path reveals itself to those who keep walking with their eyes metaphorically open.",
-      "Sometimes the answer is just a better question in disguise.",
-      "Clouds may block the sun, but they also make it moody.",
-      "A pebble in your shoe teaches more than a mountain under your feet.",
-      "The journey of a thousand steps begins with a misplaced sock.",
-      "Let go, but also hold gently -- like a slippery frog of truth.",
-      "The reflection is not the water, and yet the water knows.",
-      "Sometimes the detour was the map.",
-      "When the spoon bends, ask if it ever truly held soup.",
-      "You can only chase the wind until it remembers it was chasing you.",
-      "The fruit ripens, but the basket waits in silence.",
-      "Light travels fastest, except when you're not looking.",
-      "A whisper lost in the canyon may still echo in the soup.",
-      "Even the mirror has doubts at midnight.",
-      "The owl hoots, but the mouse does not attend.",
-      "You cannot hold the ocean, but you can name the puddle.",
-      "Those who seek balance must first trip with intention.",
-      "A cracked bell still rings -- especially at inconvenient times.",
-      "Don't ask what time it is -- ask if time is even invited.",
-      "To know the way is to forget the shoes entirely.",
-      "Your next step may be a mataphor. Tread poetically.",
-    ],
-
-    encouragement: [
-      "You're doing better than you think.",
-      "This is all part of it.",
-      "You've come so far, even if it doesn't feel like it.",
-      "There is no wrong way to grow.",
-      "Trust that you're where you're supposed to be.",
-      "You're holding a lot -- and you're still here.",
-      "Whatever happens next, you'll meet it with exactly what you need.",
-      "This season is teaching you something -- even if you don't know what yet.",
-      "You're not behind -- you're on a path that's just yours.",
-      "It's okay not to have it all figured out.",
-      "Clarity comes later. Keep going anyway.",
-      "You're allowed to be proud of surviving things no one else saw.",
-      "Rest is productive too.",
-      "You don't have to know the destination to keep walking.",
-      "The you that you're becoming is already rooting for you.",
-      "Your pace is still progress.",
-      "Even if it's messy, you're still moving forward.",
-      "You got this!",
-      "YAAAS QUEEN!",
-      "",
-    ],
-
-    tech: [
-      "Have you tried screaming into the void?",
-      "It worked yesterday...",
-      "This is a known feature.",
-      "Hmm, works on my machine.",
-      "Just clear your cache. That fixes everything.",
-      "The bug is sentient now. Please be nice to it.",
-      "Honestly, it's probably a semicolon.",
-    ],
-
-    chaotic: [
-      "Say yes, then Google it.",
-      "Fight your inner demons. Or bribe them. Whichever is faster.",
-      "Fake it 'til you forget you're faking it.",
-      "Never understimate the power of snacks.",
-      "Buy the glitter. You'll figure out why later.",
-      "Ask forgiveness, not permission... unless it's legal stuff.",
-    ],
-
-    wConfidence: [
-      "You are absolutely crushing it, in some dimension.",
-      "Your vibe is legally unbeatable.",
-      "You contain multitudes. One of them probably knows what to do.",
-      "Mistakes? No. That was jazz coding.",
-      "If nothing else, your aura is immaculate.",
-    ],
-
-    prophetic: [
-      "Beware the printer on the full moon.",
-      "The snacks will run out when you least expect it.",
-      "Your next breakthrough comes with a side of regret.",
-      "Someone is about to email you 'just checking in' -- brace yourself.",
-      "Today you will remember something you forgot to do last week.",
-    ],
-
-    wisdom: [
-      "Gold is heavy, but mushrooms are free.",
-      "Only fools rush into dragon caves. And heros. So, choose wisely.",
-      "The forest remembers debts.",
-      "Roll for insight. You'll need it.",
-      "Don't trust a wizard who's too clean.",
-      "Take the weird road. It has better snacks.",
-      "If the sword hums, maybe don't touch it.",
-      "The moon sees your secret, and she is amused.",
-      "Ask the goblins nicely. They love that.",
-      "Nat 1. That's okay, regroup and try again.",
-      "All maps lie -- but some lie more creatively.",
-      "A potion made in haste rarely goes to waste... it just mutates a bit.",
-      "The tavern knows more than the king.",
-      "Never duel someone who names their blade.",
-      "The party may be lost, but the snacks are intact!",
-      "You'll know it's the right door because it creaks ominously.",
-      "The prophecy is vague on purpose. Prophets are like that.",
-      "Yes, the cat is magical. No, you still cannot pet it.",
-      "The coin you dropped is the price of your next lesson.",
-      "Even cursed scrolls have feelings.",
-      "You have a +3 charisma today. Use it wisely.",
-      "It's not a trap. It's a test. The difference is paperwork.",
-      "When in doubt, follow the butterflies.",
-      "A dragon owes no one an explanation.",
-      "If the bread sings, it's either enchanted or deeply haunted.",
-      "Wanderers find what seekers overlook.",
-      "The stars aren't distant -- they're just shy.",
-      "A crown weighs less than a grudge.",
-      "True magic? A warm cloak and someone who waits for you.",
-    ]
-  };
-
   // Get selected category
   const { category } = req.query;
 
@@ -388,19 +209,20 @@ app.get("/api/bighelp", (req, res) => {
   const help = selectedCategory[Math.floor(Math.random() * selectedCategory.length)];
 
   const exitMessages = [
-  "The orb has spoken.",
-  "May the bugs be ever in your favor.",
-  "That’s what the vibes say, anyway.",
-  "Response generated. Interpret wisely.",
-  "Caution: emotional side effects may apply.",
-];
+    "The orb has spoken.",
+    "May the bugs be ever in your favor.",
+    "That’s what the vibes say, anyway.",
+    "Response generated. Interpret wisely.",
+    "Caution: emotional side effects may apply.",
+  ];
 
-const message = exitMessages[Math.floor(Math.random() * exitMessages.length)];
+  const message = exitMessages[Math.floor(Math.random() * exitMessages.length)];
 
-res.json({
-  response: help,
-  message,
+  res.json({
+    response: help,
+    message,
   });
+
 });
 
 

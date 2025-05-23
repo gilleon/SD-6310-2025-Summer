@@ -89,7 +89,7 @@ app.get("/api/quote", (req, res) => {
   const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
 
   res.json({
-    message: "Your developer quote:",
+    message: "Random Dev quote:",
     quote: randomQuote,
   });
 });

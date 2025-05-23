@@ -94,31 +94,6 @@ S | | | | | | |
 | | | | | | | E
 '==================================================
 ```
-
-╱|、
-(˚ˎ 。7
-|、˜ 〵  
-じし ˍ,)ノ
-
-Create new branch Gilbert
-I made a change right here - Antoine Branch
-
-     /| _ ╱|、
-    (•̀ㅅ •́)
- ＿ノ ヽ   ノ＼＿
-/　`/ ⌒Ｙ⌒ Ｙ　 \
-( 　(三ヽ人　/　 |
-|　ﾉ⌒＼ ￣￣ヽ　 ノ
-ヽ＿＿＿＞､＿＿／
-  ｜( 王 ﾉ 〈 
-  /ﾐ`ー---―彡\
-  | ╰      ╯ )  
-  |   /\     |
-  |  /  \    |  
-  |  )   (   |
-
-
-
 Topher is not artistic here is a smiley face :)
 
 ### New API Endpoint

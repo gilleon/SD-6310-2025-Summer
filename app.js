@@ -410,10 +410,8 @@ app.get("/api/color", (req, res) => {
 
 // =====================================================================
 // Book recommendation endpoint
-// app.use("/api/books", booksRouter);
 // =====================================================================
 
-app.use(express.json());
 app.use("/api/books", booksRouter);
 
 export default app;

@@ -8,6 +8,7 @@ const app = express();
 
 import gameRouter from "./routes/gameroutes.js"
 import gameAssetRouter from "./routes/gameassetroutes.js"
+import booksRouter from "./routes/books.js"
 
 app.use(express.json());
 
@@ -406,5 +407,11 @@ app.get("/api/color", (req, res) => {
 
   res.json({ color: randomColor });
 });
+
+// =====================================================================
+// Book recommendation endpoint
+// =====================================================================
+
+app.use("/api/books", booksRouter);
 
 export default app;

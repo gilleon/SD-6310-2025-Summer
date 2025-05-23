@@ -132,6 +132,17 @@ Response:
   "message": "Hello from summer endpoint"
 }
 
+# 📚 Book Recommendations API
+
+This is a simple Express-based REST API that provides book recommendations by genre. It includes a `/api/books/recommendations` endpoint and Jest tests to verify the behavior.
+
+---
+
+## ✨ Features
+
+- Returns a filtered list of books by genre
+- Validates required query parameters
+- Includes Jest integration tests using Supertest
 
 Daffodil Alannah
                 _..

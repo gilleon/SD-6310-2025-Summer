@@ -8,6 +8,7 @@ const app = express();
 
 import gameRouter from "./routes/gameroutes.js"
 import gameAssetRouter from "./routes/gameassetroutes.js"
+import booksRouter from "./routes/books.js"
 import categories from "./categories.js";
 
 app.use(express.json());
@@ -155,7 +156,7 @@ app.get("/api/quote", (req, res) => {
   const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
 
   res.json({
-    message: "Your developer quote:",
+    message: "Random Dev quote:",
     quote: randomQuote,
   });
 });
@@ -224,6 +225,24 @@ app.get("/api/bighelp", (req, res) => {
   });
 
 });
+
+// Stephen's Random Color Endpoint
+app.get("/api/color", (req, res) => {
+  const colors = [
+    "#FF6B35", "#007BA7", "#228B22", "#6A0DAD", 
+    "#FF1493", "#F7931E", "#40E0D0", "#32CD32"
+  ];
+
+  const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+  res.json({ color: randomColor });
+});
+
+// =====================================================================
+// Book recommendation endpoint
+// =====================================================================
+
+app.use("/api/books", booksRouter);
 
 
 

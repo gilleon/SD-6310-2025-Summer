@@ -303,6 +303,32 @@ app.get("/api/color", (req, res) => {
   res.json({ color: randomColor });
 });
 
+
+//Topher new random mood endpoint
+app.get("/api/mood", (req, res) => {
+  const moods = [
+    "feeling like a caffeinated squirrel",
+    "on a cloud made of procrastination",
+    "staring into the void with purpose",
+    "glitching elegantly",
+    "emotionally buffering",
+    "vibing between tabs",
+    "running on debug mode",
+    "craving validation and noodles",
+  ];
+
+  const emojis = ["😎", "🧠", "☕", "🌀", "🐢", "🤖", "🔥", "🌈", "🌪️", "💻"];
+
+  const randomMood = moods[Math.floor(Math.random() * moods.length)];
+  const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+
+  res.json({
+    emoji: randomEmoji,
+    mood: randomMood,
+  });
+});
+
+
 // =====================================================================
 // Book recommendation endpoint
 // =====================================================================
@@ -314,6 +340,7 @@ app.use("/api/books", booksRouter);
 // =============================================================================================
 // =============================================================================================
 // =============================================================================================
+
 
 export default app;
 

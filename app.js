@@ -10,6 +10,7 @@ import gameRouter from "./routes/gameroutes.js"
 import gameAssetRouter from "./routes/gameassetroutes.js"
 import booksRouter from "./routes/books.js"
 import categories from "./categories.js";
+import climbingRouter from "./routes/climbing.js"
 
 app.use(express.json());
 
@@ -121,7 +122,9 @@ app.get("/api/status", (req, res) => {
 });
 
 // =====================================================================
-// Endpoint from Lora
+// Endpoints from Lora
+app.use("/api", climbingRouter);
+// =====================================================================
 app.get("/api/fortune-cookie", (req, res) => {
   const fortunes = [
     "You will debug on the first try today... just kidding.",

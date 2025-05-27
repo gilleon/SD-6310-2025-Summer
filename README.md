@@ -94,31 +94,6 @@ S | | | | | | |
 | | | | | | | E
 '==================================================
 ```
-
-╱|、
-(˚ˎ 。7
-|、˜ 〵  
-じし ˍ,)ノ
-
-Create new branch Gilbert
-I made a change right here - Antoine Branch
-
-     /| _ ╱|、
-    (•̀ㅅ •́)
- ＿ノ ヽ   ノ＼＿
-/　`/ ⌒Ｙ⌒ Ｙ　 \
-( 　(三ヽ人　/　 |
-|　ﾉ⌒＼ ￣￣ヽ　 ノ
-ヽ＿＿＿＞､＿＿／
-  ｜( 王 ﾉ 〈 
-  /ﾐ`ー---―彡\
-  | ╰      ╯ )  
-  |   /\     |
-  |  /  \    |  
-  |  )   (   |
-
-
-
 Topher is not artistic here is a smiley face :)
 
 ### New API Endpoint
@@ -132,6 +107,17 @@ Response:
   "message": "Hello from summer endpoint"
 }
 
+# 📚 Book Recommendations API
+
+This is a simple Express-based REST API that provides book recommendations by genre. It includes a `/api/books/recommendations` endpoint and Jest tests to verify the behavior.
+
+---
+
+## ✨ Features
+
+- Returns a filtered list of books by genre
+- Validates required query parameters
+- Includes Jest integration tests using Supertest
 
 Daffodil Alannah
                 _..

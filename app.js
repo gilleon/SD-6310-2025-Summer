@@ -306,6 +306,10 @@ app.get("/api/color", (req, res) => {
   res.json({ color: randomColor });
 });
 
+app.post("/api/color", (req, res) => {
+  res.status(405).json({ error: "Method Not Allowed" });
+})
+
 
 //Topher new random mood endpoint
 app.get("/api/mood", (req, res) => {

@@ -148,7 +148,7 @@ app.get("/api/fortune-cookie", (req, res) => {
 //Endpoint from Nico *
 app.get("/api/quote", (req, res) => {
   const quotes = [
-    "Code is like humor. When you have to explain it, it’s bad.",
+    "Code is like humor. When you have to explain it, it's bad.",
     "There are only two hard things in computer science: cache invalidation and naming things.",
     "In the end, software is about people.",
     "The best way to predict the future is to invent it.",
@@ -163,37 +163,24 @@ app.get("/api/quote", (req, res) => {
   });
 });
 
-// =====================================================================
-// New endpoint from Ike
 app.get("/api/trivia", async (req, res) => {
-  // Set initial status to 200
   let status = 200;
-  let data = {}; // Empty data for JSON res
+  let data = {};
 
   try {
-    // Get number of questions from query if exists
     const { numberOfQuestion } = req.query;
-    // Parse query if invalid or non existent assume 10
     const amount =
       parseInt(numberOfQuestion) > 0 ? parseInt(numberOfQuestion) : 10;
-    // Create API string
     const API = `https://opentdb.com/api.php?amount=${amount}`;
 
-    // fetch API data
     const triviaResponse = await fetch(API);
-    // Parse to JSON
     const triviaData = await triviaResponse.json();
-    // Check if status code from API is not success
     if (triviaData.response_code != 0) {
-      // throw error with repsonse code
       throw new Error(triviaData.response_code);
     }
-    // Success
-    data.message = "Trivia Retrieved"; // SUCCESS Message
-    data.questions = triviaData.results; // Questions from response
+    data.message = "Trivia Retrieved";
+    data.questions = triviaData.results;
   } catch (error) {
-    // Check error message
-    // Response codes in the cases, default is unknown error
     switch (error.message) {
       case "1":
         data.message = "No Results";
@@ -222,7 +209,6 @@ app.get("/api/trivia", async (req, res) => {
         break;
     }
   }
-  // Return status with data object
   return res.status(status).json(data);
 });
 

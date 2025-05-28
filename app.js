@@ -421,4 +421,5 @@ app.get("/api/offers", (req, res) => {
       description: "Relax, stretch, and build core strength with our beginners’ series.",
       discount: 35,
     },
-  ];});
+  ];
+  res.json(offers);});

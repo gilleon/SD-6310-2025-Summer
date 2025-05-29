@@ -1,6 +1,9 @@
-export const getUsers = async () => {
-  return [
-    { id: 1, name: "Jane Doe" },
-    { id: 2, name: "John Smith" },
-  ];
+// userService.js
+export const userService = {
+  getUsers: async () => {
+    return [
+      { id: 1, name: "Alice" },
+      { id: 2, name: "Bob" },
+    ];
+  },
 };

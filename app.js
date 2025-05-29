@@ -3,7 +3,7 @@
 // =====================================================================
 import cors from "cors";
 import express from "express";
-import { getUsers } from "./userService.js";
+import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
 
 const app = express();

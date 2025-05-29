@@ -1,5 +1,20 @@
 import request from "supertest";
-import app from "./app.js";
+import app from "../app.js";
+import { userService } from "../userService.js";
+
+describe("GET /users/count with mock", () => {
+  it("should return mocked user count", async () => {
+    jest
+      .spyOn(userService, "getUsers")
+      .mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }]);
+
+    const response = await request(app).get("/users/count");
+
+    expect(response.status).toBe(200);
+    expect(response.body.count).toBe(3);
+    userService.getUsers.mockRestore();
+  });
+});
 
 describe("GET /users/count", () => {
   test("return number of users", async () => {

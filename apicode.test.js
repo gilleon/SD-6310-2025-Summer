@@ -1,6 +1,7 @@
 import request from "supertest";
-import app from "../app.js";
-import { userService } from "../userService.js";
+import app from "./app.js";
+import { userService } from "./userService.js";
+import jest from "jest-mock";
 
 describe("GET /users/count with mock", () => {
   it("should return mocked user count", async () => {
@@ -33,8 +34,8 @@ describe("GET /users", () => {
   test("returns the correct array", async () => {
     const response = await request(app).get("/users");
     expect(response.body).toEqual([
-      { id: 1, name: "Jane Doe" },
-      { id: 2, name: "John Smith" },
+      { id: 1, name: "Alice" },
+      { id: 2, name: "Bob" },
     ]);
   });
 

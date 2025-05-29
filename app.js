@@ -38,12 +38,12 @@ app.get("/confirm-teapot", (req, res) => {
 });
 
 app.get("/users", async (request, response) => {
-  const users = await getUsers();
+  const users = await userService.getUsers();
   response.json(users);
 });
 
 app.get("/users/count", async (request, response) => {
-  const users = await getUsers();
+  const users = await userService.getUsers();
   response.status(200).json({ count: users.length });
 });
 

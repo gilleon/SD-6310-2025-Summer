@@ -42,6 +42,11 @@ app.get("/users", async (request, response) => {
   response.json(users);
 });
 
+app.get("/users/count", async (request, response) => {
+  const users = await getUsers();
+  response.status(200).json({ count: users.length });
+});
+
 // Antoine's Endpoints
 app.use("/api/games", gameRouter);
 app.use("/api/gameassets", gameAssetRouter);

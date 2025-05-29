@@ -3,6 +3,7 @@ import app from "./app.js";
 
 describe("GET /users/count", () => {
   test("return number of users", async () => {
+    const response = await request(app).get("/users/count");
     expect(response.statusCode).toBe(200);
     expect(response.body).toHaveProperty("count");
     expect(typeof response.body.count).toBe("number");

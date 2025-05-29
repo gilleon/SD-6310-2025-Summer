@@ -1,8 +1,12 @@
 
+import { response } from 'express';
 import app from '../app.js';
 import request from 'supertest';
+
+import jest from 'jest-mock';
 // Initialize agent for supertest request
 let agent;
+let fetchSpy
 
 describe("GET /api/trivia Enpoint", () => {
     // Create instance of request agent prior to all tests running
@@ -13,6 +17,25 @@ describe("GET /api/trivia Enpoint", () => {
             console.error(error);
         }
     });
+
+beforeEach(() => {
+    fetchSpy = jest.spyOn(global, "fetch").mockImplementation(() =>
+      Promise.resolve({
+        json: () =>
+          Promise.resolve({
+            results: Array(50).fill({
+              question: "Sample?",
+              correct_answer: "Yes",
+              incorrect_answers: ["No"],
+            }),
+          }),
+      })
+    );
+  });
+
+  afterEach(() => {
+    global.fetch.mockRestore();
+  });
 
     it("Should return 10 trivia questions and success message", async() => {
         // Simulate waiting 5 seconds for API too many requests
@@ -26,8 +49,13 @@ describe("GET /api/trivia Enpoint", () => {
     });
 
     it("should return 429 Too Many Requests after repeated calls", async() => {
-        await agent.get("/api/trivia");
-        // No wait I Want to fail
+        fetchSpy.mockImplementationOnce(() =>
+            Promise.resolve({
+                headers: { "retry-after": "5" },
+                json: () => Promise.resolve({ message: "Rate Limit" , response_code: "5"}),
+            })
+        );
+
         const results = await agent.get("/api/trivia");
         expect(results.statusCode).toBe(429);
         expect(results.header["retry-after"]).toBe("5");

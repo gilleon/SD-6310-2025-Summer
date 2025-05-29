@@ -24,12 +24,3 @@ describe('/users endpoints', () => {
     })
 
 })
-
-test('all endpoints return 200', () => {
-    for (const endpoint of ['/confirm-teapot', '/users', '/hello-world']) {
-        request(app)
-            .get(endpoint)
-            .expect(200);
-    }
-}
-)

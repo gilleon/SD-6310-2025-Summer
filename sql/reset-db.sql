@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS actors;
 DROP TABLE IF EXISTS directors;
 DROP TABLE IF EXISTS movies;
 
@@ -33,3 +34,24 @@ INSERT INTO directors (name, movie_id) VALUES
 
 INSERT INTO directors (name) VALUES
 ('Brayden Connole');
+
+CREATE TABLE actors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    movie_id INT,
+    FOREIGN KEY (movie_id) REFERENCES movies(id)
+);
+
+INSERT INTO actors (name, movie_id) VALUES
+('Leonardo DiCaprio', 1),
+('Joseph Gordon-Levitt', 1),
+('Ellen Page', 1),
+('Marlon Brando', 2),
+('Al Pacino', 2),
+('James Caan', 2),
+('John Travolta', 3),
+('Tim Robbins', 4),
+('Keanu Reeves', 5);
+
+INSERT INTO actors (name) VALUES
+('Brayden Connole')

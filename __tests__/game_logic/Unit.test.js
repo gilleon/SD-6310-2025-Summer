@@ -29,3 +29,23 @@ test('Unit moveToPosition - Position Off Board', () => {
   expect(unit.position_x).toBe(2);
   expect(unit.position_y).toBe(3);
 })
+
+describe('Unit moveToPosition with different board sizes', () => {
+  const testCases = [
+    [8, 7, 7, true],
+    [8, 8, 8, false],
+    [10, 9, 9, true],
+    [10, 10, 0, false],
+    [5, 4, 4, true],
+    [5, 5, 5, false],
+  ];
+
+  test.each(testCases)(
+    'max board (%i, %i), move to (%i, %i) should be %s',
+    (gridSize, moveX, moveY, expected) => {
+      const unit = new Unit('Test', 1, 0, 0);
+      const result = unit.moveToPosition(moveX, moveY, gridSize);
+      expect(result).toBe(expected);
+    }
+  );
+});

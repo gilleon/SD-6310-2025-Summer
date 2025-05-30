@@ -1,6 +1,10 @@
 DROP TABLE IF EXISTS actors;
 DROP TABLE IF EXISTS directors;
 DROP TABLE IF EXISTS movies;
+DROP TABLE IF EXISTS units;
+DROP TABLE IF EXISTS players;
+DROP TABLE IF EXISTS boards;
+DROP TABLE IF EXISTS games;
 
 CREATE TABLE movies (
     id SERIAL PRIMARY KEY,
@@ -55,4 +59,63 @@ INSERT INTO actors (name, movie_id) VALUES
 ('Keanu Reeves', 5);
 
 INSERT INTO actors (name) VALUES
-('Brayden Connole')
+('Brayden Connole');
+
+
+CREATE TABLE games (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100)
+);
+
+INSERT INTO games (name) VALUES
+('Alpha Game'),
+('Beta Game'),
+('Gamma Game'),
+('Delta Game'),
+('Epsilon Game');
+
+CREATE TABLE players (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    game_id INT,
+    FOREIGN KEY (game_id) REFERENCES games(id)
+);
+
+INSERT INTO players (name, game_id) VALUES
+('Alice', 1),
+('Bob', 1),
+('Charlie', 3),
+('David', 4),
+('Eve', 4),
+('Frank', 5);
+
+CREATE TABLE boards (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    game_id INT,
+    grid_size INT,
+    FOREIGN KEY (game_id) REFERENCES games(id)
+);
+
+INSERT INTO boards (name, game_id, grid_size) VALUES
+('Board Alpha', 1, 10),
+('Board Beta', 2, 10),
+('Board Gamma', 3, 10),
+('Board Delta', 4, 25),
+('Board Epsilon', 5, 10);
+
+CREATE TABLE units (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    player_id INT,
+    position_x INT,
+    position_y INT,
+    FOREIGN KEY (player_id) REFERENCES players(id)
+);
+
+INSERT INTO units (name, player_id, position_x, position_y) VALUES
+('Elite Guards', 1, 0, 0),
+('Veteran Soldiers', 1, 4, 6),
+('Special Forces', 2, 4, 5),
+('Rangers', 2, 1, 8),
+('Hover Tank', 4, 3, 7);

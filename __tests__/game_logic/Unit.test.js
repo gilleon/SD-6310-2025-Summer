@@ -13,7 +13,8 @@ test('Unit moveToPosition', () => {
   const unit = new Unit('Archer', 200, 2, 3);
   expect(unit.position_x).toBe(2);
   expect(unit.position_y).toBe(3);
-  unit.moveToPosition(5, 5);
+  const result = unit.moveToPosition(5, 5);
+  expect(result).toBe(true);
   expect(unit.position_x).toBe(5);
   expect(unit.position_y).toBe(5);
 })

@@ -9,7 +9,7 @@ test('new Unit', () => {
   expect(unit.id).toBeDefined();
 })
 
-test('Unit position update', () => {
+test('Unit moveToPosition', () => {
   const unit = new Unit('Archer', 200, 2, 3);
-  unit.move(4, 5);
+  unit.moveToPosition(4, 5);
 })

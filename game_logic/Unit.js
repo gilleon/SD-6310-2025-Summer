@@ -7,8 +7,8 @@ class Unit {
     this.position_y = position_y;
   }
 
-  moveToPosition(new_x, new_y) {
-    if (new_x < 0 || new_y < 0 || new_x > 10 || new_y > 10) {
+  moveToPosition(new_x, new_y, grid_size) {
+    if (new_x < 1 || new_y < 1 || new_x > grid_size || new_y > grid_size) {
       return false;
     } else {
       this.position_x = new_x;

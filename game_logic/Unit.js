@@ -13,6 +13,7 @@ class Unit {
     } else {
       this.position_x = new_x;
       this.position_y = new_y;
+      return true;
     }
   }
 }

@@ -154,3 +154,60 @@ VALUES (1, 3, '2025-06-01', '2025-06-05', 'confirmed'),
 (18, 2, '2025-07-16', '2025-07-18', 'confirmed'),
 (19, 1, '2025-07-20', '2025-07-22', 'confirmed'),
 (20, 3, '2025-07-23', '2025-07-25', 'confirmed');
+
+-- Drop tables if they exist
+DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS books;
+DROP TABLE IF EXISTS readers;
+
+-- Create readers table
+CREATE TABLE readers (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL
+);
+
+-- Create books table
+CREATE TABLE books (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(150) NOT NULL,
+    author VARCHAR(100) NOT NULL,
+    published_year INT NOT NULL,
+    genre VARCHAR(50) NOT NULL
+);
+
+-- Create reviews table
+CREATE TABLE reviews (
+    id SERIAL PRIMARY KEY,
+    book_id INT NOT NULL,
+    reader_id INT NOT NULL,
+    review_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    rating INT CHECK (rating >= 1 AND rating <= 5),
+    comment TEXT,
+    FOREIGN KEY (book_id) REFERENCES books(id),
+    FOREIGN KEY (reader_id) REFERENCES readers(id)
+);
+
+-- Insert sample data into readers table
+INSERT INTO readers (name, email) VALUES
+('alice', 'alice@example.com'),
+('bob', 'bob@example.com'),
+('carla', 'carla@example.com'),
+('dave', 'dave@example.com'),
+('ellen', 'ellen@example.com');
+
+-- Insert sample data into books table
+INSERT INTO books (title, author, published_year, genre) VALUES
+('The Great Gatsby', 'F. Scott Fitzgerald', 1925, 'Fiction'),
+('To Kill a Mockingbird', 'Harper Lee', 1960, 'Fiction'),
+('1984', 'George Orwell', 1949, 'Dystopian'),
+('Pride and Prejudice', 'Jane Austen', 1813, 'Romance'),
+('The Catcher in the Rye', 'J.D. Salinger', 1951, 'Fiction');
+
+-- Insert sample data into reviews table
+INSERT INTO reviews (book_id, reader_id, review_date, rating, comment) VALUES
+(1, 1, '2025-01-01', 5, 'A timeless classic!'),
+(2, 2, '2025-01-02', 4, 'A powerful story about justice.'),
+(3, 3, '2025-01-03', 5, 'A chilling depiction of a dystopian future.'),
+(4, 4, '2025-01-04', 4, 'A beautiful love story.'),
+(5, 5, '2025-01-05', 3, 'Interesting but not my favorite.');

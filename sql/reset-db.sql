@@ -1,58 +1,156 @@
 DROP TABLE IF EXISTS actors;
+
+
 DROP TABLE IF EXISTS directors;
+
+
 DROP TABLE IF EXISTS movies;
 
-CREATE TABLE movies (
+
+CREATE TABLE movies (id SERIAL PRIMARY KEY,
+                               title VARCHAR(100),
+                                     release_year INT, genre VARCHAR(50));
+
+
+INSERT INTO movies (title, release_year, genre)
+VALUES ('Inception', 2010, 'Science Fiction'),
+       ('The Godfather', 1972, 'Crime'),
+       ('Pulp Fiction', 1994, 'Crime'),
+       ('The Shawshank Redemption', 1994, 'Drama'),
+       ('The Matrix', 1999, 'Science Fiction'),
+       ('My AI Generated Movie', 2025, 'Who Knows?'),
+       ('Milo and Otis', 1986, 'Adventure');
+
+
+CREATE TABLE directors (id SERIAL PRIMARY KEY,
+                                  name VARCHAR(100),
+                                       movie_id INT,
+                        FOREIGN KEY (movie_id) REFERENCES movies(id));
+
+
+INSERT INTO directors (name, movie_id)
+VALUES ('Christopher Nolan', 1),
+       ('Francis Ford Coppola', 2),
+       ('Quentin Tarantino', 3),
+       ('Frank Darabont', 4),
+       ('Lilly Wachowski', 5),
+       ('Lana Wachowski', 5);
+
+
+INSERT INTO directors (name)
+VALUES ('Brayden Connole');
+
+
+CREATE TABLE actors (id SERIAL PRIMARY KEY,
+                               name VARCHAR(100),
+                                    movie_id INT,
+                     FOREIGN KEY (movie_id) REFERENCES movies(id));
+
+
+INSERT INTO actors (name, movie_id)
+VALUES ('Leonardo DiCaprio', 1),
+       ('Joseph Gordon-Levitt', 1),
+       ('Ellen Page', 1),
+       ('Marlon Brando', 2),
+       ('Al Pacino', 2),
+       ('James Caan', 2),
+       ('John Travolta', 3),
+       ('Tim Robbins', 4),
+       ('Keanu Reeves', 5);
+
+
+INSERT INTO actors (name)
+VALUES ('Brayden Connole');
+
+
+DROP TABLE IF EXISTS gearBookings;
+DROP TABLE IF EXISTS gear;
+DROP TABLE IF EXISTS gearUsers;
+
+
+CREATE TABLE gearUsers (
     id SERIAL PRIMARY KEY,
-    title VARCHAR(100),
-    release_year INT,
-    genre VARCHAR(50)
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL
 );
 
-INSERT INTO movies (title, release_year, genre) VALUES
-('Inception', 2010, 'Science Fiction'),
-('The Godfather', 1972, 'Crime'),
-('Pulp Fiction', 1994, 'Crime'),
-('The Shawshank Redemption', 1994, 'Drama'),
-('The Matrix', 1999, 'Science Fiction'),
-('My AI Generated Movie', 2025, 'Who Knows?'),
-('Milo and Otis', 1986, 'Adventure');
 
-CREATE TABLE directors (
+CREATE TABLE gear (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
-    movie_id INT,
-    FOREIGN KEY (movie_id) REFERENCES movies(id)
+    owner_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    price_per_day NUMERIC(8, 2) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    state CHAR(2) NOT NULL,
+    zip VARCHAR(10) NOT NULL,
+    FOREIGN KEY (owner_id) REFERENCES gearUsers(id)
 );
 
-INSERT INTO directors (name, movie_id) VALUES
-('Christopher Nolan', 1),
-('Francis Ford Coppola', 2),
-('Quentin Tarantino', 3),
-('Frank Darabont', 4),
-('Lilly Wachowski', 5),
-('Lana Wachowski', 5);
 
-INSERT INTO directors (name) VALUES
-('Brayden Connole');
-
-CREATE TABLE actors (
+CREATE TABLE gearBookings (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
-    movie_id INT,
-    FOREIGN KEY (movie_id) REFERENCES movies(id)
+    gear_id INT NOT NULL,
+    renter_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'confirmed', 'cancelled')),
+    FOREIGN KEY (gear_id) REFERENCES gear(id),
+    FOREIGN KEY (renter_id) REFERENCES gearUsers(id),
+    CHECK (end_date >= start_date)
 );
 
-INSERT INTO actors (name, movie_id) VALUES
-('Leonardo DiCaprio', 1),
-('Joseph Gordon-Levitt', 1),
-('Ellen Page', 1),
-('Marlon Brando', 2),
-('Al Pacino', 2),
-('James Caan', 2),
-('John Travolta', 3),
-('Tim Robbins', 4),
-('Keanu Reeves', 5);
 
-INSERT INTO actors (name) VALUES
-('Brayden Connole')
+
+INSERT INTO gearUsers (name, email)
+VALUES ('Alice Johnson', 'alice@example.com'),
+       ('Bob Smith', 'bob@example.com'),
+       ('Carol Lee', 'carol@example.com'),
+       ('David Park', 'david@example.com'),
+       ('Eva Brown', 'eva@example.com');
+
+
+INSERT INTO gear (owner_id, title, description, price_per_day, city, state, zip)
+VALUES (1, 'Mountain Bike', 'A durable mountain bike perfect for trails.', 25.00, 'Denver', 'CO', '80202'),
+       (2, 'Kayak', 'Single-person kayak for river adventures.', 40.00, 'Portland', 'OR', '97205'),
+       (3, 'Camping Tent', '4-person tent with waterproof material.', 30.00, 'Boulder', 'CO', '80301'),
+       (1, 'Snowboard', 'All-mountain snowboard, size M.', 35.00, 'Denver', 'CO', '80202'),
+       (4, 'GoPro Camera', 'Waterproof action camera.', 20.00, 'Austin', 'TX', '78701'),
+       (2, 'Road Bike', 'Lightweight road bike for speed enthusiasts.', 30.00, 'Portland', 'OR', '97205'),
+       (3, 'Climbing Harness', 'Comfortable and secure climbing harness.', 15.00, 'Boulder', 'CO', '80301'),
+       (4, 'Sleeping Bag', 'Warm sleeping bag rated to 20°F.', 18.00, 'Austin', 'TX', '78701'),
+       (5, 'Fishing Rod', 'Medium action fishing rod for lakes and rivers.', 22.00, 'Seattle', 'WA', '98101'),
+       (1, 'Surfboard', '6 ft surfboard, great for beginners.', 28.00, 'San Diego', 'CA', '92101'),
+       (2, 'Stand-Up Paddleboard', 'Stable SUP for lakes and calm rivers.', 35.00, 'Portland', 'OR', '97205'),
+       (3, 'Snowshoes', 'Set of snowshoes for winter hiking.', 25.00, 'Boulder', 'CO', '80301'),
+       (4, 'Bike Helmet', 'Lightweight helmet with adjustable straps.', 10.00, 'Austin', 'TX', '78701'),
+       (5, 'Portable Grill', 'Compact grill perfect for camping.', 27.00, 'Seattle', 'WA', '98101'),
+       (1, 'Trekking Poles', 'Adjustable trekking poles for hiking.', 12.00, 'Denver', 'CO', '80202'),
+       (2, 'Kayak Paddle', 'Lightweight carbon fiber paddle.', 10.00, 'Portland', 'OR', '97205'),
+       (3, 'Backpack', 'Water-resistant hiking backpack, 40L.', 20.00, 'Boulder', 'CO', '80301'),
+       (4, 'Camping Stove', 'Portable stove for cooking outdoors.', 22.00, 'Austin', 'TX', '78701'),
+       (5, 'Wet Suit', '3mm wetsuit for water sports.', 30.00, 'Seattle', 'WA', '98101'),
+       (1, 'Portable Solar Charger', 'Charge devices on the go.', 15.00, 'Denver', 'CO', '80202');
+
+
+INSERT INTO gearBookings (gear_id, renter_id, start_date, end_date, status)
+VALUES (1, 3, '2025-06-01', '2025-06-05', 'confirmed'),
+(2, 5, '2025-06-10', '2025-06-12', 'pending'),
+(3, 4, '2025-07-01', '2025-07-07', 'confirmed'),
+(4, 2, '2025-06-15', '2025-06-20', 'cancelled'),
+(5, 1, '2025-06-18', '2025-06-19', 'confirmed'),
+(6, 3, '2025-06-21', '2025-06-22', 'confirmed'),
+(7, 3, '2025-06-23', '2025-06-24', 'pending'),
+(8, 5, '2025-07-03', '2025-07-05', 'confirmed'),
+(9, 2, '2025-06-30', '2025-07-02', 'confirmed'),
+(10, 4, '2025-06-10', '2025-06-13', 'confirmed'),
+(11, 1, '2025-07-01', '2025-07-03', 'confirmed'),
+(12, 2, '2025-07-04', '2025-07-06', 'cancelled'),
+(13, 5, '2025-07-07', '2025-07-08', 'confirmed'),
+(14, 1, '2025-06-25', '2025-06-26', 'confirmed'),
+(15, 4, '2025-06-15', '2025-06-17', 'confirmed'),
+(16, 3, '2025-07-10', '2025-07-12', 'pending'),
+(17, 5, '2025-07-14', '2025-07-15', 'confirmed'),
+(18, 2, '2025-07-16', '2025-07-18', 'confirmed'),
+(19, 1, '2025-07-20', '2025-07-22', 'confirmed'),
+(20, 3, '2025-07-23', '2025-07-25', 'confirmed');

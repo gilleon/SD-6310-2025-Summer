@@ -211,3 +211,71 @@ INSERT INTO reviews (book_id, reader_id, review_date, rating, comment) VALUES
 (3, 3, '2025-01-03', 5, 'A chilling depiction of a dystopian future.'),
 (4, 4, '2025-01-04', 4, 'A beautiful love story.'),
 (5, 5, '2025-01-05', 3, 'Interesting but not my favorite.');
+
+
+DROP TABLE IF EXISTS appointments; 
+DROP TABLE IF EXISTS pets; 
+DROP TABLE IF EXISTS vets; 
+
+CREATE TABLE pets (
+    id SERIAL PRIMARY KEY,
+    pet_name VARCHAR(100) NOT NULL,
+    pet_date_of_birth DATE,
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE vets (
+    id SERIAL PRIMARY KEY,
+    vet_name VARCHAR(100),
+    vet_phone VARCHAR(20),
+    vet_email VARCHAR(100) UNIQUE,
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE appointments (
+    id SERIAL PRIMARY KEY,
+    appointment_pet_id INT NOT NULL,
+    appointment_vet_id INT,
+    appointment_date TIMESTAMP NOT NULL,
+    appointment_description VARCHAR(255) NOT NULL,
+    appointment_details TEXT,
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (appointment_pet_id) REFERENCES pets(id),
+    FOREIGN KEY (appointment_vet_id) REFERENCES vets(id)
+);
+
+INSERT INTO pets (pet_name, pet_date_of_birth) 
+VALUES
+    ('Buddy', '2018-06-15'),
+    ('Luna', '2020-01-10'),
+    ('Charlie', '2017-09-22'),
+    ('Bella', '2019-03-05'),
+    ('Max', '2016-11-30'),
+    ('Lucy', '2021-07-12'),
+    ('Rocky', '2015-05-28'),
+    ('Daisy', '2018-12-03');
+
+INSERT INTO vets (vet_name, vet_phone, vet_email) 
+VALUES
+    ('Dr. Sarah Thompson', '555-123-4567', 'sarah.thompson@vetclinic.com'),
+    ('Dr. James Wilson', '555-987-6543', 'james.wilson@vetclinic.com'),
+    ('Dr. Emily Chen', '555-321-7890', 'emily.chen@vetclinic.com'),
+    ('Dr. Michael Brown', '555-654-3210', 'michael.brown@vetclinic.com'),
+    ('Dr. Anna Patel', '555-000-1122', 'anna.patel@vetclinic.com'),
+    ('Dr. John Davis', '555-333-4455', 'john.davis@vetclinic.com'),
+    ('Dr. Rachel Lee', '555-444-5566', 'rachel.lee@vetclinic.com'),
+    ('Dr. Kevin Garcia', '555-222-3344', 'kevin.garcia@vetclinic.com');
+
+INSERT INTO appointments (appointment_pet_id, appointment_vet_id, appointment_date, appointment_description, appointment_details) 
+VALUES
+    (1, 1, '2025-05-10 10:00:00', 'Annual check-up', 'Routine exam and vaccinations.'),
+    (2, 2, '2025-05-12 14:30:00', 'Dental cleaning', 'Cleaned teeth and checked for decay.'),
+    (3, 3, '2025-05-15 09:00:00', 'Skin allergy', 'Diagnosed and prescribed medication.'),
+    (4, 4, '2025-05-18 16:00:00', 'Limping on front leg', null),
+    (5, 5, '2025-05-20 11:15:00', 'Ear infection', null),
+    (6, 6, '2025-05-22 13:00:00', 'Vaccination', null),
+    (7, null, '2025-05-25 15:45:00', 'Vomiting', null),
+    (8, null, '2025-05-28 08:30:00', 'Follow-up check', null);

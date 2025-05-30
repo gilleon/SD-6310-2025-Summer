@@ -8,4 +8,4 @@ SELECT
 FROM games
 LEFT JOIN boards ON games.id = boards.game_id
 LEFT JOIN players ON games.id = players.game_id
-LEFT JOIN units ON players.id = units.player_id
+INNER JOIN units ON players.id = units.player_id

@@ -11,5 +11,20 @@ test('new Unit', () => {
 
 test('Unit moveToPosition', () => {
   const unit = new Unit('Archer', 200, 2, 3);
-  unit.moveToPosition(4, 5);
+  expect(unit.position_x).toBe(2);
+  expect(unit.position_y).toBe(3);
+  unit.moveToPosition(5, 5);
+  expect(unit.position_x).toBe(5);
+  expect(unit.position_y).toBe(5);
+})
+
+test('Unit moveToPosition - Position Off Board', () => {
+  const unit = new Unit('Archer', 200, 2, 3);
+  expect(unit.position_x).toBe(2);
+  expect(unit.position_y).toBe(3);
+
+  const result = unit.moveToPosition(12, 5);
+  expect(result).toBe(false)
+  expect(unit.position_x).toBe(2);
+  expect(unit.position_y).toBe(3);
 })

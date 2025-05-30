@@ -15,7 +15,8 @@ INSERT INTO movies (title, release_year, genre) VALUES
 ('Pulp Fiction', 1994, 'Crime'),
 ('The Shawshank Redemption', 1994, 'Drama'),
 ('The Matrix', 1999, 'Science Fiction'),
-('My AI Generated Movie', 2025, 'Who Knows?');
+('My AI Generated Movie', 2025, 'Who Knows?'),
+('Milo and Otis', 1986, 'Adventure');
 
 CREATE TABLE directors (
     id SERIAL PRIMARY KEY,

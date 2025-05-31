@@ -1,19 +1,28 @@
-// =====================================================================
-// Initial Setup
-// =====================================================================
-import cors from "cors";
-import express from "express";
-import { userService } from "./userService.js";
-import { getListings } from "./listingsService.js";
-
-const app = express();
-
-import gameRouter from "./routes/gameroutes.js";
-import gameAssetRouter from "./routes/gameassetroutes.js";
 import booksRouter from "./routes/books.js";
 import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
+import cors from "cors";
+import express from "express";
+import gameAssetRouter from "./routes/gameassetroutes.js";
+import gameRouter from "./routes/gameroutes.js";
+import { getListings } from "./listingsService.js";
+import pgp from "pg-promise";
 import quotes from "./routes/quotes.js";
+import { userService } from "./userService.js";
+
+const connection = {
+  host: "localhost",
+  port: 5432,
+  database: "postgres",
+  user: "postgres",
+  password: "supersecret",
+  max: 30,
+};
+const db = pgp()(connection);
+
+db.connect();
+
+const app = express();
 
 app.use(express.json());
 
@@ -28,12 +37,13 @@ app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
 
-// =====================================================================
-// Endpoints:
-// =====================================================================
+app.get("/movies", async (req, res) => {
+  console.log("Fetching movies from the database...");
+  const movies = await db.any("SELECT * FROM movies");
+  console.log(movies);
+  res.json({ movies: movies });
+});
 
-// =====================================================================
-// Route to confirm tea pot
 app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });

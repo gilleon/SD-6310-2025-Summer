@@ -39,7 +39,19 @@ app.get("/", (req, res) => {
 
 app.get("/movies", async (req, res) => {
   console.log("Fetching movies from the database...");
-  const movies = await db.any("SELECT * FROM movies");
+  const query = `
+    SELECT
+      movies.id as movie_id,
+      movies.title as movie_title,
+      directors.name as director_name,
+      actors.name as actor_name,
+      movies.release_year as release_year
+    FROM movies 
+    join directors on movies.id = directors.movie_id
+    join actors on movies.id = actors.movie_id
+  `;
+  const movies = await db.any(query);
+
   console.log(movies);
   res.json({ movies: movies });
 });

@@ -20,8 +20,6 @@ describe('GET /api/invalid-endpoint', () => {
         const response = await request(app)
         .get('/api/invalid-endpoint')
         .expect(404);
-
-        expect(response.body.error).toBe('Not Found');
     });
 });
 

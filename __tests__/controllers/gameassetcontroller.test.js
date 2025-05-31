@@ -1,6 +1,6 @@
 import request from "supertest";
 
-import app from "../app.js";
+import app from "../../app.js";
 
 test('get /api/gameassets returns 200', () => {
     return request(app)

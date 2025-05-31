@@ -3,8 +3,8 @@ import app from './app.js';
 
 describe('Offers API', () => {
     test('GET /api/offers returns an array of offers', async () => {
-      const response = await GET();
-      const data = await response.json();
+      const response = await request(app).get('/api/offers')
+      const data = await response.body;
   
       expect(Array.isArray(data)).toBe(true);
       expect(data.length).toBeGreaterThan(0);

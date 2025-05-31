@@ -3,14 +3,17 @@
 // =====================================================================
 import cors from "cors";
 import express from "express";
+import { userService } from "./userService.js";
+import { getListings } from "./listingsService.js";
 
 const app = express();
 
-import gameRouter from "./routes/gameroutes.js"
-import gameAssetRouter from "./routes/gameassetroutes.js"
-import booksRouter from "./routes/books.js"
+import gameRouter from "./routes/gameroutes.js";
+import gameAssetRouter from "./routes/gameassetroutes.js";
+import booksRouter from "./routes/books.js";
 import categories from "./categories.js";
-import climbingRouter from "./routes/climbing.js"
+import climbingRouter from "./routes/climbing.js";
+import quotes from "./routes/quotes.js";
 
 app.use(express.json());
 
@@ -35,83 +38,23 @@ app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });
 
-app.get("/users", (request, response) => {
-  const users = [
-    { id: 1, name: "Jane Doe" },
-    { id: 2, name: "John Smith" },
-  ];
+app.get("/users", async (request, response) => {
+  const users = await userService.getUsers();
   response.json(users);
 });
 
+app.get("/users/count", async (request, response) => {
+  const users = await userService.getUsers();
+  response.status(200).json({ count: users.length });
+});
+
 // Antoine's Endpoints
-app.use('/api/games', gameRouter)
-app.use('/api/gameassets', gameAssetRouter)
+app.use("/api/games", gameRouter);
+app.use("/api/gameassets", gameAssetRouter);
 
 //Listings Endpoint
 app.get("/listings", (request, response) => {
-  const listings = [
-    {
-      id: 1,
-      title: "Mountain Bike",
-      price: "$120",
-      description: "Great for trails and rugged terrain.",
-    },
-    {
-      id: 2,
-      title: "Kayak Rental",
-      price: "$40",
-      description: "Single-person kayak for day-long river adventures.",
-    },
-    {
-      id: 3,
-      title: "Tent - 2 Person",
-      price: "$25",
-      description: "Lightweight and easy to set up.",
-    },
-    {
-      id: 4,
-      title: "Snowboard",
-      price: "$50",
-      description:
-        "All-mountain board suitable for beginners and intermediates.",
-    },
-    {
-      id: 5,
-      title: "Climbing Gear Set",
-      price: "$75",
-      description: "Includes harness, shoes, and chalk bag.",
-    },
-    {
-      id: 6,
-      title: "Camping Stove",
-      price: "$15",
-      description: "Portable gas stove with adjustable flame.",
-    },
-    {
-      id: 7,
-      title: "Fishing Rod",
-      price: "$18",
-      description: "Telescoping rod perfect for lake or river fishing.",
-    },
-    {
-      id: 8,
-      title: "Stand-Up Paddleboard",
-      price: "$60",
-      description: "Stable and beginner-friendly.",
-    },
-    {
-      id: 9,
-      title: "Backpacking Pack",
-      price: "$35",
-      description: "60L pack with hydration sleeve and rain cover.",
-    },
-    {
-      id: 10,
-      title: "Hiking Poles",
-      price: "$12",
-      description: "Collapsible poles with adjustable height.",
-    },
-  ];
+  const listings = getListings();
   response.json(listings);
 });
 
@@ -147,28 +90,12 @@ app.get("/api/fortune-cookie", (req, res) => {
 
 // =====================================================================
 //Endpoint from Nico *
-app.get("/api/quote", (req, res) => {
-  const quotes = [
-    "Code is like humor. When you have to explain it, it’s bad.",
-    "There are only two hard things in computer science: cache invalidation and naming things.",
-    "In the end, software is about people.",
-    "The best way to predict the future is to invent it.",
-    "Simplicity is the soul of efficiency.",
-  ];
-
-  const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-
-  res.json({
-    message: "Random Dev quote:",
-    quote: randomQuote,
-  });
-});
-
+app.use("/api", quotes);
 
 // =====================================================================
 // New endpoint from Ike
 app.get("/api/trivia", async (req, res) => {
-  // Set initial status to 200 
+  // Set initial status to 200
   let status = 200;
   let data = {}; // Empty data for JSON res
 
@@ -176,7 +103,8 @@ app.get("/api/trivia", async (req, res) => {
     // Get number of questions from query if exists
     const { numberOfQuestion } = req.query;
     // Parse query if invalid or non existent assume 10
-    const amount = parseInt(numberOfQuestion) > 0 ? parseInt(numberOfQuestion) : 10;
+    const amount =
+      parseInt(numberOfQuestion) > 0 ? parseInt(numberOfQuestion) : 10;
     // Create API string
     const API = `https://opentdb.com/api.php?amount=${amount}`;
 
@@ -185,17 +113,17 @@ app.get("/api/trivia", async (req, res) => {
     // Parse to JSON
     const triviaData = await triviaResponse.json();
     // Check if status code from API is not success
-    if(triviaData.response_code != 0) {
+    if (triviaData.response_code != 0) {
       // throw error with repsonse code
-      throw new Error(triviaData.response_code)
+      throw new Error(triviaData.response_code);
     }
     // Success
     data.message = "Trivia Retrieved"; // SUCCESS Message
     data.questions = triviaData.results; // Questions from response
-  } catch(error) {
+  } catch (error) {
     // Check error message
     // Response codes in the cases, default is unknown error
-    switch(error.message) {
+    switch (error.message) {
       case "1":
         data.message = "No Results";
         status = 500;
@@ -215,7 +143,7 @@ app.get("/api/trivia", async (req, res) => {
       case "5":
         data.message = "Rate Limit";
         status = 429;
-        res.set('Retry-After', '5'); 
+        res.set("Retry-After", "5");
         break;
       default:
         data.message = "An Unknown Error Occured";
@@ -226,8 +154,6 @@ app.get("/api/trivia", async (req, res) => {
   // Return status with data object
   return res.status(status).json(data);
 });
-
-
 
 // =====================================================================
 // New endpoint from Gilbert
@@ -272,10 +198,12 @@ app.get("/api/bighelp", (req, res) => {
   } else {
     // Random category
     const allCategories = Object.values(categories);
-    selectedCategory = allCategories[Math.floor(Math.random() * allCategories.length)];
+    selectedCategory =
+      allCategories[Math.floor(Math.random() * allCategories.length)];
   }
 
-  const help = selectedCategory[Math.floor(Math.random() * selectedCategory.length)];
+  const help =
+    selectedCategory[Math.floor(Math.random() * selectedCategory.length)];
 
   const exitMessages = [
     "The orb has spoken.",
@@ -291,14 +219,19 @@ app.get("/api/bighelp", (req, res) => {
     response: help,
     message,
   });
-
 });
 
 // Stephen's Random Color Endpoint
 app.get("/api/color", (req, res) => {
   const colors = [
-    "#FF6B35", "#007BA7", "#228B22", "#6A0DAD", 
-    "#FF1493", "#F7931E", "#40E0D0", "#32CD32"
+    "#FF6B35",
+    "#007BA7",
+    "#228B22",
+    "#6A0DAD",
+    "#FF1493",
+    "#F7931E",
+    "#40E0D0",
+    "#32CD32",
   ];
 
   const randomColor = colors[Math.floor(Math.random() * colors.length)];
@@ -306,6 +239,9 @@ app.get("/api/color", (req, res) => {
   res.json({ color: randomColor });
 });
 
+app.post("/api/color", (req, res) => {
+  res.status(405).json({ error: "Method Not Allowed" });
+});
 
 //Topher new random mood endpoint
 app.get("/api/mood", (req, res) => {
@@ -331,26 +267,17 @@ app.get("/api/mood", (req, res) => {
   });
 });
 
-
 // =====================================================================
 // Book recommendation endpoint
 // =====================================================================
 
 app.use("/api/books", booksRouter);
 
-
-
 // =============================================================================================
 // =============================================================================================
 // =============================================================================================
-
 
 export default app;
-
-
-
-
-
 
 // Tucker Endpoint: Here are the Jokes!!
 app.get("/api/joke", (req, res) => {
@@ -364,7 +291,7 @@ app.get("/api/joke", (req, res) => {
     "Why do programmers hate nature? It has too many bugs.",
     "What do you call a programmer from Finland? Nerdic.",
     "Why did the developer go broke? Because he used up all his cache.",
-    "What's the object-oriented way to become wealthy? Inheritance."
+    "What's the object-oriented way to become wealthy? Inheritance.",
   ];
 
   const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
@@ -372,7 +299,7 @@ app.get("/api/joke", (req, res) => {
   res.json({
     joke: randomJoke,
     category: "programming",
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
@@ -397,7 +324,8 @@ app.get("/api/offers", (req, res) => {
       id: "3",
       businessName: "Sparkle & Shine Auto",
       service: "Full Car Detailing",
-      description: "Interior and exterior cleaning to make your car look brand new.",
+      description:
+        "Interior and exterior cleaning to make your car look brand new.",
       discount: 20,
     },
     {
@@ -411,14 +339,18 @@ app.get("/api/offers", (req, res) => {
       id: "5",
       businessName: "Happy Paws Grooming",
       service: "Dog Grooming Package",
-      description: "Bath, haircut, nail trim, and ear cleaning for your furry friend.",
+      description:
+        "Bath, haircut, nail trim, and ear cleaning for your furry friend.",
       discount: 15,
     },
     {
       id: "6",
       businessName: "Breathe Yoga Studio",
       service: "Intro to Yoga - 5 Class Pack",
-      description: "Relax, stretch, and build core strength with our beginners’ series.",
+      description:
+        "Relax, stretch, and build core strength with our beginners’ series.",
       discount: 35,
     },
-  ];});
+  ];
+  res.json(offers);
+});

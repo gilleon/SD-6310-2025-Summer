@@ -10,7 +10,7 @@ describe('get /api/quote', () => {
 
     expect(response.body).toHaveProperty('message');
     expect(response.body).toHaveProperty('quote');
-    expect(response.body.message).toBe('Your developer quote:');
+    expect(response.body.message).toBe('Random Dev quote:');
     expect(typeof response.body.quote).toBe('string');
   });
 

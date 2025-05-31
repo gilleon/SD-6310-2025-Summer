@@ -356,3 +356,79 @@ VALUES
     (6, 6, '2025-05-22 13:00:00', 'Vaccination', null),
     (7, null, '2025-05-25 15:45:00', 'Vomiting', null),
     (8, null, '2025-05-28 08:30:00', 'Follow-up check', null);
+
+DROP TABLE IF EXISTS property_inquiries;
+DROP TABLE IF EXISTS properties;
+DROP TABLE IF EXISTS leads;
+
+CREATE TABLE leads (
+    id SERIAL PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    lead_source VARCHAR(50) NOT NULL,
+    lead_status VARCHAR(20) NOT NULL DEFAULT 'new',
+    budget_min DECIMAL(12,2),
+    budget_max DECIMAL(12,2),
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_contact_date TIMESTAMP
+);
+
+CREATE TABLE properties (
+    id SERIAL PRIMARY KEY,
+    address VARCHAR(200) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    state CHAR(2) NOT NULL,
+    zip_code VARCHAR(10) NOT NULL,
+    property_type VARCHAR(50) NOT NULL,
+    bedrooms INT,
+    bathrooms DECIMAL(3,1),
+    square_feet INT,
+    listing_price DECIMAL(12,2) NOT NULL,
+    listing_status VARCHAR(20) NOT NULL DEFAULT 'active',
+    listing_date DATE NOT NULL,
+    description TEXT
+);
+
+CREATE TABLE property_inquiries (
+    id SERIAL PRIMARY KEY,
+    lead_id INT NOT NULL,
+    property_id INT NOT NULL,
+    inquiry_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    inquiry_type VARCHAR(50) NOT NULL,
+    message TEXT,
+    follow_up_needed BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (lead_id) REFERENCES leads(id),
+    FOREIGN KEY (property_id) REFERENCES properties(id)
+);
+
+INSERT INTO leads (first_name, last_name, email, phone, lead_source, lead_status, budget_min, budget_max, last_contact_date) VALUES
+('Jennifer', 'Martinez', 'jennifer.martinez@email.com', '555-101-2001', 'website', 'qualified', 300000.00, 450000.00, '2025-05-28'),
+('Michael', 'Thompson', 'mike.thompson@email.com', '555-102-2002', 'referral', 'contacted', 500000.00, 750000.00, '2025-05-27'),
+('Sarah', 'Kim', 'sarah.kim@email.com', '555-103-2003', 'social_media', 'new', 200000.00, 350000.00, NULL),
+('David', 'Rodriguez', 'david.rodriguez@email.com', '555-104-2004', 'website', 'converted', 400000.00, 600000.00, '2025-05-25'),
+('Lisa', 'Chen', 'lisa.chen@email.com', '555-105-2005', 'cold_call', 'lost', 250000.00, 400000.00, '2025-05-20'),
+('Robert', 'Johnson', 'robert.johnson@email.com', '555-106-2006', 'website', 'qualified', 350000.00, 500000.00, '2025-05-26'),
+('Amanda', 'Wilson', 'amanda.wilson@email.com', '555-107-2007', 'referral', 'contacted', 600000.00, 900000.00, '2025-05-29');
+
+INSERT INTO properties (address, city, state, zip_code, property_type, bedrooms, bathrooms, square_feet, listing_price, listing_status, listing_date, description) VALUES
+('123 Red Canyon Drive', 'St. George', 'UT', '84770', 'single_family', 3, 2.0, 1850, 425000.00, 'active', '2025-05-01', 'Beautiful family home with red rock views'),
+('456 Desert Bloom Circle', 'St. George', 'UT', '84790', 'townhouse', 2, 1.5, 1200, 310000.00, 'active', '2025-05-05', 'Modern townhouse near Dixie State University'),
+('789 Zion Park Boulevard', 'St. George', 'UT', '84770', 'condo', 2, 2.0, 1100, 275000.00, 'pending', '2025-04-20', 'Luxury condo with mountain views'),
+('321 Pioneer Parkway', 'St. George', 'UT', '84790', 'single_family', 4, 3.0, 2400, 550000.00, 'active', '2025-05-10', 'Spacious family home with desert landscaping'),
+('654 Sunset Ridge Lane', 'St. George', 'UT', '84770', 'single_family', 3, 2.5, 1950, 475000.00, 'sold', '2025-04-15', 'Recently renovated home with pool'),
+('987 Sand Hollow Way', 'St. George', 'UT', '84790', 'condo', 1, 1.0, 750, 185000.00, 'active', '2025-05-12', 'Perfect starter home near recreation'),
+('147 Snow Canyon Vista', 'St. George', 'UT', '84770', 'single_family', 5, 4.0, 3200, 825000.00, 'active', '2025-05-08', 'Luxury home with Snow Canyon access');
+
+INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type, message, follow_up_needed) VALUES
+(1, 1, '2025-05-28 10:30:00', 'viewing_request', 'Would like to schedule a showing this weekend', TRUE),
+(1, 2, '2025-05-27 14:15:00', 'info_request', 'Interested in HOA fees and amenities', TRUE),
+(2, 4, '2025-05-26 09:45:00', 'viewing_request', 'Available for showing next week', TRUE),
+(2, 7, '2025-05-25 16:20:00', 'info_request', 'Questions about the neighborhood schools', TRUE),
+(3, 2, '2025-05-29 11:00:00', 'info_request', 'First-time buyer, need more details', TRUE),
+(3, 6, '2025-05-29 11:30:00', 'viewing_request', 'Can we see this property today?', TRUE),
+(4, 5, '2025-05-20 13:45:00', 'offer_intent', 'Ready to make an offer', FALSE),
+(6, 1, '2025-05-26 15:30:00', 'viewing_request', 'Bringing family to view on Saturday', TRUE),
+(6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
+(7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);

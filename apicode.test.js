@@ -14,6 +14,16 @@ describe("GET /users", () => {
     expect(response.status).toBe(200);
     expect(response.body.length).toBe(2);
   });
+  it("return empty array if no role matched", async () => {
+    jest.spyOn(userService, "getUsers").mockResolvedValue([
+      { id: 1, role: "customer" },
+      { id: 2, role: "admin" },
+    ]);
+    const response = await request(app).get("/users?role=manager");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
 });
 
 describe("GET /users/count with mock", () => {

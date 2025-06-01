@@ -39,7 +39,11 @@ app.get("/confirm-teapot", (req, res) => {
 });
 
 app.get("/users", async (request, response) => {
+  let { role } = request.query;
   const users = await userService.getUsers();
+  if (role) {
+    users = users.filter((user) => user.role === role);
+  }
   response.json(users);
 });
 

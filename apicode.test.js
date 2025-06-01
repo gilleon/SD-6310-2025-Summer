@@ -24,6 +24,13 @@ describe("GET /users", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
   });
+  it("handle API err", async () => {
+    jest.spyOn(userService, "getUsers").mockResolvedValue(new Error("DB ERR"));
+    const response = await request(app).get("/users");
+
+    expect(response.status).toBe(500);
+    expect(response.body.error).toEqual("Server error :/");
+  });
 });
 
 describe("GET /users/count with mock", () => {

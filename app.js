@@ -39,12 +39,16 @@ app.get("/confirm-teapot", (req, res) => {
 });
 
 app.get("/users", async (request, response) => {
-  let { role } = request.query;
-  const users = await userService.getUsers();
-  if (role) {
-    users = users.filter((user) => user.role === role);
+  try {
+    let { role } = request.query;
+    let users = await userService.getUsers();
+    if (role) {
+      users = users.filter((user) => user.role === role);
+    }
+    response.json(users);
+  } catch (error) {
+    response.status(500).json({ error: "Server error :/" });
   }
-  response.json(users);
 });
 
 app.get("/users/count", async (request, response) => {

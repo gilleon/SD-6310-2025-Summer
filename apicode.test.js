@@ -25,7 +25,7 @@ describe("GET /users", () => {
     expect(response.body).toEqual([]);
   });
   it("handle API err", async () => {
-    jest.spyOn(userService, "getUsers").mockResolvedValue(new Error("DB ERR"));
+    jest.spyOn(userService, "getUsers").mockRejectedValue(new Error("DB ERR"));
     const response = await request(app).get("/users");
 
     expect(response.status).toBe(500);

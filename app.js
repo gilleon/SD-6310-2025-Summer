@@ -42,7 +42,7 @@ app.get("/users", async (request, response) => {
   try {
     let { role } = request.query;
     let users = await userService.getUsers();
-    if (role) {
+    if (role && role.trim() !== "") {
       users = users.filter((user) => user.role === role);
     }
     response.json(users);

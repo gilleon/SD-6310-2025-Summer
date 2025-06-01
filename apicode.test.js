@@ -24,6 +24,16 @@ describe("GET /users", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual([]);
   });
+  it("return users with empty role", async () => {
+    jest.spyOn(userService, "getUsers").mockResolvedValue([
+      { id: 1, role: "customer" },
+      { id: 2, role: "admin" },
+    ]);
+    const response = await request(app).get("/users?role=");
+
+    expect(response.status).toBe(200);
+    expect(response.body.length).toBe(2);
+  });
   it("handle API err", async () => {
     jest.spyOn(userService, "getUsers").mockRejectedValue(new Error("DB ERR"));
     const response = await request(app).get("/users");

@@ -432,3 +432,65 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 1, '2025-05-26 15:30:00', 'viewing_request', 'Bringing family to view on Saturday', TRUE),
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
+
+-- --------------------------------------------
+-- 🚲 Bike Leasing Schema and Sample Data
+-- --------------------------------------------
+
+DROP TABLE IF EXISTS leases;
+DROP TABLE IF EXISTS bikes;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS brands;
+
+CREATE TABLE brands (
+    brand_id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE customers (
+    customer_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE bikes (
+    bike_id SERIAL PRIMARY KEY,
+    model VARCHAR(100) NOT NULL,
+    brand_id INT REFERENCES brands(brand_id),
+    price_per_day DECIMAL(6, 2) NOT NULL
+);
+
+CREATE TABLE leases (
+    lease_id SERIAL PRIMARY KEY,
+    customer_id INT REFERENCES customers(customer_id),
+    bike_id INT REFERENCES bikes(bike_id),
+    lease_start DATE NOT NULL,
+    lease_end DATE
+);
+
+-- Sample data
+
+INSERT INTO brands (name) VALUES
+('Trek'), ('Specialized'), ('Cannondale'), ('Giant'), ('Santa Cruz');
+
+INSERT INTO customers (name, email) VALUES
+('Alice Johnson', 'alice@example.com'),
+('Bob Smith', 'bob@example.com'),
+('Carlos Gomez', 'carlos@example.com'),
+('Diana Lee', 'diana@example.com'),
+('Ethan Wright', 'ethan@example.com');
+
+INSERT INTO bikes (model, brand_id, price_per_day) VALUES
+('Domane AL 2', 1, 25.00),
+('Rockhopper Elite', 2, 30.00),
+('Quick CX 3', 3, 22.50),
+('Escape 3', 4, 20.00),
+('Hightower', 5, 35.00);
+
+INSERT INTO leases (customer_id, bike_id, lease_start, lease_end) VALUES
+(1, 1, '2025-05-01', '2025-05-07'),
+(2, 2, '2025-05-03', '2025-05-05'),
+(3, 3, '2025-05-10', NULL),
+(4, 4, '2025-05-08', '2025-05-12'),
+(5, 5, '2025-05-09', '2025-05-10'),
+(1, 2, '2025-05-15', NULL);

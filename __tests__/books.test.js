@@ -28,4 +28,10 @@ describe("GET /api/books/recommendations", () => {
     expect(res.statusCode).toBe(400);
     expect(res.body).toHaveProperty("error", "Genre is required");
   });
+
+  test("should return empty array for numeric genre", async () => {
+    const res = await request(app).get("/api/books/recommendations?genre=1234");
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual([]);
+  });
 });

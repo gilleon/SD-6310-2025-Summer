@@ -30,20 +30,9 @@ describe('/api/joke → concise, non‐redundant tests', () => {
   });
 });
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// -------------------------------------
 // Original test structure for reference
+// -------------------------------------
 
 // import app from './app.js';
 // import request from 'supertest';

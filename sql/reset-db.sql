@@ -1,19 +1,19 @@
+
+
 DROP TABLE IF EXISTS actors;
-
-
 DROP TABLE IF EXISTS directors;
-
-
 DROP TABLE IF EXISTS movies;
 DROP TABLE IF EXISTS units;
 DROP TABLE IF EXISTS players;
 DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS games;
 
-
-CREATE TABLE movies (id SERIAL PRIMARY KEY,
-                               title VARCHAR(100),
-                                     release_year INT, genre VARCHAR(50));
+CREATE TABLE movies (
+    id              SERIAL          PRIMARY KEY,
+    title           VARCHAR(100),
+    release_year    INT, 
+    genre           VARCHAR(50)
+);
 
 
 INSERT INTO movies (title, release_year, genre)
@@ -26,10 +26,13 @@ VALUES ('Inception', 2010, 'Science Fiction'),
        ('Milo and Otis', 1986, 'Adventure');
 
 
-CREATE TABLE directors (id SERIAL PRIMARY KEY,
-                                  name VARCHAR(100),
-                                       movie_id INT,
-                        FOREIGN KEY (movie_id) REFERENCES movies(id));
+CREATE TABLE directors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    movie_id INT,
+    FOREIGN KEY (movie_id) 
+        REFERENCES movies(id)
+);
 
 
 INSERT INTO directors (name, movie_id)
@@ -45,10 +48,13 @@ INSERT INTO directors (name)
 VALUES ('Brayden Connole');
 
 
-CREATE TABLE actors (id SERIAL PRIMARY KEY,
-                               name VARCHAR(100),
-                                    movie_id INT,
-                     FOREIGN KEY (movie_id) REFERENCES movies(id));
+CREATE TABLE actors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    movie_id INT,
+    FOREIGN KEY (movie_id) 
+        REFERENCES movies(id)
+);
 
 
 INSERT INTO actors (name, movie_id)
@@ -433,6 +439,65 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
 
+
+DROP TABLE IF EXISTS leases;
+DROP TABLE IF EXISTS bikes;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS brands;
+
+CREATE TABLE brands (
+    brand_id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE customers (
+    customer_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE bikes (
+    bike_id SERIAL PRIMARY KEY,
+    model VARCHAR(100) NOT NULL,
+    brand_id INT REFERENCES brands(brand_id),
+    price_per_day DECIMAL(6, 2) NOT NULL
+);
+
+CREATE TABLE leases (
+    lease_id SERIAL PRIMARY KEY,
+    customer_id INT REFERENCES customers(customer_id),
+    bike_id INT REFERENCES bikes(bike_id),
+    lease_start DATE NOT NULL,
+    lease_end DATE
+);
+
+-- Sample data
+
+INSERT INTO brands (name) VALUES
+('Trek'), ('Specialized'), ('Cannondale'), ('Giant'), ('Santa Cruz');
+
+INSERT INTO customers (name, email) VALUES
+('Alice Johnson', 'alice@example.com'),
+('Bob Smith', 'bob@example.com'),
+('Carlos Gomez', 'carlos@example.com'),
+('Diana Lee', 'diana@example.com'),
+('Ethan Wright', 'ethan@example.com');
+
+INSERT INTO bikes (model, brand_id, price_per_day) VALUES
+('Domane AL 2', 1, 25.00),
+('Rockhopper Elite', 2, 30.00),
+('Quick CX 3', 3, 22.50),
+('Escape 3', 4, 20.00),
+('Hightower', 5, 35.00);
+
+INSERT INTO leases (customer_id, bike_id, lease_start, lease_end) VALUES
+(1, 1, '2025-05-01', '2025-05-07'),
+(2, 2, '2025-05-03', '2025-05-05'),
+(3, 3, '2025-05-10', NULL),
+(4, 4, '2025-05-08', '2025-05-12'),
+(5, 5, '2025-05-09', '2025-05-10'),
+(1, 2, '2025-05-15', NULL);
+
 --ADS/USERS/BOOKING TABLES TOPHER
 DROP TABLE IF EXISTS ad_bookings;
 DROP TABLE IF EXISTS ad_listings;
@@ -508,8 +573,137 @@ INSERT INTO ad_bookings (listing_id, customer_id, appointment_date, appointment_
 (3, 4, '2025-06-14', '15:30', 'pending', 'Can you come earlier?');
 
 
+-- Climbing Logs, Routes, and Climbers Tables
+DROP TABLE IF EXISTS climbing_logs;
+DROP TABLE IF EXISTS climbing_routes;
+DROP TABLE IF EXISTS climbers;
+
+CREATE TABLE climbers (
+    id SERIAL PRIMARY KEY,
+    climber_name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    experience_level VARCHAR(20) NOT NULL CHECK (experience_level IN ('beginner', 'intermediate', 'advanced')),
+    home_crag VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE climbing_routes (
+    id SERIAL PRIMARY KEY,
+    route_name VARCHAR(150) NOT NULL,
+    grade VARCHAR(10) NOT NULL,
+    route_type VARCHAR(20) NOT NULL CHECK (route_type IN ('sport', 'trad', 'boulder', 'toprope')),
+    location VARCHAR(100) NOT NULL,
+    length_feet INT,
+    description TEXT,
+    first_ascent_year INT,
+    rating DECIMAL(2,1) CHECK (rating >= 1.0 AND rating <= 5.0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE climbing_logs (
+    id SERIAL PRIMARY KEY,
+    route_id INT NOT NULL,
+    climber_id INT NOT NULL,
+    attempt_date DATE NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT,
+    FOREIGN KEY (route_id) REFERENCES climbing_routes(id),
+    FOREIGN KEY (climber_id) REFERENCES climbers(id)
+);
+
+INSERT INTO climbers (climber_name, email, experience_level, home_crag) VALUES
+('Alex Thompson', 'alex.thompson@email.com', 'advanced', 'Smith Rock'),
+('Sarah Chen', 'sarah.chen@email.com', 'intermediate', 'Joshua Tree'),
+('Mike Rodriguez', 'mike.rodriguez@email.com', 'beginner', 'Red Rock Canyon'),
+('Emma Wilson', 'emma.wilson@email.com', 'advanced', 'Yosemite'),
+('Jake Miller', 'jake.miller@email.com', 'intermediate', 'Zion National Park');
+
+INSERT INTO climbing_routes (route_name, grade, route_type, location, length_feet, description, first_ascent_year, rating) VALUES
+('Crimson Crux', '5.9', 'sport', 'Red Rock Canyon', 80, 'Technical face climb with great exposure', 1985, 4.2),
+('Boulder Beast', 'V4', 'boulder', 'Joshua Tree', NULL, 'Powerful overhang problem on perfect rock', 1992, 4.8),
+('Crack Master', '5.10c', 'trad', 'Zion National Park', 120, 'Classic hand crack up a vertical wall', 1978, 4.5),
+('Easy Does It', '5.6', 'toprope', 'Local Crag', 60, 'Perfect beginner route with good holds', 1995, 3.9),
+('Overhang Challenge', '5.11a', 'sport', 'Smith Rock', 100, 'Steep overhang requiring strong fingers', 1988, 4.7);
+
+INSERT INTO climbing_logs (route_id, climber_id, attempt_date, completed, notes) VALUES
+(1, 1, '2025-05-15', TRUE, 'Great route! Clean send on second attempt.'),
+(1, 3, '2025-05-20', FALSE, 'Struggled with the crux move, will try again.'),
+(2, 2, '2025-05-18', TRUE, 'Powerful problem but the holds are amazing.'),
+(3, 1, '2025-05-22', TRUE, 'Classic crack climb, perfect technique practice.'),
+(3, 4, '2025-05-25', FALSE, 'Need to work on crack technique more.'),
+(4, 3, '2025-05-12', TRUE, 'Perfect first outdoor climb!'),
+(5, 2, '2025-05-28', FALSE, 'Too pumped on the overhang, almost had it.'),
+(5, 4, '2025-05-30', TRUE, 'Finally sent it after three attempts!'),
+(2, 5, '2025-06-01', TRUE, 'Took a few tries but got the beta figured out.'),
+(1, 5, '2025-06-02', FALSE, 'Weather was too hot, will return in the morning.');
 
 
+-- ===================================================================
+-- Course Enrollment
+-- ===================================================================
+
+-- (1) Drop Tables: reverse dependency order
+DROP TABLE IF EXISTS enrollment;
+DROP TABLE IF EXISTS courses;
+DROP TABLE IF EXISTS students;
+
+-- (2) Tables: dependency order
+-- ---------------------------------------------------------------
+-- (2.1) students, no fks
+CREATE TABLE students (
+    id      SERIAL  PRIMARY KEY,
+    f_name  TEXT    NOT NULL,
+    m_name  TEXT,
+    l_name  TEXT    NOT NULL,
+    email   TEXT    NOT NULL
+);
+
+-- (2.2) courses, no fks
+CREATE TABLE courses (
+    id      SERIAL  PRIMARY KEY,
+    c_code  TEXT    NOT NULL UNIQUE,
+    c_name  TEXT    NOT NULL,
+    dept    TEXT    NOT NULL
+);
+
+-- (2.3) enrollment (fk → students.id, fk → courses.id)
+CREATE TABLE enrollment (
+   id           SERIAL  PRIMARY KEY,
+   student_id   INT     NOT NULL,
+   course_id    INT     NOT NULL,
+   grade        TEXT,
+   CONSTRAINT fk_enroll_students
+       FOREIGN KEY (student_id)
+       REFERENCES students(id)
+       ON DELETE CASCADE
+);
+
+-- (3) Seed data
+-- ---------------------------------------------------------------
+-- (3.1) students
+INSERT INTO students (f_name, m_name, l_name, email) VALUES
+    ('Alice',       NULL,       'Johnson',      'alice.johnson@example.edu'),
+    ('Bryce',       'Robert',   'Martinez',     'bryce.martinez@example.edu'),
+    ('Carol',       NULL,      'Neru',         'carol.neru@example.edu'),
+    ('David',       'Fraire',   'Sanchez',      'david.sanchez@example.edu'),
+    ('Elizabeth',   NULL,       'Smith',        'eliza.smith@example.edu');
+
+-- (3.2) courses
+INSERT INTO courses (c_code, c_name, dept) VALUES
+    ('CS101',       'Intro to Computer Science',        'CS'),
+    ('MATH103',     'Intro to Home Finance',            'MATH'),
+    ('ENG150',      'Intro to Classical Literature',    'ENG'),
+    ('HIST210',     'World History',                    'HIST');
+
+INSERT INTO enrollment (student_id, course_id, grade) VALUES
+    (1,     1,      'A'),       -- Alice in CS101
+    (1,     2,      'B+'),      -- Alice in MATH103
+    (2,     1,      'A-'),      -- Bryce in CS101
+    (3,     3,      'B'),       -- Carol in ENG150
+    (3,     4,      'A'),       -- Carol in HIST210
+    (4,     2,      'C+'),      -- David in MATH103
+    (5,     1,      'B'),       -- Elizabeth in CS101
+    (5,     3,      'A-');      -- Elizabeth in ENG150
 
 
 DROP TABLE IF EXISTS performance_tests;

@@ -14,6 +14,7 @@ describe("GET /api/spirit-animal", () => {
       "octopus",
       "fox",
       "pangolin",
+      "black panther"
     ];
 
     const response = await request(app).get("/api/spirit-animal");

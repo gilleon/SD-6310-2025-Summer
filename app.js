@@ -380,7 +380,7 @@ app.get("/api/shorts-weather", (req, res) => {
       });
   }
 
-  let recommendation; 
+  let recommendation = "No shorts recommendation for this temperature.";
 
   if ( temperature >= 90 ) {
     recommendation = "Short everything! Sunscreen, shade, and an ice bath are definitely in order."

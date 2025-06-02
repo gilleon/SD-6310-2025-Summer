@@ -34,6 +34,6 @@ describe('/api/shorts-weather endpoint', () => {
         expect(response.body).toEqual({
             temperature: 89,
             recommendation: "No shorts recommendation for this temperature."
-        })
-    })
+        });
+    });
 })

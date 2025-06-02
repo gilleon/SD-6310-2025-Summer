@@ -1,18 +1,19 @@
+
+
 DROP TABLE IF EXISTS actors;
-
-
 DROP TABLE IF EXISTS directors;
-
-
 DROP TABLE IF EXISTS movies;
 DROP TABLE IF EXISTS units;
 DROP TABLE IF EXISTS players;
 DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS games;
 
-CREATE TABLE movies (id SERIAL PRIMARY KEY,
-                               title VARCHAR(100),
-                                     release_year INT, genre VARCHAR(50));
+CREATE TABLE movies (
+    id              SERIAL          PRIMARY KEY,
+    title           VARCHAR(100),
+    release_year    INT, 
+    genre           VARCHAR(50)
+);
 
 
 INSERT INTO movies (title, release_year, genre)
@@ -25,10 +26,13 @@ VALUES ('Inception', 2010, 'Science Fiction'),
        ('Milo and Otis', 1986, 'Adventure');
 
 
-CREATE TABLE directors (id SERIAL PRIMARY KEY,
-                                  name VARCHAR(100),
-                                       movie_id INT,
-                        FOREIGN KEY (movie_id) REFERENCES movies(id));
+CREATE TABLE directors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    movie_id INT,
+    FOREIGN KEY (movie_id) 
+        REFERENCES movies(id)
+);
 
 
 INSERT INTO directors (name, movie_id)
@@ -44,10 +48,13 @@ INSERT INTO directors (name)
 VALUES ('Brayden Connole');
 
 
-CREATE TABLE actors (id SERIAL PRIMARY KEY,
-                               name VARCHAR(100),
-                                    movie_id INT,
-                     FOREIGN KEY (movie_id) REFERENCES movies(id));
+CREATE TABLE actors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100),
+    movie_id INT,
+    FOREIGN KEY (movie_id) 
+        REFERENCES movies(id)
+);
 
 
 INSERT INTO actors (name, movie_id)
@@ -629,3 +636,70 @@ INSERT INTO climbing_logs (route_id, climber_id, attempt_date, completed, notes)
 (2, 5, '2025-06-01', TRUE, 'Took a few tries but got the beta figured out.'),
 (1, 5, '2025-06-02', FALSE, 'Weather was too hot, will return in the morning.');
 
+
+-- ===================================================================
+-- Course Enrollment
+-- ===================================================================
+
+-- (1) Drop Tables: reverse dependency order
+DROP TABLE IF EXISTS enrollment;
+DROP TABLE IF EXISTS courses;
+DROP TABLE IF EXISTS students;
+
+-- (2) Tables: dependency order
+-- ---------------------------------------------------------------
+-- (2.1) students, no fks
+CREATE TABLE students (
+    id      SERIAL  PRIMARY KEY,
+    f_name  TEXT    NOT NULL,
+    m_name  TEXT,
+    l_name  TEXT    NOT NULL,
+    email   TEXT    NOT NULL
+);
+
+-- (2.2) courses, no fks
+CREATE TABLE courses (
+    id      SERIAL  PRIMARY KEY,
+    c_code  TEXT    NOT NULL UNIQUE,
+    c_name  TEXT    NOT NULL,
+    dept    TEXT    NOT NULL
+);
+
+-- (2.3) enrollment (fk → students.id, fk → courses.id)
+CREATE TABLE enrollment (
+   id           SERIAL  PRIMARY KEY,
+   student_id   INT     NOT NULL,
+   course_id    INT     NOT NULL,
+   grade        TEXT,
+   CONSTRAINT fk_enroll_students
+       FOREIGN KEY (student_id)
+       REFERENCES students(id)
+       ON DELETE CASCADE
+);
+
+-- (3) Seed data
+-- ---------------------------------------------------------------
+-- (3.1) students
+INSERT INTO students (f_name, m_name, l_name, email) VALUES
+    ('Alice',       NULL,       'Johnson',      'alice.johnson@example.edu'),
+    ('Bryce',       'Robert',   'Martinez',     'bryce.martinez@example.edu'),
+    ('Carol',       NULL,      'Neru',         'carol.neru@example.edu'),
+    ('David',       'Fraire',   'Sanchez',      'david.sanchez@example.edu'),
+    ('Elizabeth',   NULL,       'Smith',        'eliza.smith@example.edu');
+
+-- (3.2) courses
+INSERT INTO courses (c_code, c_name, dept) VALUES
+    ('CS101',       'Intro to Computer Science',        'CS'),
+    ('MATH103',     'Intro to Home Finance',            'MATH'),
+    ('ENG150',      'Intro to Classical Literature',    'ENG'),
+    ('HIST210',     'World History',                    'HIST');
+
+INSERT INTO enrollment (student_id, course_id, grade) VALUES
+    (1,     1,      'A'),       -- Alice in CS101
+    (1,     2,      'B+'),      -- Alice in MATH103
+    (2,     1,      'A-'),      -- Bryce in CS101
+    (3,     3,      'B'),       -- Carol in ENG150
+    (3,     4,      'A'),       -- Carol in HIST210
+    (4,     2,      'C+'),      -- David in MATH103
+    (5,     1,      'B'),       -- Elizabeth in CS101
+    (5,     3,      'A-');      -- Elizabeth in ENG150

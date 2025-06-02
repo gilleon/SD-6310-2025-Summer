@@ -10,7 +10,6 @@ DROP TABLE IF EXISTS players;
 DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS games;
 
-
 CREATE TABLE movies (id SERIAL PRIMARY KEY,
                                title VARCHAR(100),
                                      release_year INT, genre VARCHAR(50));
@@ -433,6 +432,7 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
 
+
 DROP TABLE IF EXISTS leases;
 DROP TABLE IF EXISTS bikes;
 DROP TABLE IF EXISTS customers;
@@ -490,3 +490,142 @@ INSERT INTO leases (customer_id, bike_id, lease_start, lease_end) VALUES
 (4, 4, '2025-05-08', '2025-05-12'),
 (5, 5, '2025-05-09', '2025-05-10'),
 (1, 2, '2025-05-15', NULL);
+
+--ADS/USERS/BOOKING TABLES TOPHER
+DROP TABLE IF EXISTS ad_bookings;
+DROP TABLE IF EXISTS ad_listings;
+DROP TABLE IF EXISTS ad_users;
+
+CREATE TABLE ad_users(
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('business', 'customer')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE ad_listings (
+    id SERIAL PRIMARY KEY,
+    business_id INT NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    service TEXT,
+    description TEXT,
+    price NUMERIC(10, 2) NOT NULL,
+    discount NUMERIC(10, 2),
+    category VARCHAR(100),
+    city VARCHAR(100) NOT NULL,
+    state CHAR(2) NOT NULL,
+    zip VARCHAR(10),
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (business_id) REFERENCES ad_users(id)
+);
+
+CREATE TABLE ad_bookings (
+    id SERIAL PRIMARY KEY,
+    listing_id INT NOT NULL,
+    customer_id INT NOT NULL,
+    appointment_date DATE NOT NULL,
+    appointment_time TIME NOT NULL,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'confirmed', 'declined', 'cancelled')),
+    message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (listing_id) REFERENCES ad_listings(id),
+    FOREIGN KEY (customer_id) REFERENCES ad_users(id)
+);
+
+INSERT INTO ad_users (name, email, role) VALUES
+('Annas business', 'anna@services.com', 'business'),
+('Ben Customer', 'ben@client.com', 'customer'),
+('Clara business', 'clara@biz.com', 'business'),
+('Daniel Customer', 'daniel@client.com', 'customer'),
+('Ella Business', 'ella@services.com', 'business'),
+('Frank Customer', 'frank@client.com', 'customer'),
+('Grace Business', 'grace@biz.com', 'business'),
+('Hannah Customer', 'hannah@client.com', 'customer');
+
+INSERT INTO ad_listings (business_id, title, service, description, price, discount, category, city, state, zip) VALUES
+(1, 'House Cleaning', 'House Cleaning', 'Thorough home cleaning', 120.00, 20.00, 'Cleaning', 'Austin', 'TX', '78701'),
+(3, 'Dog Walking', 'Dog Walking', '30-minute dog walk', 25.00, 10, 'Pet Services', 'Seattle', 'WA', '98101'),
+(1, 'Car Detailing', 'Car Wash', 'Full interior and exterior car detailing', 150.00, 30.00, 'Automotive', 'Los Angeles', 'CA', '90001'),
+(2, 'Personal Training', 'Fitness Coaching', 'One-on-one personal training session', 70.00, 15.00, 'Fitness', 'New York', 'NY', '10001'),
+(4, 'Graphic Design', 'Design Services', 'Custom logo and branding design', 500.00, 100.00, 'Design', 'Chicago', 'IL', '60601'),
+(6, 'Home Repair', 'Handyman Services', 'General home repairs and maintenance', 90.00, 20.00, 'Home Improvement', 'Miami', 'FL', '33101'),
+(5, 'Window Washing', 'Window Cleaning', 'Crystal-clear windows', 80.00, 15.00, 'Cleaning', 'Denver', 'CO', '80202'),
+(7, 'Lawn Mowing', 'Lawn Care', 'Front and backyard mowing', 60.00, 5.00, 'Landscaping', 'Phoenix', 'AZ', '85001');
+
+INSERT INTO ad_bookings (listing_id, customer_id, appointment_date, appointment_time, status, message) VALUES
+(1, 2, '2025-06-10', '10:00', 'pending', 'Please arrive at 10 sharp.'),
+(2, 4, '2025-06-11', '14:30', 'confirmed', 'Bring a leash.'),
+(1, 5, '2025-06-12', '08:00', 'cancelled', 'I need to reschedule.'),
+(2, 6, '2025-06-13', '16:00', 'pending', 'Can you confirm the time?'),
+(3, 7, '2025-06-14', '11:30', 'confirmed', 'Looking forward to it!'),
+(2, 3, '2025-06-16', '13:00', 'confirmed', 'See you then!'),
+(3, 6, '2025-06-12', '09:00', 'confirmed', 'Please bring your own supplies.'),
+(4, 8, '2025-06-13', '11:00', 'confirmed', 'Ring the doorbell when you arrive.'),
+(3, 4, '2025-06-14', '15:30', 'pending', 'Can you come earlier?');
+
+-- Climbing Logs, Routes, and Climbers Tables
+DROP TABLE IF EXISTS climbing_logs;
+DROP TABLE IF EXISTS climbing_routes;
+DROP TABLE IF EXISTS climbers;
+
+CREATE TABLE climbers (
+    id SERIAL PRIMARY KEY,
+    climber_name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    experience_level VARCHAR(20) NOT NULL CHECK (experience_level IN ('beginner', 'intermediate', 'advanced')),
+    home_crag VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE climbing_routes (
+    id SERIAL PRIMARY KEY,
+    route_name VARCHAR(150) NOT NULL,
+    grade VARCHAR(10) NOT NULL,
+    route_type VARCHAR(20) NOT NULL CHECK (route_type IN ('sport', 'trad', 'boulder', 'toprope')),
+    location VARCHAR(100) NOT NULL,
+    length_feet INT,
+    description TEXT,
+    first_ascent_year INT,
+    rating DECIMAL(2,1) CHECK (rating >= 1.0 AND rating <= 5.0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE climbing_logs (
+    id SERIAL PRIMARY KEY,
+    route_id INT NOT NULL,
+    climber_id INT NOT NULL,
+    attempt_date DATE NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT,
+    FOREIGN KEY (route_id) REFERENCES climbing_routes(id),
+    FOREIGN KEY (climber_id) REFERENCES climbers(id)
+);
+
+INSERT INTO climbers (climber_name, email, experience_level, home_crag) VALUES
+('Alex Thompson', 'alex.thompson@email.com', 'advanced', 'Smith Rock'),
+('Sarah Chen', 'sarah.chen@email.com', 'intermediate', 'Joshua Tree'),
+('Mike Rodriguez', 'mike.rodriguez@email.com', 'beginner', 'Red Rock Canyon'),
+('Emma Wilson', 'emma.wilson@email.com', 'advanced', 'Yosemite'),
+('Jake Miller', 'jake.miller@email.com', 'intermediate', 'Zion National Park');
+
+INSERT INTO climbing_routes (route_name, grade, route_type, location, length_feet, description, first_ascent_year, rating) VALUES
+('Crimson Crux', '5.9', 'sport', 'Red Rock Canyon', 80, 'Technical face climb with great exposure', 1985, 4.2),
+('Boulder Beast', 'V4', 'boulder', 'Joshua Tree', NULL, 'Powerful overhang problem on perfect rock', 1992, 4.8),
+('Crack Master', '5.10c', 'trad', 'Zion National Park', 120, 'Classic hand crack up a vertical wall', 1978, 4.5),
+('Easy Does It', '5.6', 'toprope', 'Local Crag', 60, 'Perfect beginner route with good holds', 1995, 3.9),
+('Overhang Challenge', '5.11a', 'sport', 'Smith Rock', 100, 'Steep overhang requiring strong fingers', 1988, 4.7);
+
+INSERT INTO climbing_logs (route_id, climber_id, attempt_date, completed, notes) VALUES
+(1, 1, '2025-05-15', TRUE, 'Great route! Clean send on second attempt.'),
+(1, 3, '2025-05-20', FALSE, 'Struggled with the crux move, will try again.'),
+(2, 2, '2025-05-18', TRUE, 'Powerful problem but the holds are amazing.'),
+(3, 1, '2025-05-22', TRUE, 'Classic crack climb, perfect technique practice.'),
+(3, 4, '2025-05-25', FALSE, 'Need to work on crack technique more.'),
+(4, 3, '2025-05-12', TRUE, 'Perfect first outdoor climb!'),
+(5, 2, '2025-05-28', FALSE, 'Too pumped on the overhang, almost had it.'),
+(5, 4, '2025-05-30', TRUE, 'Finally sent it after three attempts!'),
+(2, 5, '2025-06-01', TRUE, 'Took a few tries but got the beta figured out.'),
+(1, 5, '2025-06-02', FALSE, 'Weather was too hot, will return in the morning.');
+

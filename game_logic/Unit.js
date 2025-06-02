@@ -16,6 +16,10 @@ class Unit {
       return true;
     }
   }
+
+  attack(target_unit) {
+    console.log(`${this.name} attacks ${target_unit.name}`);
+  }
 }
 
 export default Unit;

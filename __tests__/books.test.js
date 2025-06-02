@@ -8,7 +8,10 @@ describe("GET /api/books/recommendations", () => {
       "/api/books/recommendations?genre=dystopian"
     );
     expect(res.statusCode).toBe(200);
-    expect(res.body.length).toBe(2);
+    expect(res.body).toEqual([
+      expect.objectContaining({ genre: "dystopian" }),
+      expect.objectContaining({ genre: "dystopian" }),
+    ]);
     expect(res.body[0].genre).toBe("dystopian");
   });
 

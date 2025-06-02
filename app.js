@@ -285,7 +285,7 @@ app.use("/api/books", booksRouter);
 // =============================================================================================
 // =============================================================================================
 
-export default app;
+
 
 // Tucker Endpoint: Here are the Jokes!!
 app.get("/api/joke", (req, res) => {
@@ -365,39 +365,37 @@ app.get("/api/offers", (req, res) => {
 
 
 app.get("/api/shorts-weather", (req, res) => {
-  
-})
-
-app.get("/api/bighelp", (req, res) => {
-  // Get selected category
-  const { category } = req.query;
-
-  let selectedCategory;
-
-  if (category && categories[category]) {
-    selectedCategory = categories[category];
-  } else {
-    // Random category
-    const allCategories = Object.values(categories);
-    selectedCategory =
-      allCategories[Math.floor(Math.random() * allCategories.length)];
-  }
-
-  const help =
-    selectedCategory[Math.floor(Math.random() * selectedCategory.length)];
-
-  const exitMessages = [
-    "The orb has spoken.",
-    "May the bugs be ever in your favor.",
-    "That’s what the vibes say, anyway.",
-    "Response generated. Interpret wisely.",
-    "Caution: emotional side effects may apply.",
-  ];
-
-  const message = exitMessages[Math.floor(Math.random() * exitMessages.length)];
-
-  res.json({
-    response: help,
-    message,
-  });
+  // get temperature
+  const temp = req.query; 
+  res.json(200)
 });
+
+// app.get("/api/bighelp", (req, res) => {
+//   // Get selected category
+//   const { category } = req.query;
+
+//   let selectedCategory;
+
+//   if (category && categories[category]) {
+//     selectedCategory = categories[category];
+//   } else {
+//     // Random category
+//     const allCategories = Object.values(categories);
+//     selectedCategory =
+//       allCategories[Math.floor(Math.random() * allCategories.length)];
+//   }
+
+//   const help =
+//     selectedCategory[Math.floor(Math.random() * selectedCategory.length)];
+
+//   const exitMessages = [];
+
+//   const message = exitMessages[Math.floor(Math.random() * exitMessages.length)];
+
+//   res.json({
+//     response: help,
+//     message,
+//   });
+// });
+
+export default app;

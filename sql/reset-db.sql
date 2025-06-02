@@ -572,6 +572,7 @@ INSERT INTO ad_bookings (listing_id, customer_id, appointment_date, appointment_
 (4, 8, '2025-06-13', '11:00', 'confirmed', 'Ring the doorbell when you arrive.'),
 (3, 4, '2025-06-14', '15:30', 'pending', 'Can you come earlier?');
 
+
 -- Climbing Logs, Routes, and Climbers Tables
 DROP TABLE IF EXISTS climbing_logs;
 DROP TABLE IF EXISTS climbing_routes;
@@ -703,3 +704,132 @@ INSERT INTO enrollment (student_id, course_id, grade) VALUES
     (4,     2,      'C+'),      -- David in MATH103
     (5,     1,      'B'),       -- Elizabeth in CS101
     (5,     3,      'A-');      -- Elizabeth in ENG150
+
+
+DROP TABLE IF EXISTS performance_tests;
+DROP TABLE IF EXISTS vehicles;
+DROP TABLE IF EXISTS manufacturers;
+DROP TABLE IF EXISTS test_drivers;
+
+CREATE TABLE manufacturers (
+    manufacturer_id INT PRIMARY KEY AUTO_INCREMENT,
+    company_name VARCHAR(100) NOT NULL,
+    country VARCHAR(50) NOT NULL,
+    founded_year YEAR,
+    headquarters_city VARCHAR(100),
+    specialty VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE vehicles (
+    vehicle_id INT PRIMARY KEY AUTO_INCREMENT,
+    manufacturer_id INT NOT NULL,
+    model_name VARCHAR(100) NOT NULL,
+    vehicle_type ENUM('sports_car', 'luxury_sedan', 'suv', 'truck', 'muscle_car', 'supercar', 'compact_car', 'crossover') NOT NULL,
+    model_year YEAR NOT NULL,
+    engine_displacement DECIMAL(4,1),
+    horsepower INT NOT NULL,
+    torque_lb_ft INT,
+    fuel_type ENUM('gasoline', 'diesel', 'hybrid', 'electric') DEFAULT 'gasoline',
+    weight_lbs INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (manufacturer_id) REFERENCES manufacturers(manufacturer_id) ON DELETE CASCADE
+);
+
+CREATE TABLE test_drivers (
+    driver_id INT PRIMARY KEY AUTO_INCREMENT,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    experience_years INT,
+    specialty VARCHAR(100),
+    certification_level ENUM('junior', 'senior', 'expert') DEFAULT 'junior',
+    hire_date DATE DEFAULT (CURRENT_DATE)
+);
+
+CREATE TABLE performance_tests (
+    test_id INT PRIMARY KEY AUTO_INCREMENT,
+    vehicle_id INT NOT NULL,
+    driver_id INT NOT NULL,
+    test_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    zero_to_sixty_seconds DECIMAL(3,1),
+    quarter_mile_seconds DECIMAL(4,2),
+    top_speed_mph INT,
+    braking_distance_ft INT,
+    track_name VARCHAR(100),
+    weather_conditions ENUM('sunny', 'cloudy', 'rainy', 'windy') DEFAULT 'sunny',
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(vehicle_id) ON DELETE CASCADE,
+    FOREIGN KEY (driver_id) REFERENCES test_drivers(driver_id) ON DELETE CASCADE
+);
+
+INSERT INTO manufacturers (company_name, country, founded_year, headquarters_city, specialty) VALUES
+-- USA Manufacturers
+('Ford Motor Company', 'USA', 1903, 'Dearborn', 'Trucks and Performance Cars'),
+('General Motors', 'USA', 1908, 'Detroit', 'Muscle Cars and Trucks'),
+('Dodge', 'USA', 1900, 'Auburn Hills', 'High-Performance Vehicles'),
+('Tesla', 'USA', 2003, 'Austin', 'Electric Performance'),
+-- German Manufacturers
+('BMW', 'Germany', 1916, 'Munich', 'Luxury Performance'),
+('Mercedes-AMG', 'Germany', 1967, 'Affalterbach', 'High-Performance Luxury'),
+('Porsche', 'Germany', 1931, 'Stuttgart', 'Sports Cars'),
+-- Japanese Manufacturers
+('Toyota', 'Japan', 1937, 'Toyota City', 'Reliability and Efficiency'),
+('Honda', 'Japan', 1948, 'Tokyo', 'Engineering Excellence'),
+('Nissan', 'Japan', 1933, 'Yokohama', 'Performance and Innovation');
+
+INSERT INTO vehicles (manufacturer_id, model_name, vehicle_type, model_year, engine_displacement, horsepower, torque_lb_ft, fuel_type, weight_lbs) VALUES
+-- Ford vehicles
+(1, 'Mustang GT', 'muscle_car', 2024, 5.0, 450, 410, 'gasoline', 3705),
+(1, 'F-150 Raptor', 'truck', 2024, 3.5, 450, 510, 'gasoline', 5540),
+(1, 'GT', 'supercar', 2024, 3.5, 647, 550, 'gasoline', 3054),
+-- General Motors vehicles
+(2, 'Corvette Z06', 'sports_car', 2024, 5.5, 670, 460, 'gasoline', 3434),
+(2, 'Camaro ZL1', 'muscle_car', 2024, 6.2, 650, 650, 'gasoline', 3883),
+(2, 'Escalade V', 'suv', 2024, 6.2, 682, 653, 'gasoline', 5881),
+-- Dodge vehicles
+(3, 'Challenger SRT Hellcat', 'muscle_car', 2024, 6.2, 717, 656, 'gasoline', 4448),
+(3, 'Charger Scat Pack', 'luxury_sedan', 2024, 6.4, 485, 475, 'gasoline', 4268),
+-- Tesla vehicles
+(4, 'Model S Plaid', 'luxury_sedan', 2024, 0.0, 1020, 1050, 'electric', 4766),
+(4, 'Model X Plaid', 'suv', 2024, 0.0, 1020, 1050, 'electric', 5390),
+-- BMW vehicles
+(5, 'M3 Competition', 'luxury_sedan', 2024, 3.0, 503, 479, 'gasoline', 3890),
+(5, 'M5 CS', 'luxury_sedan', 2024, 4.4, 627, 553, 'gasoline', 4123),
+(5, 'X5 M Competition', 'suv', 2024, 4.4, 617, 553, 'gasoline', 5290),
+-- Mercedes-AMG vehicles
+(6, 'GT 63 S', 'sports_car', 2024, 4.0, 630, 664, 'gasoline', 4078),
+(6, 'C63 S', 'luxury_sedan', 2024, 4.0, 503, 516, 'gasoline', 4056),
+(6, 'GLE 63 S', 'suv', 2024, 4.0, 603, 627, 'gasoline', 5467),
+-- Porsche vehicles
+(7, '911 Turbo S', 'sports_car', 2024, 3.8, 640, 590, 'gasoline', 3640),
+(7, 'Cayenne Turbo', 'suv', 2024, 4.0, 541, 567, 'gasoline', 4795),
+(7, 'Panamera Turbo S', 'luxury_sedan', 2024, 4.0, 620, 604, 'gasoline', 4343),
+-- Toyota vehicles
+(8, 'Supra 3.0', 'sports_car', 2024, 3.0, 382, 368, 'gasoline', 3397),
+(8, 'Camry TRD V6', 'luxury_sedan', 2024, 3.5, 301, 267, 'gasoline', 3595),
+(8, 'Highlander Hybrid', 'suv', 2024, 3.5, 243, 175, 'hybrid', 4510),
+-- Honda vehicles
+(9, 'Civic Type R', 'compact_car', 2024, 2.0, 315, 310, 'gasoline', 3125),
+(9, 'NSX', 'supercar', 2024, 3.5, 573, 476, 'hybrid', 3803),
+(9, 'Pilot', 'suv', 2024, 3.5, 280, 262, 'gasoline', 4319),
+-- Nissan vehicles
+(10, 'GT-R NISMO', 'sports_car', 2024, 3.8, 600, 481, 'gasoline', 3865),
+(10, '370Z', 'sports_car', 2024, 3.7, 332, 270, 'gasoline', 3232),
+(10, 'Armada', 'suv', 2024, 5.6, 400, 413, 'gasoline', 5902);
+
+INSERT INTO test_drivers (first_name, last_name, experience_years, specialty, certification_level, hire_date) VALUES
+('Mike', 'Johnson', 12, 'Sports Cars', 'expert', '2015-03-15'),
+('Sarah', 'Chen', 8, 'SUVs and Trucks', 'senior', '2018-06-20'),
+('David', 'Rodriguez', 15, 'Muscle Cars', 'expert', '2012-01-10'),
+('Emily', 'Williams', 6, 'Electric Vehicles', 'senior', '2020-09-05'),
+('Robert', 'Davis', 10, 'Luxury Sedans', 'senior', '2017-04-12'),
+('Lisa', 'Anderson', 5, 'Compact Cars', 'junior', '2022-02-28');
+
+INSERT INTO performance_tests (vehicle_id, driver_id, test_date, zero_to_sixty_seconds, quarter_mile_seconds, top_speed_mph, braking_distance_ft, track_name, weather_conditions) VALUES
+(1, 3, '2024-04-15', 4.3, 12.8, 155, 108, 'Willow Springs', 'sunny'),
+(4, 1, '2024-04-20', 2.6, 10.5, 194, 98, 'Laguna Seca', 'sunny'),
+(7, 3, '2024-05-01', 3.6, 11.2, 196, 116, 'Road Atlanta', 'cloudy'),
+(9, 4, '2024-05-10', 3.1, 11.4, 162, 103, 'Willow Springs', 'sunny'),
+(11, 5, '2024-05-15', 3.8, 12.1, 180, 105, 'Virginia International', 'sunny'),
+(17, 1, '2024-05-20', 3.2, 11.1, 205, 100, 'Laguna Seca', 'windy'),
+(22, 1, '2024-05-25', 4.8, 13.2, 145, 112, 'Road Atlanta', 'cloudy'),
+(24, 1, '2024-05-28', 3.0, 10.9, 191, 95, 'Virginia International', 'sunny');

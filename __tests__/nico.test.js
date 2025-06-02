@@ -1,7 +1,6 @@
 import app from "../app.js";
 import jest from "jest-mock";
 import request from "supertest";
-import jest from "jest-mock";
 
 describe("Quote API Endpoint", () => {
   const expectedQuotes = [

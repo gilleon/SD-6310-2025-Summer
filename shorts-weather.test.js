@@ -8,14 +8,16 @@ describe('/api/shorts-weather endpoint', () => {
             .get('/api/shorts-weather')
             .expect(200)
     });
-    test ('GET /api/shorts-weather returns a message', async () => {
+    test('GET /api/shorts-weather returns a message', async () => {
         const response = await request(app)
             .get('/api/shorts-weather')
-            .query({temp: 90});
+            .query({ temp: 90 });
         expect(response.status).toBe(200);
         expect(response.body).toEqual({
             temperature: 90,
-            recommendation: 'Short everything! Suscreen, shade, and an ice bath are definitely in order.'
+            recommendation:
+                'Short everything! Sunscreen, shade, and an ice bath are definitely in order.',
         });
     });
+
 })

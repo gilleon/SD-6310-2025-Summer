@@ -365,11 +365,21 @@ app.get("/api/offers", (req, res) => {
 
 
 app.get("/api/shorts-weather", (req, res) => {
+  
   // get temperature
-  const temp = req.query; 
-  res.json( 
-    200
-  )
+  const rawTemp = req.query.temp; 
+  const temperature = parseInt(rawTemp, 10);
+
+  let recommendation; 
+
+  if ( temperature >= 90 ) {
+    recommendation = "Short everything! Sunscreen, shade, and an ice bath are definitely in order."
+  } 
+  return res.status(200)
+  .json({
+    temperature,
+    recommendation
+  })
 });
 
 // app.get("/api/bighelp", (req, res) => {

@@ -433,10 +433,6 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
 
--- --------------------------------------------
--- 🚲 Bike Leasing Schema and Sample Data
--- --------------------------------------------
-
 DROP TABLE IF EXISTS leases;
 DROP TABLE IF EXISTS bikes;
 DROP TABLE IF EXISTS customers;

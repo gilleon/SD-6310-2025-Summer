@@ -367,7 +367,9 @@ app.get("/api/offers", (req, res) => {
 app.get("/api/shorts-weather", (req, res) => {
   // get temperature
   const temp = req.query; 
-  res.json(200)
+  res.json( 
+    200
+  )
 });
 
 // app.get("/api/bighelp", (req, res) => {

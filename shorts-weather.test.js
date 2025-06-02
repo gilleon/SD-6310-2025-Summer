@@ -4,8 +4,18 @@ import app from './app.js';
 
 describe('/api/shorts-weather endpoint', () => {
     test('GET /api/shorts-weather returns 200', async () => {
-    const res = await request(app)
-      .get('/api/shorts-weather')
-      .expect(200)
-  });
+        const res = await request(app)
+            .get('/api/shorts-weather')
+            .expect(200)
+    });
+    test ('GET /api/shorts-weather returns a message', async () => {
+        const response = await request(app)
+            .get('/api/shorts-weather')
+            .query({temp: 90});
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({
+            temperature: 90,
+            recommendation: 'Short everything! Suscreen, shade, and an ice bath are definitely in order.'
+        });
+    });
 })

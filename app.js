@@ -366,9 +366,19 @@ app.get("/api/offers", (req, res) => {
 
 app.get("/api/shorts-weather", (req, res) => {
   
-  // get temperature
+  // get raw string & translate
   const rawTemp = req.query.temp; 
   const temperature = parseInt(rawTemp, 10);
+
+  if (isNaN(temperature)) {
+    const recommendation = "NaN"
+    return res
+      .status(400)
+      .json({ 
+        temperature:rawTemp, 
+        recommendation
+      });
+  }
 
   let recommendation; 
 

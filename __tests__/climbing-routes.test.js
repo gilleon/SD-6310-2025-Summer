@@ -1,6 +1,5 @@
 import request from 'supertest';
 import app from '../app.js';
-import jest from 'jest-mock';
 
 describe('Climbing Routes API Tests', () => {
   let agent;
@@ -28,32 +27,28 @@ describe('Climbing Routes API Tests', () => {
       
       const route = response.body[0];
       
-      // FIXED: Use correct field names from database schema
       expect(route).toHaveProperty('id');
-      expect(route).toHaveProperty('route_name');  // FIXED: was 'name'
+      expect(route).toHaveProperty('route_name');
       expect(route).toHaveProperty('grade');
-      expect(route).toHaveProperty('route_type');  // FIXED: was 'type'
+      expect(route).toHaveProperty('route_type');
       expect(route).toHaveProperty('location');
       expect(route).toHaveProperty('description');
-      expect(route).toHaveProperty('length_feet'); // FIXED: was 'length'
-      expect(route).toHaveProperty('first_ascent_year'); // ADDED: missing field
+      expect(route).toHaveProperty('length_feet');
+      expect(route).toHaveProperty('first_ascent_year');
       expect(route).toHaveProperty('rating');
-      expect(route).toHaveProperty('created_at'); // ADDED: missing field
+      expect(route).toHaveProperty('created_at');
       
-      // REMOVED: bolts, difficulty, totalRatings (not in database schema)
-      
-      // FIXED: Check correct data types
       expect(typeof route.id).toBe('number');
-      expect(typeof route.route_name).toBe('string');  // FIXED: was route.name
+      expect(typeof route.route_name).toBe('string');
       expect(typeof route.grade).toBe('string');
-      expect(typeof route.route_type).toBe('string');  // FIXED: was route.type
+      expect(typeof route.route_type).toBe('string');
     });
 
     it('should handle route type filtering', async () => {
       const response = await agent.get('/api/climbing-routes?type=sport');
       
       expect(response.statusCode).toBe(200);
-      expect(response.body.length).toBe(2); // Your real API has 2 sport routes
+      expect(response.body.length).toBe(2);
       response.body.forEach(route => {
         expect(route.route_type).toBe('sport');
       });

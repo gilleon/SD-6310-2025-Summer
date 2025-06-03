@@ -26,14 +26,25 @@ describe('/api/shorts-weather endpoint', () => {
         });
     });
 
-    test ('GET /api/shorts-weather return this message when temp != 90+', async () => {
+    test ('GET /api/shorts-weather returns ↓ when temp is unspecified range', async () => {
         const response = await request(app)
             .get('/api/shorts-weather')
-            .query({ temp: 89 })
+            .query({ temp: 0 })
         expect(response.status).toBe(200);
         expect(response.body).toEqual({
-            temperature: 89,
+            temperature: 0,
             recommendation: "No shorts recommendation for this temperature."
+        });
+    });
+
+    test ('GET /api/shorts-weather returns ↓ message when temp > 75 && < 90', async () => {
+        const response = await request(app)
+            .get('/api/shorts-weather')
+            .query({ temp: 80 })
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({
+            temperature: 80,
+            recommendation: "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat."
         });
     });
 })

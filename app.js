@@ -388,9 +388,12 @@ app.get("/api/shorts-weather", (req, res) => {
     recommendation = "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat."
   } else if ( temperature >= 68 && temperature < 75 ) {
     recommendation = "Maybe not shorts weather... Have you considered capris and a light jacket?"
-  } else if (temperature < 68 && temperature > 0) { 
+  } else if ( temperature >= 0 && temperature < 68 ) { 
     recommendation = "You would be happiest with pants I think"
+  } else if ( temperature < 0 ) {
+    recommendation = "May I suggest the great indoors?"
   }
+  
   return res.status(200)
   .json({
     temperature,
@@ -398,32 +401,5 @@ app.get("/api/shorts-weather", (req, res) => {
   })
 });
 
-// app.get("/api/bighelp", (req, res) => {
-//   // Get selected category
-//   const { category } = req.query;
-
-//   let selectedCategory;
-
-//   if (category && categories[category]) {
-//     selectedCategory = categories[category];
-//   } else {
-//     // Random category
-//     const allCategories = Object.values(categories);
-//     selectedCategory =
-//       allCategories[Math.floor(Math.random() * allCategories.length)];
-//   }
-
-//   const help =
-//     selectedCategory[Math.floor(Math.random() * selectedCategory.length)];
-
-//   const exitMessages = [];
-
-//   const message = exitMessages[Math.floor(Math.random() * exitMessages.length)];
-
-//   res.json({
-//     response: help,
-//     message,
-//   });
-// });
 
 export default app;

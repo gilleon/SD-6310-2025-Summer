@@ -18,6 +18,7 @@ const connection = {
   password: "supersecret",
   max: 30,
 };
+
 const db = pgp()(connection);
 
 db.connect();
@@ -55,6 +56,34 @@ app.get("/movies", async (req, res) => {
   console.log(movies);
   res.json({ movies: movies });
 });
+
+app.post("/movies", async (req, res) => {
+  const { title, release_year, genre } = req.body;
+  console.log("Adding a new movie to the database...");
+  console.log("Movie details:", { title, release_year, genre });
+  const query = `
+    INSERT INTO movies (title, release_year, genre)
+    VALUES ($1, $2, $3)
+  `;
+  console.log(query);
+
+  await db.any(query, [title, release_year, genre]);
+  res.status(201).json({
+    message: "Movie added successfully",
+    movie: {
+      title,
+      release_year,
+      genre,
+    },
+  });
+});
+
+// SQL Injection Example
+// {
+//   "title": "Regular Movie",
+//   "release_year": 2023,
+//   "genre": "Action'); INSERT INTO movies (title, release_year, genre) VALUES ('Injected Movie', 1999, 'Horror"
+// }
 
 app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });

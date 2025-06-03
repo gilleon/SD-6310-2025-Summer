@@ -285,7 +285,7 @@ app.use("/api/books", booksRouter);
 // =============================================================================================
 // =============================================================================================
 
-export default app;
+
 
 // Tucker Endpoint: Here are the Jokes!!
 app.get("/api/joke", (req, res) => {
@@ -362,3 +362,44 @@ app.get("/api/offers", (req, res) => {
   ];
   res.json(offers);
 });
+
+
+app.get("/api/shorts-weather", (req, res) => {
+  
+  // get raw string & translate
+  const rawTemp = req.query.temp; 
+  const temperature = parseInt(rawTemp, 10);
+
+  if (isNaN(temperature)) {
+    const recommendation = "NaN"
+    return res
+      .status(400)
+      .json({ 
+        temperature:rawTemp, 
+        recommendation
+      });
+  }
+
+  let recommendation = "No shorts recommendation for this temperature.";
+
+  if ( temperature >= 90 ) {
+    recommendation = "Short everything! Sunscreen, shade, and an ice bath are definitely in order."
+  } else if ( temperature >= 75 && temperature < 90 ) {
+    recommendation = "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat."
+  } else if ( temperature >= 68 && temperature < 75 ) {
+    recommendation = "Maybe not shorts weather... Have you considered capris and a light jacket?"
+  } else if ( temperature >= 0 && temperature < 68 ) { 
+    recommendation = "You would be happiest with pants I think"
+  } else if ( temperature < 0 ) {
+    recommendation = "May I suggest the great indoors?"
+  }
+  
+  return res.status(200)
+  .json({
+    temperature,
+    recommendation
+  })
+});
+
+
+export default app;

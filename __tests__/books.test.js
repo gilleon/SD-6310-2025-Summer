@@ -8,7 +8,10 @@ describe("GET /api/books/recommendations", () => {
       "/api/books/recommendations?genre=dystopian"
     );
     expect(res.statusCode).toBe(200);
-    expect(res.body.length).toBe(2);
+    expect(res.body).toEqual([
+      expect.objectContaining({ genre: "dystopian" }),
+      expect.objectContaining({ genre: "dystopian" }),
+    ]);
     expect(res.body[0].genre).toBe("dystopian");
   });
 
@@ -24,5 +27,11 @@ describe("GET /api/books/recommendations", () => {
     const res = await request(app).get("/api/books/recommendations");
     expect(res.statusCode).toBe(400);
     expect(res.body).toHaveProperty("error", "Genre is required");
+  });
+
+  test("should return empty array for numeric genre", async () => {
+    const res = await request(app).get("/api/books/recommendations?genre=1234");
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual([]);
   });
 });

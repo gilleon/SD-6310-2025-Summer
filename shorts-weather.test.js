@@ -58,4 +58,15 @@ describe('/api/shorts-weather endpoint', () => {
             recommendation: "Maybe not shorts weather... Have you considered capris and a light jacket?"
         });
     });
+
+    test ('GET /api/shorts-weather returns ↓ message when temp < 68', async () => {
+        const response = await request(app)
+            .get('/api/shorts-weather')
+            .query({ temp: 60 })
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({
+            temperature: 60,
+            recommendation: "You would be happiest with pants I think"
+        });
+    });
 })

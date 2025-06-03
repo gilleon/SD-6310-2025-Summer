@@ -19,7 +19,7 @@ SELECT
     CONCAT(td.first_name, ' ', td.last_name) AS test_driver,
     td.specialty AS driver_specialty,
     
-    ROUND(v.horsepower / (v.weight_lbs / 1000), 2) AS hp_per_1000_lbs,
+    ROUND((v.horsepower::DECIMAL / (v.weight_lbs::DECIMAL / 1000)), 2) AS hp_per_1000_lbs,
     
     CASE 
         WHEN v.horsepower < 300 THEN 'Standard Power'

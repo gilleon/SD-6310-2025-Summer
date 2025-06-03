@@ -386,6 +386,8 @@ app.get("/api/shorts-weather", (req, res) => {
     recommendation = "Short everything! Sunscreen, shade, and an ice bath are definitely in order."
   } else if ( temperature >= 75 && temperature < 90 ) {
     recommendation = "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat."
+  } else if ( temperature >= 68 && temperature < 75 ) {
+    recommendation = "Maybe not shorts weather... Have you considered capris and a light jacket?"
   }
   return res.status(200)
   .json({

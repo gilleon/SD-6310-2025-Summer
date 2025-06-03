@@ -706,57 +706,57 @@ INSERT INTO enrollment (student_id, course_id, grade) VALUES
     (5,     3,      'A-');      -- Elizabeth in ENG150
 
 
-DROP TABLE IF EXISTS performance_tests;
-DROP TABLE IF EXISTS vehicles;
-DROP TABLE IF EXISTS manufacturers;
-DROP TABLE IF EXISTS test_drivers;
+DROP TABLE IF EXISTS performance_tests CASCADE;
+DROP TABLE IF EXISTS vehicles CASCADE;
+DROP TABLE IF EXISTS manufacturers CASCADE;
+DROP TABLE IF EXISTS test_drivers CASCADE;
 
 CREATE TABLE manufacturers (
-    manufacturer_id INT PRIMARY KEY AUTO_INCREMENT,
+    manufacturer_id SERIAL PRIMARY KEY,
     company_name VARCHAR(100) NOT NULL,
     country VARCHAR(50) NOT NULL,
-    founded_year YEAR,
+    founded_year INTEGER,
     headquarters_city VARCHAR(100),
     specialty VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE vehicles (
-    vehicle_id INT PRIMARY KEY AUTO_INCREMENT,
-    manufacturer_id INT NOT NULL,
+    vehicle_id SERIAL PRIMARY KEY,
+    manufacturer_id INTEGER NOT NULL,
     model_name VARCHAR(100) NOT NULL,
-    vehicle_type ENUM('sports_car', 'luxury_sedan', 'suv', 'truck', 'muscle_car', 'supercar', 'compact_car', 'crossover') NOT NULL,
-    model_year YEAR NOT NULL,
+    vehicle_type VARCHAR(20) CHECK (vehicle_type IN ('sports_car', 'luxury_sedan', 'suv', 'truck', 'muscle_car', 'supercar', 'compact_car', 'crossover')) NOT NULL,
+    model_year INTEGER NOT NULL,
     engine_displacement DECIMAL(4,1),
-    horsepower INT NOT NULL,
-    torque_lb_ft INT,
-    fuel_type ENUM('gasoline', 'diesel', 'hybrid', 'electric') DEFAULT 'gasoline',
-    weight_lbs INT,
+    horsepower INTEGER NOT NULL,
+    torque_lb_ft INTEGER,
+    fuel_type VARCHAR(10) CHECK (fuel_type IN ('gasoline', 'diesel', 'hybrid', 'electric')) DEFAULT 'gasoline',
+    weight_lbs INTEGER,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (manufacturer_id) REFERENCES manufacturers(manufacturer_id) ON DELETE CASCADE
 );
 
 CREATE TABLE test_drivers (
-    driver_id INT PRIMARY KEY AUTO_INCREMENT,
+    driver_id SERIAL PRIMARY KEY,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
-    experience_years INT,
+    experience_years INTEGER,
     specialty VARCHAR(100),
-    certification_level ENUM('junior', 'senior', 'expert') DEFAULT 'junior',
-    hire_date DATE DEFAULT (CURRENT_DATE)
+    certification_level VARCHAR(10) CHECK (certification_level IN ('junior', 'senior', 'expert')) DEFAULT 'junior',
+    hire_date DATE DEFAULT CURRENT_DATE
 );
 
 CREATE TABLE performance_tests (
-    test_id INT PRIMARY KEY AUTO_INCREMENT,
-    vehicle_id INT NOT NULL,
-    driver_id INT NOT NULL,
-    test_date DATE NOT NULL DEFAULT (CURRENT_DATE),
+    test_id SERIAL PRIMARY KEY,
+    vehicle_id INTEGER NOT NULL,
+    driver_id INTEGER NOT NULL,
+    test_date DATE NOT NULL DEFAULT CURRENT_DATE,
     zero_to_sixty_seconds DECIMAL(3,1),
     quarter_mile_seconds DECIMAL(4,2),
-    top_speed_mph INT,
-    braking_distance_ft INT,
+    top_speed_mph INTEGER,
+    braking_distance_ft INTEGER,
     track_name VARCHAR(100),
-    weather_conditions ENUM('sunny', 'cloudy', 'rainy', 'windy') DEFAULT 'sunny',
+    weather_conditions VARCHAR(10) CHECK (weather_conditions IN ('sunny', 'cloudy', 'rainy', 'windy')) DEFAULT 'sunny',
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(vehicle_id) ON DELETE CASCADE,
     FOREIGN KEY (driver_id) REFERENCES test_drivers(driver_id) ON DELETE CASCADE
 );

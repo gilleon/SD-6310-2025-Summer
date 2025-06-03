@@ -29,10 +29,10 @@ describe('/api/shorts-weather endpoint', () => {
     test ('GET /api/shorts-weather returns ↓ when temp is unspecified range', async () => {
         const response = await request(app)
             .get('/api/shorts-weather')
-            .query({ temp: 0 })
+            .query({ temp: -40 })
         expect(response.status).toBe(200);
         expect(response.body).toEqual({
-            temperature: 0,
+            temperature: -40,
             recommendation: "No shorts recommendation for this temperature."
         });
     });
@@ -67,6 +67,17 @@ describe('/api/shorts-weather endpoint', () => {
         expect(response.body).toEqual({
             temperature: 60,
             recommendation: "You would be happiest with pants I think"
+        });
+    });
+
+    test ('GET /api/shorts-weather returns ↓ when temp < 0', async () => {
+        const response = await request(app)
+            .get('/api/shorts-weather')
+            .query({ temp: 0 })
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({
+            temperature: 0,
+            recommendation: "May I suggest the great indoors?"
         });
     });
 })

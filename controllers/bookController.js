@@ -38,7 +38,7 @@ export async function getRecommendations(req, res) {
       return res.status(400).json({ error: "Genre query parameter is required" });
     }
     const recommendations = await db.any(
-      "SELECT * FROM books WHERE genre = $1 ORDER BY genre DESC LIMIT 5",
+      "SELECT * FROM books WHERE LOWER(genre) = LOWER($1) ORDER BY genre DESC LIMIT 5",
       [genre]
     );
     res.json(recommendations);

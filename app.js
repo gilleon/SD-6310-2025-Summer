@@ -10,6 +10,7 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 
+import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
 
 const db = setupDatabase();
 const app = express();
@@ -25,8 +26,11 @@ app.get("/", (req, res) => {
 });
 
 app.get('/movies', async (req, res) => {
-  const movies = await db.any('SELECT * FROM movies')
-  res.status(200).json(movies);
+  handleGetMovies(req, res);
+})
+
+app.post('/movies', async (req, res) => {
+  handlePostMovies(req, res);
 })
 
 // =====================================================================

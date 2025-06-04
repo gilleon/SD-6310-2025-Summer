@@ -1,4 +1,5 @@
 import setupDatabase from "../dbSetup.js";
+import { books } from "../data/books.js";
 
 const db = setupDatabase();
 
@@ -31,20 +32,15 @@ export async function getBookById(req, res) {
 }
 
 // GET book recommendations based on genre
-export async function getRecommendations(req, res) {
-  const { genre } = req.query;
-  try {
-    if (!genre) {
-      return res.status(400).json({ error: "Genre query parameter is required" });
-    }
-    const recommendations = await db.any(
-      "SELECT * FROM books WHERE LOWER(genre) = LOWER($1) ORDER BY genre DESC LIMIT 5",
-      [genre]
-    );
-    res.json(recommendations);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+export function getRecommendations(req, res) {
+  const genre = req.query.genre;
+
+  if (!genre) {
+    return res.status(400).json({ error: "Genre is required" });
   }
+
+  const recommendedBooks = books.filter((book) => book.genre === genre);
+  res.json(recommendedBooks);
 }
 
 // Post create a new book

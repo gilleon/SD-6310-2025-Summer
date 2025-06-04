@@ -8,10 +8,11 @@ describe("GET /api/books/recommendations", () => {
       "/api/books/recommendations?genre=dystopian"
     );
     expect(res.statusCode).toBe(200);
-    expect(res.body.length).toBeGreaterThan(0);
-    res.body.forEach(book => {
-      expect(book.genre.toLowerCase()).toBe("dystopian");
-    });
+    expect(res.body).toEqual([
+      expect.objectContaining({ genre: "dystopian" }),
+      expect.objectContaining({ genre: "dystopian" }),
+    ]);
+    expect(res.body[0].genre).toBe("dystopian");
   });
 
   test("should return empty array for unknown genre", async () => {
@@ -25,7 +26,7 @@ describe("GET /api/books/recommendations", () => {
   test("should return 400 if genre query is missing", async () => {
     const res = await request(app).get("/api/books/recommendations");
     expect(res.statusCode).toBe(400);
-    expect(res.body).toHaveProperty("error", "Genre query parameter is required");
+    expect(res.body).toHaveProperty("error", "Genre is required");
   });
 
   test("should return empty array for numeric genre", async () => {

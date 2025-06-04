@@ -1,32 +1,33 @@
-// =====================================================================
-// Initial Setup
-// =====================================================================
 import cors from "cors";
 import express from "express";
 import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
-
-const app = express();
-
 import gameRouter from "./routes/gameroutes.js";
 import gameAssetRouter from "./routes/gameassetroutes.js";
 import booksRouter from "./routes/books.js";
 import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
+import setupDatabase from "./dbSetup.js";
 
+
+const db = setupDatabase();
+const app = express();
 app.use(express.json());
 
-// Allow any website to access this API
 let corsOptions = {
   origin: "*",
 };
 app.use(cors(corsOptions));
 
-// Route for the root endpoint
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
+
+app.get('/movies', async (req, res) => {
+  const movies = await db.any('SELECT * FROM movies')
+  res.status(200).json(movies);
+})
 
 // =====================================================================
 // Endpoints:

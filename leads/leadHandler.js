@@ -32,15 +32,21 @@ const handleGetLeads = async (req, res) => {
     }
     
     if (budget_min) {
-      query += ` AND (l.budget_min IS NULL OR l.budget_min >= $${paramIndex})`;
-      params.push(parseInt(budget_min));
-      paramIndex++;
+      const budgetMinValue = parseInt(budget_min);
+      if (!isNaN(budgetMinValue)) {
+        query += ` AND (l.budget_min IS NULL OR l.budget_min >= ${paramIndex})`;
+        params.push(budgetMinValue);
+        paramIndex++;
+      }
     }
     
     if (budget_max) {
-      query += ` AND (l.budget_max IS NULL OR l.budget_max <= $${paramIndex})`;
-      params.push(parseInt(budget_max));
-      paramIndex++;
+      const budgetMaxValue = parseInt(budget_max);
+      if (!isNaN(budgetMaxValue)) {
+        query += ` AND (l.budget_max IS NULL OR l.budget_max <= ${paramIndex})`;
+        params.push(budgetMaxValue);
+        paramIndex++;
+      }
     }
     
     query += ' ORDER BY l.created_at DESC';
@@ -83,7 +89,7 @@ const handleGetLead = async (req, res) => {
               'property_id', pi.property_id
             )
           ) FILTER (WHERE pi.id IS NOT NULL), 
-          '[]'
+          '[]'::json
         ) as inquiries
       FROM leads l
       LEFT JOIN property_inquiries pi ON l.id = pi.lead_id
@@ -140,6 +146,23 @@ const handlePostLead = async (req, res) => {
       });
     }
     
+    const parsedBudgetMin = budget_min ? parseInt(budget_min) : null;
+    const parsedBudgetMax = budget_max ? parseInt(budget_max) : null;
+    
+    if (budget_min && isNaN(parsedBudgetMin)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum must be a valid number'
+      });
+    }
+    
+    if (budget_max && isNaN(parsedBudgetMax)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget maximum must be a valid number'
+      });
+    }
+    
     const query = `
       INSERT INTO leads (first_name, last_name, email, phone, lead_status, budget_min, budget_max)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -152,8 +175,8 @@ const handlePostLead = async (req, res) => {
       email.trim().toLowerCase(),
       phone?.trim() || null,
       lead_status,
-      budget_min ? parseInt(budget_min) : null,
-      budget_max ? parseInt(budget_max) : null
+      parsedBudgetMin,
+      parsedBudgetMax
     ]);
     
     res.status(201).json({
@@ -196,10 +219,35 @@ const handlePutLead = async (req, res) => {
       });
     }
     
-    if (!first_name || !last_name || !email) {
+    if (!first_name || !last_name || !email || !lead_status) {
       return res.status(400).json({
         success: false,
-        message: 'First name, last name, and email are required'
+        message: 'First name, last name, email, and lead status are required for PUT'
+      });
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid email address is required'
+      });
+    }
+    
+    const parsedBudgetMin = budget_min ? parseInt(budget_min) : null;
+    const parsedBudgetMax = budget_max ? parseInt(budget_max) : null;
+    
+    if (budget_min && isNaN(parsedBudgetMin)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum must be a valid number'
+      });
+    }
+    
+    if (budget_max && isNaN(parsedBudgetMax)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget maximum must be a valid number'
       });
     }
     
@@ -223,9 +271,9 @@ const handlePutLead = async (req, res) => {
       last_name.trim(),
       email.trim().toLowerCase(),
       phone?.trim() || null,
-      lead_status || 'new',
-      budget_min ? parseInt(budget_min) : null,
-      budget_max ? parseInt(budget_max) : null,
+      lead_status,
+      parsedBudgetMin,
+      parsedBudgetMax,
       parseInt(id)
     ]);
     
@@ -268,7 +316,7 @@ const handlePatchLead = async (req, res) => {
         message: 'At least one field must be provided for update'
       });
     }
-    
+
     const allowedFields = ['first_name', 'last_name', 'email', 'phone', 'lead_status', 'budget_min', 'budget_max'];
     const setClause = [];
     const params = [];
@@ -276,8 +324,30 @@ const handlePatchLead = async (req, res) => {
     
     for (const [key, value] of Object.entries(updates)) {
       if (allowedFields.includes(key)) {
-        setClause.push(`${key} = $${paramIndex}`);
-        params.push(value);
+        if (key === 'email') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(value)) {
+            return res.status(400).json({
+              success: false,
+              message: 'Valid email address is required'
+            });
+          }
+        }
+
+        if ((key === 'budget_min' || key === 'budget_max') && value !== null) {
+          const numValue = parseInt(value);
+          if (isNaN(numValue)) {
+            return res.status(400).json({
+              success: false,
+              message: `${key} must be a valid number`
+            });
+          }
+          setClause.push(`${key} = ${paramIndex}`);
+          params.push(numValue);
+        } else {
+          setClause.push(`${key} = ${paramIndex}`);
+          params.push(value);
+        }
         paramIndex++;
       }
     }

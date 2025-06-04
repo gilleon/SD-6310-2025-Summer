@@ -9,6 +9,7 @@ import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
+import leadRouter from "./routes/leadRoutes.js";
 
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
 
@@ -33,6 +34,7 @@ app.post('/movies', async (req, res) => {
   handlePostMovies(req, res);
 })
 
+app.use("/api/leads", leadRouter);
 // =====================================================================
 // Endpoints:
 // =====================================================================

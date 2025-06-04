@@ -1,12 +1,16 @@
-import { books } from "../data/books.js";
+import setupDatabase from "./dbSetup.js";
 
-export function getRecommendations(req, res) {
-  const genre = req.query.genre;
+const db = setupDatabase();
 
-  if (!genre) {
-    return res.status(400).json({ error: "Genre is required" });
+// GET all books or filter by genre
+export async function getBooks(req, res) {
+  const { genre } = req.query;
+  try {
+    const books = genre
+      ? await db.any("SELECT * FROM books WHERE genre = $1", [genre])
+      : await db.any("SELECT * FROM books");
+    res.json(books);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
-
-  const recommendedBooks = books.filter((book) => book.genre === genre);
-  res.json(recommendedBooks);
 }

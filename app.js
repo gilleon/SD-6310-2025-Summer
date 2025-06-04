@@ -20,7 +20,13 @@ const {
     handleDeleteGear,
     handlePatchGear,
     handleGetOneGear,
-    handlePutGear
+    handlePutGear,
+    handleGetGearBookings,
+    handleGetOneGearBooking,
+    handlePostGearBookings,
+    handleDeleteGearBookings,
+    handlePatchGearBookings,
+    handlePutGearBooking
   } = createGearHandlers(db);
 
 const app = express();

@@ -51,6 +51,14 @@ app.delete('/gear/:id', handleDeleteGear);
 app.patch('/gear/:id',handlePatchGear);
 app.put('/gear/:id',handlePutGear);
 
+app.get('/gearBookings', handleGetGearBookings);
+app.get('/gearBookings/:id', handleGetOneGearBooking);
+app.post('/gearBookings', handlePostGearBookings);
+app.delete('/gearBookings/:id', handleDeleteGearBookings);
+app.patch('/gearBookings/:id',handlePatchGearBookings);
+app.put('/gearBookings/:id',handlePutGearBooking);
+
+
 
 
 // =====================================================================

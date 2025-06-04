@@ -212,21 +212,113 @@ const handlePutGearBooking = async (req, res) => {
   }
 };
 
+//users
+
+const handleGetGearUsers = async (req, res) => {
+    const users = await db.any('SELECT * FROM gearUsers');
+    res.status(200).json(users);
+  };
+
+  const handleGetOneGearUser = async (req, res) => {
+    const { id } = req.params;
+    const user = await db.any('SELECT * FROM gearUsers WHERE id = $1',[id]);
+    res.status(200).json(user);
+  };
+
+  const handlePostGearUser = async (req, res) => {
+    const { name, email } = req.body;
+    const query = `
+      INSERT INTO gearUsers (name, email)
+      VALUES ($1, $2)
+    `;
+    await db.any(query, [name, email]);
+    res.status(201).json({ message: "User added successfully" });
+  };
+
+  const handleDeleteGearUser = async (req, res) => {
+  const { id } = req.params; 
+  const query = `
+    DELETE FROM gearUsers
+    WHERE id = $1
+  `;
+
+  try {
+    await db.none(query, [id]); 
+    res.status(200).json({ message: "User deleted successfully" });
+  } catch (error) {
+    console.error("Delete failed:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+const handlePatchGearUser = async (req, res) => {
+  const { id } = req.params;
+  const { email } = req.body;
+
+  const query = `
+    UPDATE gearUsers
+    SET 
+      email = COALESCE($1, email)
+    WHERE id = $2
+  `;
+
+  try {
+    await db.none(query, [email,id]);
+    res.status(200).json({ message: "User updated successfully" });
+  } catch (error) {
+    console.error("Patch failed:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+const handlePutGearUser = async (req, res) => {
+  const { id } = req.params;
+  const {
+    name,
+    email
+  } = req.body;
+
+  const query = `
+    UPDATE gearUsers
+    SET
+      name = $1,
+      email = $2
+    WHERE id = $3
+  `;
+
+  try {
+    await db.none(query, [
+      name,
+      email,
+      id,
+    ]);
+    res.status(200).json({ message: "User updated successfully" });
+  } catch (error) {
+    console.error("PUT failed:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 
 
   return {
     handleGetGear,
     handlePostGear,
-    handleDeleteGear,
-    handlePatchGear,
-    handleGetOneGear,
-    handlePutGear,
     handleGetGearBookings,
-    handleGetOneGearBooking,
     handlePostGearBookings,
+    handleDeleteGear,
     handleDeleteGearBookings,
+    handlePatchGear,
     handlePatchGearBookings,
-    handlePutGearBooking
+    handleGetOneGear,
+    handleGetOneGearBooking,
+    handlePutGearBooking,
+    handlePutGear,
+    handleGetGearUsers,
+    handleGetOneGearUser,
+    handlePostGearUser,
+    handleDeleteGearUser,
+    handlePutGearUser,
+    handlePatchGearUser
   };
 };
 

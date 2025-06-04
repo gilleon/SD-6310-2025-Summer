@@ -17,16 +17,22 @@ const db = setupDatabase();
 const {
     handleGetGear,
     handlePostGear,
-    handleDeleteGear,
-    handlePatchGear,
-    handleGetOneGear,
-    handlePutGear,
     handleGetGearBookings,
-    handleGetOneGearBooking,
     handlePostGearBookings,
+    handleDeleteGear,
     handleDeleteGearBookings,
+    handlePatchGear,
     handlePatchGearBookings,
-    handlePutGearBooking
+    handleGetOneGear,
+    handleGetOneGearBooking,
+    handlePutGearBooking,
+    handlePutGear,
+    handleGetGearUsers,
+    handleGetOneGearUser,
+    handlePostGearUser,
+    handleDeleteGearUser,
+    handlePutGearUser,
+    handlePatchGearUser
   } = createGearHandlers(db);
 
 const app = express();
@@ -64,7 +70,12 @@ app.delete('/gearBookings/:id', handleDeleteGearBookings);
 app.patch('/gearBookings/:id',handlePatchGearBookings);
 app.put('/gearBookings/:id',handlePutGearBooking);
 
-
+app.get('/gearUsers', handleGetGearUsers);
+app.get('/gearUsers/:id', handleGetOneGearUser);
+app.post('/gearUsers', handlePostGearUser);
+app.delete('/gearUsers/:id', handleDeleteGearUser);
+app.patch('/gearUsers/:id',handlePatchGearUser);
+app.put('/gearUsers/:id',handlePutGearUser);
 
 
 // =====================================================================

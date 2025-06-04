@@ -15,6 +15,7 @@ const setupDatabase = () => {
       max: 30,
     };
     
+    console.log(connection);
     const db = pgp()(connection);
     return db
 }

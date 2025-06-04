@@ -76,3 +76,17 @@ export async function updateBook(req, res) {
   }
 } 
 
+// Delete a book by ID
+export async function deleteBook(req, res) {
+  const { id } = req.params;
+  try {
+    const result = await db.result("DELETE FROM books WHERE id = $1", [id]);
+    if (result.rowCount > 0) {
+      res.status(204).send();
+    } else {
+      res.status(404).json({ error: "Book not found" });
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}

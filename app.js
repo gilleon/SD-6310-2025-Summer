@@ -10,6 +10,7 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
+import petsRouter from "./routes/pets.js";
 
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
 
@@ -109,6 +110,7 @@ app.get("/users/count", async (request, response) => {
 // Antoine's Endpoints
 app.use("/api/games", gameRouter);
 app.use("/api/gameassets", gameAssetRouter);
+app.use("/api/pets", petsRouter(db));
 
 //Listings Endpoint
 app.get("/listings", (request, response) => {

@@ -7,13 +7,16 @@ import {
   updateBook,
   deleteBook,
 } from  "../controllers/bookController.js";
-const router = express.Router();
 
-router.get("/recommendations", getRecommendations);
-router.get("/", getBooks);
-router.get("/:id", getBookById);
-router.post("/", createBook);
-router.put("/:id", updateBook);
-router.delete("/:id", deleteBook);
+export default function booksRouter(db) {
+  const router = express.Router();
 
-export default router;
+  router.get("/recommendations", (req, res) => getRecommendations(req, res));
+  router.get("/", (req, res) => getBooks(req, res, db));
+  router.get("/:id", (req, res) => getBookById(req, res, db));
+  router.post("/", (req, res) => createBook(req, res, db));
+  router.put("/:id", (req, res) => updateBook(req, res, db));
+  router.delete("/:id", (req, res) => deleteBook(req, res, db));
+
+  return router;
+}

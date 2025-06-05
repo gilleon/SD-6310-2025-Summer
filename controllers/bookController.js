@@ -1,10 +1,7 @@
-import setupDatabase from "../dbSetup.js";
 import { books } from "../data/books.js";
 
-const db = setupDatabase();
-
 // GET all books or filter by genre
-export async function getBooks(req, res) {
+export async function getBooks(req, res, db) {
   const { genre } = req.query;
   try {
     const books = genre
@@ -17,7 +14,7 @@ export async function getBooks(req, res) {
 }
 
 // GET a single book by ID
-export async function getBookById(req, res) {
+export async function getBookById(req, res, db) {
   const { id } = req.params;
   try {
     const book = await db.oneOrNone("SELECT * FROM books WHERE id = $1", [id]);
@@ -44,7 +41,7 @@ export function getRecommendations(req, res) {
 }
 
 // Post create a new book
-export async function createBook(req, res) {
+export async function createBook(req, res, db) {
   const { title, author, published_year, genre } = req.body;
   try {
     const newBook = await db.one(
@@ -58,7 +55,7 @@ export async function createBook(req, res) {
 }
 
 // Put update a book by ID
-export async function updateBook(req, res) {
+export async function updateBook(req, res, db) {
   const { id } = req.params;
   const { title, author, published_year, genre } = req.body;
   try {
@@ -73,7 +70,7 @@ export async function updateBook(req, res) {
 } 
 
 // Delete a book by ID
-export async function deleteBook(req, res) {
+export async function deleteBook(req, res, db) {
   const { id } = req.params;
   try {
     const result = await db.result("DELETE FROM books WHERE id = $1", [id]);

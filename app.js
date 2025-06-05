@@ -10,6 +10,8 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
+import leadRouter from "./routes/leadRoutes.js";
+import propertyRouter from "./routes/propertyRoutes.js";
 
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
 
@@ -115,6 +117,9 @@ app.get("/listings", (request, response) => {
   const listings = getListings();
   response.json(listings);
 });
+
+app.use("/api/leads", leadRouter);
+app.use("/api/properties", propertyRouter);
 
 // =====================================================================
 // New endpoint from Stephen

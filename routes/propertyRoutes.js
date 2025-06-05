@@ -9,7 +9,7 @@ import express from 'express';
 } from '../properties/propertyHandler.js';
 */
 const router = express.Router();
-
+/*
 router.get('/', handleGetProperties);
 
 router.get('/:id', handleGetProperty);
@@ -21,5 +21,5 @@ router.put('/:id', handlePutProperty);
 router.patch('/:id', handlePatchProperty);
 
 router.delete('/:id', handleDeleteProperty);
-
+*/
 export default router;

@@ -9,7 +9,7 @@ import express from 'express';
 } from '../leads/leadHandler.js';
 */
 const router = express.Router();
-
+/*
 router.get('/', handleGetLeads);
 
 router.get('/:id', handleGetLead);
@@ -21,5 +21,5 @@ router.put('/:id', handlePutLead);
 router.patch('/:id', handlePatchLead);
 
 router.delete('/:id', handleDeleteLead);
-
+*/
 export default router;

@@ -1,6 +1,5 @@
 class CustomException extends Error {
     constructor(message, type) {
-        console.log("TYPE:", type);
         super(message);
         this.type = type;
         this.name = this.constructor.name;

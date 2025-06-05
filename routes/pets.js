@@ -3,7 +3,6 @@ import { RESPONSE_CODES } from "../utils/constants.js";
 import { MissingInputException, BadInputException } from "../utils/exceptions.js";
 const router = express.Router();
 
-
 export default (db) => {
     router.get("/", async (req, res) => {
         let status = RESPONSE_CODES.SUCCESS;
@@ -61,17 +60,21 @@ export default (db) => {
         const data = {};
 
         try {
-            const { name, dateOfBirth } = req.body;
-            if(!name) {
+            const { pet_name, pet_date_of_birth } = req.body;
+            if(!pet_name) {
                 throw new MissingInputException("Name is required to create a pet");
             }
+            await db.none("BEGIN TRANSACTION");
             const pet = await db.one(
                 "INSERT INTO PETS (pet_name, pet_date_of_birth) VALUES ($1, $2) RETURNING *",
-                [name, dateOfBirth]
+                [pet_name, pet_date_of_birth]
             );
             data.pet = pet;
             data.message = "Pet Created!";
+            await db.none("COMMIT");
         } catch(error) {
+            console.error("Error occurred:", error);
+            await db.none("ROLLBACK");
             switch(error.type) {
                 case MissingInputException.type:
                     data.message = error.message;
@@ -91,57 +94,181 @@ export default (db) => {
         res.status(status).json(data);
     });
 
-    // router.put("/:id", async (req, res) => {
+    router.put("/:id", async (req, res) => {
 
-    //     let status = 200;
-    //     const data = {};
+        let status = RESPONSE_CODES.SUCCESS;
+        const data = {};
         
-    //     try {
+        try {
+            const { pet_name, pet_date_of_birth } = req.body;
+            const { id } = req.params;
+
+            console.log(req.body);
+            console.log(`Updating pet with ID: ${id}`);
+
+            if(!id) {
+                throw new MissingInputException("ID is required to update a pet");
+            }
+            else if(isNaN(id)) {
+                throw new BadInputException(`${id} is not a valid ID`);
+            }
+            else if(!pet_name || !pet_date_of_birth) {
+                throw new MissingInputException("All pet fields are required to update a pet");
+            }
+            await db.none("BEGIN TRANSACTION");
+            const pet = await db.one(
+                "UPDATE PETS SET pet_name = $1, pet_date_of_birth = $2 WHERE id = $3 RETURNING *",
+                [pet_name, pet_date_of_birth, id]
+            );
+            data.pet = pet;
+            data.message = "Pet Replaced!";
+            await db.none("COMMIT");
             
-    //     } catch(error) {
+        } catch(error) {
+            await db.none("ROLLBACK");
+            switch(error.type) {
+                case MissingInputException.type:
+                    data.message = error.message;
+                    status = RESPONSE_CODES.BAD_REQUEST;
+                    break;
+                case BadInputException.type:
+                    data.message = error.message;
+                    status = RESPONSE_CODES.BAD_REQUEST;
+                    break; 
+                default:
+                    data.message = error.name === "QueryResultError" ? "Pet Doesn't exist" : "An unexpected Error has occured";
+                    status = error.name === "QueryResultError" ? RESPONSE_CODES.BAD_REQUEST : RESPONSE_CODES.INTERNAL_SERVER_ERROR; 
+                    break;
+            }
+        }
+        res.status(status).json(data);
+    });
 
-    //     }
-    //     res.status(status).json(data);
-    // });
-
-    // router.patch("/:id", async (req, res) => {
-
-    //     let status = 200;
-    //     const data = {};
+    router.patch("/:id", async (req, res) => {
+        let status = RESPONSE_CODES.SUCCESS;
+        const data = {};
         
-    //     try {
+        try {
+            const { pet_name, pet_date_of_birth } = req.body;
+            const { id } = req.params;
+
             
-    //     } catch(error) {
+            if(!id) {
+                throw new MissingInputException("ID is required to update a pet");
+            }
+            else if(isNaN(id)) {
+                throw new BadInputException(`${id} is not a valid ID`);
+            }
+            else if(!pet_name && !pet_date_of_birth) {
+                throw new MissingInputException("At least one pet field is required to update a pet");
+            }
+            await db.none("BEGIN TRANSACTION");
 
-    //     }
-    //     res.status(status).json(data);
-    // });
+            const pet = await db.one(
+                "UPDATE PETS SET pet_name = COALESCE($1, pet_name), pet_date_of_birth = COALESCE($2, pet_date_of_birth) WHERE id = $3 RETURNING *",
+                [pet_name, pet_date_of_birth, id]
+            );
+            data.pet = pet;
+            data.message = "Pet Updated!";
+            await db.none("COMMIT");    
+        } catch(error) {
+            await db.none("ROLLBACK");
+            switch(error.type) {
+                case MissingInputException.type:
+                    data.message = error.message;
+                    status = RESPONSE_CODES.BAD_REQUEST;
+                    break;
+                case BadInputException.type:
+                    data.message = error.message;
+                    status = RESPONSE_CODES.BAD_REQUEST;
+                    break; 
+                default:
+                    data.message = error.name === "QueryResultError" ? "Pet Doesn't exist" : "An unexpected Error has occured";
+                    status = error.name === "QueryResultError" ? RESPONSE_CODES.BAD_REQUEST : RESPONSE_CODES.INTERNAL_SERVER_ERROR; 
+                    break;
+            }
+        }
+        res.status(status).json(data);
+    });
 
-    // router.delete("/:id", async (req, res) => {
+    router.delete("/:id", async (req, res) => {
 
-    //     let status = 200;
-    //     const data = {};
+        let status = RESPONSE_CODES.SUCCESS;
+        const data = {};
         
-    //     try {
-            
-    //     } catch(error) {
+        try {
+            const { id } = req.params;
 
-    //     }
-    //     res.status(status).json(data);
-    // });
+            if(!id) {
+                throw new MissingInputException("ID is required to delete a pet");
+            }
+            else if(isNaN(id)) {
+                throw new BadInputException(`${id} is not a valid ID`);
+            }
+            await db.none("BEGIN TRANSACTION");
+            await db.none(
+                "DELETE FROM APPOINTMENTS WHERE appointment_pet_id = $1",
+                [id]
+            );
+            const pet = await db.one(
+                "DELETE FROM PETS WHERE id = $1 RETURNING *",
+                [id]
+            );
+            if(!pet) {
+                throw new BadInputException("Pet doesn't exist");
+            }
+            data.message = "Pet Deleted!";
+            await db.none("COMMIT");
+        } catch(error) {
+            await db.none("ROLLBACK");
+            switch(error.type) {
+                case MissingInputException.type:
+                    data.message = error.message;
+                    status = RESPONSE_CODES.BAD_REQUEST;
+                    break;
+                case BadInputException.type:
+                    data.message = error.message;
+                    status = RESPONSE_CODES.BAD_REQUEST;
+                    break; 
+                default:
+                    data.message = error.name === "QueryResultError" ? "Pet Doesn't exist" : "An unexpected Error has occured";
+                    status = error.name === "QueryResultError" ? RESPONSE_CODES.BAD_REQUEST : RESPONSE_CODES.INTERNAL_SERVER_ERROR; 
+                    break;
+            }
+        }
+        res.status(status).json(data);
+    });
 
-    // router.delete("/", async (req, res) => {
+    router.delete("/", async (req, res) => {
 
-    //     let status = 200;
-    //     const data = {};
+        let status = RESPONSE_CODES.SUCCESS;
+        const data = {};
         
-    //     try {
-            
-    //     } catch(error) {
-
-    //     }
-    //     res.status(status).json(data);
-    // });
+        try {
+            const pets = await db.many("SELECT ID FROM PETS");
+            const petIds = pets.map(pet => pet.id);
+            await db.none("BEGIN TRANSACTION");
+            await db.none(
+                "DELETE FROM APPOINTMENTS WHERE appointment_pet_id IN ($1:csv)",
+                [petIds]
+            );
+            await db.none(
+                "DELETE FROM PETS WHERE id IN ($1:csv)",
+                [petIds]
+            );
+            data.message = "All Pets Deleted!";
+            await db.none("COMMIT");
+        } catch(error) {
+            await db.none("ROLLBACK");
+            switch(error.type) {
+                default:
+                    data.message = "An unexpected Error has occured";
+                    status = RESPONSE_CODES.INTERNAL_SERVER_ERROR; 
+                    break;
+            }
+        }
+        res.status(status).json(data);
+    });
 
     return router;
 }

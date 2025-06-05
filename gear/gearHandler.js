@@ -1,46 +1,55 @@
 const createGearHandlers = (db) => {
   const handleGetGear = async (req, res) => {
-    const gear = await db.any('SELECT * FROM gear');
+    const gear = await db.any("SELECT * FROM gear");
     res.status(200).json(gear);
   };
 
   const handleGetOneGear = async (req, res) => {
     const { id } = req.params;
-    const gear = await db.any('SELECT * FROM gear WHERE id = $1',[id]);
+    const gear = await db.any("SELECT * FROM gear WHERE id = $1", [id]);
     res.status(200).json(gear);
   };
 
   const handlePostGear = async (req, res) => {
-    const { owner_id, title, description, price_per_day, city, state, zip } = req.body;
+    const { owner_id, title, description, price_per_day, city, state, zip } =
+      req.body;
     const query = `
       INSERT INTO gear (owner_id, title, description, price_per_day, city, state, zip)
       VALUES ($1, $2, $3, $4, $5, $6, $7)
     `;
-    await db.any(query, [owner_id, title, description, price_per_day, city, state, zip]);
+    await db.any(query, [
+      owner_id,
+      title,
+      description,
+      price_per_day,
+      city,
+      state,
+      zip,
+    ]);
     res.status(201).json({ message: "Item added successfully" });
   };
 
   const handleDeleteGear = async (req, res) => {
-  const { id } = req.params; 
-  const query = `
+    const { id } = req.params;
+    const query = `
     DELETE FROM gear
     WHERE id = $1
   `;
 
-  try {
-    await db.none(query, [id]); 
-    res.status(200).json({ message: "Item deleted successfully" });
-  } catch (error) {
-    console.error("Delete failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+    try {
+      await db.none(query, [id]);
+      res.status(200).json({ message: "Item deleted successfully" });
+    } catch (error) {
+      console.error("Delete failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
-const handlePatchGear = async (req, res) => {
-  const { id } = req.params;
-  const { title, description, price_per_day } = req.body;
+  const handlePatchGear = async (req, res) => {
+    const { id } = req.params;
+    const { title, description, price_per_day } = req.body;
 
-  const query = `
+    const query = `
     UPDATE gear
     SET 
       title = COALESCE($1, title),
@@ -49,27 +58,20 @@ const handlePatchGear = async (req, res) => {
     WHERE id = $4
   `;
 
-  try {
-    await db.none(query, [title, description, price_per_day, id]);
-    res.status(200).json({ message: "Gear updated successfully" });
-  } catch (error) {
-    console.error("Patch failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-const handlePutGear = async (req, res) => {
-  const { id } = req.params;
-  const {
-    owner_id,
-    title,
-    description,
-    price_per_day,
-    city,
-    state,
-    zip,
-  } = req.body;
+    try {
+      await db.none(query, [title, description, price_per_day, id]);
+      res.status(200).json({ message: "Gear updated successfully" });
+    } catch (error) {
+      console.error("Patch failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
+  const handlePutGear = async (req, res) => {
+    const { id } = req.params;
+    const { owner_id, title, description, price_per_day, city, state, zip } =
+      req.body;
 
-  const query = `
+    const query = `
     UPDATE gear
     SET
       owner_id = $1,
@@ -82,81 +84,80 @@ const handlePutGear = async (req, res) => {
     WHERE id = $8
   `;
 
-  try {
-    await db.none(query, [
-      owner_id,
-      title,
-      description,
-      price_per_day,
-      city,
-      state,
-      zip,
-      id,
-    ]);
-    res.status(200).json({ message: "Gear updated successfully" });
-  } catch (error) {
-    console.error("PUT failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+    try {
+      await db.none(query, [
+        owner_id,
+        title,
+        description,
+        price_per_day,
+        city,
+        state,
+        zip,
+        id,
+      ]);
+      res.status(200).json({ message: "Gear updated successfully" });
+    } catch (error) {
+      console.error("PUT failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
-//gearBookings
-const handleGetGearBookings = async (req, res) => {
-  const gear = await db.any('SELECT * FROM gearBookings')
-  res.status(200).json(gear)
-}
-
-const handleGetOneGearBooking = async (req, res) => {
-    const { id } = req.params;
-    const gear = await db.any('SELECT * FROM gearBookings WHERE id = $1',[id]);
+  //gearBookings
+  const handleGetGearBookings = async (req, res) => {
+    const gear = await db.any("SELECT * FROM gearBookings");
     res.status(200).json(gear);
   };
 
-const handlePostGearBookings = async (req, res) => {
-  const { gear_id, renter_id, start_date, end_date } = req.body;
-  const status = 'pending'; // force status to pending
+  const handleGetOneGearBooking = async (req, res) => {
+    const { id } = req.params;
+    const gear = await db.any("SELECT * FROM gearBookings WHERE id = $1", [id]);
+    res.status(200).json(gear);
+  };
 
-  console.log(gear_id, renter_id, start_date, end_date, status);
+  const handlePostGearBookings = async (req, res) => {
+    const { gear_id, renter_id, start_date, end_date } = req.body;
+    const status = "pending"; // force status to pending
 
-  const query = `
+    console.log(gear_id, renter_id, start_date, end_date, status);
+
+    const query = `
     INSERT INTO gearBookings (gear_id, renter_id, start_date, end_date, status)
     VALUES ($1, $2, $3, $4, $5)
   `;
 
-  try {
-    await db.any(query, [gear_id, renter_id, start_date, end_date, status]);
+    try {
+      await db.any(query, [gear_id, renter_id, start_date, end_date, status]);
 
-    res.status(201).json({
-      message: "Booking added successfully",
-    });
-  } catch (error) {
-    console.error('Error inserting booking:', error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+      res.status(201).json({
+        message: "Booking added successfully",
+      });
+    } catch (error) {
+      console.error("Error inserting booking:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
-
-const handleDeleteGearBookings = async (req, res) => {
-  const { id } = req.params; 
-  const query = `
+  const handleDeleteGearBookings = async (req, res) => {
+    const { id } = req.params;
+    const query = `
     DELETE FROM gearBookings
     WHERE id = $1
   `;
 
-  try {
-    await db.none(query, [id]); 
-    res.status(200).json({ message: "Item deleted successfully" });
-  } catch (error) {
-    console.error("Delete failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+    try {
+      await db.none(query, [id]);
+      res.status(200).json({ message: "Item deleted successfully" });
+    } catch (error) {
+      console.error("Delete failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
-const handlePatchGearBookings = async (req, res) => {
-  const { id } = req.params;
-  const { renter_id, start_date, end_date, status } = req.body;
+  const handlePatchGearBookings = async (req, res) => {
+    const { id } = req.params;
+    const { renter_id, start_date, end_date, status } = req.body;
 
-  const query = `
+    const query = `
     UPDATE gearBookings
     SET 
       renter_id = COALESCE($1, renter_id),
@@ -166,26 +167,20 @@ const handlePatchGearBookings = async (req, res) => {
     WHERE id = $5
   `;
 
-  try {
-    await db.none(query, [renter_id, start_date, end_date,status, id]);
-    res.status(200).json({ message: "Gear booking updated successfully" });
-  } catch (error) {
-    console.error("Patch failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+    try {
+      await db.none(query, [renter_id, start_date, end_date, status, id]);
+      res.status(200).json({ message: "Gear booking updated successfully" });
+    } catch (error) {
+      console.error("Patch failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
-const handlePutGearBooking = async (req, res) => {
-  const { id } = req.params;
-  const {
-    gear_id,
-    renter_id,
-    start_date,
-    end_date,
-    status
-  } = req.body;
+  const handlePutGearBooking = async (req, res) => {
+    const { id } = req.params;
+    const { gear_id, renter_id, start_date, end_date, status } = req.body;
 
-  const query = `
+    const query = `
     UPDATE gearBookings
     SET
       gear_id = $1,
@@ -196,32 +191,32 @@ const handlePutGearBooking = async (req, res) => {
     WHERE id = $6
   `;
 
-  try {
-    await db.none(query, [
-      gear_id,
-    renter_id,
-    start_date,
-    end_date,
-    status,
-    id
-    ]);
-    res.status(200).json({ message: "Booking updated successfully" });
-  } catch (error) {
-    console.error("PUT failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+    try {
+      await db.none(query, [
+        gear_id,
+        renter_id,
+        start_date,
+        end_date,
+        status,
+        id,
+      ]);
+      res.status(200).json({ message: "Booking updated successfully" });
+    } catch (error) {
+      console.error("PUT failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
-//users
+  //users
 
-const handleGetGearUsers = async (req, res) => {
-    const users = await db.any('SELECT * FROM gearUsers');
+  const handleGetGearUsers = async (req, res) => {
+    const users = await db.any("SELECT * FROM gearUsers");
     res.status(200).json(users);
   };
 
   const handleGetOneGearUser = async (req, res) => {
     const { id } = req.params;
-    const user = await db.any('SELECT * FROM gearUsers WHERE id = $1',[id]);
+    const user = await db.any("SELECT * FROM gearUsers WHERE id = $1", [id]);
     res.status(200).json(user);
   };
 
@@ -230,54 +225,52 @@ const handleGetGearUsers = async (req, res) => {
     const query = `
       INSERT INTO gearUsers (name, email)
       VALUES ($1, $2)
+      RETURNING *;
     `;
-    await db.any(query, [name, email]);
-    res.status(201).json({ message: "User added successfully" });
+    const [newUser] = await db.any(query, [name, email]);
+    res.status(201).json(newUser);
   };
 
   const handleDeleteGearUser = async (req, res) => {
-  const { id } = req.params; 
-  const query = `
+    const { id } = req.params;
+    const query = `
     DELETE FROM gearUsers
     WHERE id = $1
   `;
 
-  try {
-    await db.none(query, [id]); 
-    res.status(200).json({ message: "User deleted successfully" });
-  } catch (error) {
-    console.error("Delete failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
+    try {
+      await db.none(query, [id]);
+      res.status(200).json({ message: "User deleted successfully" });
+    } catch (error) {
+      console.error("Delete failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
-const handlePatchGearUser = async (req, res) => {
-  const { id } = req.params;
-  const { email } = req.body;
+  const handlePatchGearUser = async (req, res) => {
+    const { id } = req.params;
+    const { email } = req.body;
 
-  const query = `
+    const query = `
     UPDATE gearUsers
     SET 
       email = COALESCE($1, email)
     WHERE id = $2
   `;
 
-  try {
-    await db.none(query, [email,id]);
-    res.status(200).json({ message: "User updated successfully" });
-  } catch (error) {
-    console.error("Patch failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-const handlePutGearUser = async (req, res) => {
-  const { id } = req.params;
-  const {
-    name,
-    email
-  } = req.body;
+    try {
+      await db.none(query, [email, id]);
+      res.status(200).json({ message: "User updated successfully" });
+    } catch (error) {
+      console.error("Patch failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
+  const handlePutGearUser = async (req, res) => {
+    const { id } = req.params;
+    const { name, email } = req.body;
 
-  const query = `
+    const query = `
     UPDATE gearUsers
     SET
       name = $1,
@@ -285,20 +278,14 @@ const handlePutGearUser = async (req, res) => {
     WHERE id = $3
   `;
 
-  try {
-    await db.none(query, [
-      name,
-      email,
-      id,
-    ]);
-    res.status(200).json({ message: "User updated successfully" });
-  } catch (error) {
-    console.error("PUT failed:", error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-
+    try {
+      await db.none(query, [name, email, id]);
+      res.status(200).json({ message: "User updated successfully" });
+    } catch (error) {
+      console.error("PUT failed:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  };
 
   return {
     handleGetGear,
@@ -318,7 +305,7 @@ const handlePutGearUser = async (req, res) => {
     handlePostGearUser,
     handleDeleteGearUser,
     handlePutGearUser,
-    handlePatchGearUser
+    handlePatchGearUser,
   };
 };
 

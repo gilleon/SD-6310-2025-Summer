@@ -9,11 +9,33 @@ import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
+import createGearHandlers from "./gear/gearHandler.js";
 import petsRouter from "./routes/pets.js";
 
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
 
 const db = setupDatabase();
+const {
+    handleGetGear,
+    handlePostGear,
+    handleGetGearBookings,
+    handlePostGearBookings,
+    handleDeleteGear,
+    handleDeleteGearBookings,
+    handlePatchGear,
+    handlePatchGearBookings,
+    handleGetOneGear,
+    handleGetOneGearBooking,
+    handlePutGearBooking,
+    handlePutGear,
+    handleGetGearUsers,
+    handleGetOneGearUser,
+    handlePostGearUser,
+    handleDeleteGearUser,
+    handlePutGearUser,
+    handlePatchGearUser
+  } = createGearHandlers(db);
+
 const app = express();
 app.use(express.json());
 
@@ -33,6 +55,29 @@ app.get('/movies', async (req, res) => {
 app.post('/movies', async (req, res) => {
   handlePostMovies(req, res);
 })
+
+
+app.get('/gear', handleGetGear);
+app.get('/gear/:id', handleGetOneGear);
+app.post('/gear', handlePostGear);
+app.delete('/gear/:id', handleDeleteGear);
+app.patch('/gear/:id',handlePatchGear);
+app.put('/gear/:id',handlePutGear);
+
+app.get('/gearBookings', handleGetGearBookings);
+app.get('/gearBookings/:id', handleGetOneGearBooking);
+app.post('/gearBookings', handlePostGearBookings);
+app.delete('/gearBookings/:id', handleDeleteGearBookings);
+app.patch('/gearBookings/:id',handlePatchGearBookings);
+app.put('/gearBookings/:id',handlePutGearBooking);
+
+app.get('/gearUsers', handleGetGearUsers);
+app.get('/gearUsers/:id', handleGetOneGearUser);
+app.post('/gearUsers', handlePostGearUser);
+app.delete('/gearUsers/:id', handleDeleteGearUser);
+app.patch('/gearUsers/:id',handlePatchGearUser);
+app.put('/gearUsers/:id',handlePutGearUser);
+
 
 // =====================================================================
 // Endpoints:

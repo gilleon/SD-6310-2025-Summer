@@ -4,6 +4,7 @@ import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
 import gameRouter from "./routes/gameroutes.js";
 import gameAssetRouter from "./routes/gameassetroutes.js";
+import locationRouter from "./routes/locationRoutes.js";
 import booksRouter from "./routes/books.js";
 import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
@@ -111,9 +112,9 @@ app.get("/users/count", async (request, response) => {
   response.status(200).json({ count: users.length });
 });
 
-// Antoine's Endpoints
 app.use("/api/games", gameRouter);
 app.use("/api/gameassets", gameAssetRouter);
+app.use("/api/locations", locationRouter(db));
 app.use("/api/pets", petsRouter(db));
 app.use("/api/appointments", appointmentsRouter(db));
 

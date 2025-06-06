@@ -1,5 +1,6 @@
 import express from 'express';
-/*import {
+import setupDatabase from '../dbSetup.js';
+import {
   handleGetProperties,
   handleGetProperty,
   handlePostProperty,
@@ -7,19 +8,15 @@ import express from 'express';
   handlePatchProperty,
   handleDeleteProperty
 } from '../properties/propertyHandler.js';
-*/
+
 const router = express.Router();
-/*
-router.get('/', handleGetProperties);
+const db = setupDatabase();
 
-router.get('/:id', handleGetProperty);
+router.get('/', (req, res) => handleGetProperties(req, res, db));
+router.get('/:id', (req, res) => handleGetProperty(req, res, db));
+router.post('/', (req, res) => handlePostProperty(req, res, db));
+router.put('/:id', (req, res) => handlePutProperty(req, res, db));
+router.patch('/:id', (req, res) => handlePatchProperty(req, res, db));
+router.delete('/:id', (req, res) => handleDeleteProperty(req, res, db));
 
-router.post('/', handlePostProperty);
-
-router.put('/:id', handlePutProperty);
-
-router.patch('/:id', handlePatchProperty);
-
-router.delete('/:id', handleDeleteProperty);
-*/
 export default router;

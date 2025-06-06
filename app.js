@@ -2,6 +2,7 @@ import cors from "cors";
 import express from "express";
 import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
+import tileTypeRouter from "./routes/tileTypeRoutes.js";
 import gameRouter from "./routes/gameRoutes.js";
 import boardRouter from "./routes/boardRoutes.js";
 import factionRouter from "./routes/factionRoutes.js";
@@ -112,6 +113,7 @@ app.get("/users/count", async (request, response) => {
   response.status(200).json({ count: users.length });
 });
 
+app.use("/api/tile-types", tileTypeRouter(db));
 app.use("/api/games", gameRouter(db));
 app.use("/api/boards", boardRouter(db));
 app.use("/api/factions", factionRouter(db));

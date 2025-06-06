@@ -454,7 +454,6 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
 
-<<<<<<< HEAD
 -- Climbing Logs, Routes, and Climbers Tables
 DROP TABLE IF EXISTS climbing_logs;
 DROP TABLE IF EXISTS climbing_routes;
@@ -518,7 +517,6 @@ INSERT INTO climbing_logs (route_id, climber_id, attempt_date, completed, notes)
 (5, 4, '2025-05-30', TRUE, 'Finally sent it after three attempts!'),
 (2, 5, '2025-06-01', TRUE, 'Took a few tries but got the beta figured out.'),
 (1, 5, '2025-06-02', FALSE, 'Weather was too hot, will return in the morning.');
-=======
 
 
 -- ========================================================
@@ -587,4 +585,3 @@ INSERT INTO enrollment (student_id, course_id, grade) VALUES
     (4,     2,      'C+'),      -- David in MATH103
     (5,     1,      'B'),       -- Elizabeth in CS101
     (5,     3,      'A-');      -- Elizabeth in ENG150
->>>>>>> origin/main

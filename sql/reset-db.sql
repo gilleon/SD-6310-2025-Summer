@@ -1,17 +1,8 @@
 DROP TABLE IF EXISTS actors;
-
-
 DROP TABLE IF EXISTS directors;
-
-
 DROP TABLE IF EXISTS movies;
-DROP TABLE IF EXISTS units;
-DROP TABLE IF EXISTS players;
-DROP TABLE IF EXISTS locations;
-DROP TABLE IF EXISTS factions;
-DROP TABLE IF EXISTS boards;
-DROP TABLE IF EXISTS games;
 
+\i sql/game-db/reset-game-db.sql
 
 CREATE TABLE movies (id SERIAL PRIMARY KEY, title VARCHAR(100),release_year INT, genre VARCHAR(50));
 
@@ -27,9 +18,9 @@ VALUES ('Inception', 2010, 'Science Fiction'),
 
 
 CREATE TABLE directors (id SERIAL PRIMARY KEY,
-                                  name VARCHAR(100),
-                                       movie_id INT,
-                        FOREIGN KEY (movie_id) REFERENCES movies(id));
+    name VARCHAR(100),
+    movie_id INT,
+    FOREIGN KEY (movie_id) REFERENCES movies(id));
 
 
 INSERT INTO directors (name, movie_id)
@@ -46,9 +37,9 @@ VALUES ('Brayden Connole');
 
 
 CREATE TABLE actors (id SERIAL PRIMARY KEY,
-                               name VARCHAR(100),
-                                    movie_id INT,
-                     FOREIGN KEY (movie_id) REFERENCES movies(id));
+    name VARCHAR(100),
+    movie_id INT,
+    FOREIGN KEY (movie_id) REFERENCES movies(id));
 
 
 INSERT INTO actors (name, movie_id)
@@ -230,102 +221,6 @@ INSERT INTO actors (name, movie_id) VALUES
 
 INSERT INTO actors (name) VALUES
 ('Brayden Connole');
-
-
-CREATE TABLE games (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100)
-);
-
-INSERT INTO games (name) VALUES
-('Alpha Game'),
-('Beta Game'),
-('Gamma Game'),
-('Delta Game'),
-('Epsilon Game');
-
-CREATE TABLE players (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
-    game_id INT,
-    FOREIGN KEY (game_id) REFERENCES games(id)
-);
-
-INSERT INTO players (name, game_id) VALUES
-('Alice', 1),
-('Bob', 1),
-('Charlie', 3),
-('David', 4),
-('Eve', 4),
-('Frank', 5);
-
-CREATE TABLE boards (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
-    game_id INT,
-    grid_size INT,
-    FOREIGN KEY (game_id) REFERENCES games(id)
-);
-
-INSERT INTO boards (name, game_id, grid_size) VALUES
-('Board Alpha', 1, 10),
-('Board Beta', 2, 10),
-('Board Gamma', 3, 10),
-('Board Delta', 4, 25),
-('Board Epsilon', 5, 10);
-
-CREATE TABLE units (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
-    player_id INT,
-    position_x INT,
-    position_y INT,
-    FOREIGN KEY (player_id) REFERENCES players(id)
-);
-
-INSERT INTO units (name, player_id, position_x, position_y) VALUES
-('Elite Guards', 1, 0, 0),
-('Veteran Soldiers', 1, 4, 6),
-('Special Forces', 2, 4, 5),
-('Rangers', 2, 1, 8),
-('Hover Tank', 4, 3, 7);
-
-CREATE TABLE factions (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(50) UNIQUE NOT NULL,
-    description TEXT
-);
-
-INSERT INTO factions (name, description) VALUES
-('Neutral', 'No allegiance to any side.'),
-('Red', 'The Red Faction, known for strength.'),
-('Blue', 'The Blue Faction, masters of strategy.'),
-('Green', 'The Green Faction, defenders of nature.'),
-('Yellow', 'The Yellow Faction, seekers of knowledge.'),
-('Black', 'The Black Faction, shrouded in mystery.');
-
-CREATE TABLE locations (
-    id SERIAL PRIMARY KEY,
-    board_id INT NOT NULL,
-    tile_x INT NOT NULL,
-    tile_y INT NOT NULL,
-    name VARCHAR(100) NOT NULL,
-    description TEXT,
-    faction_id INT,
-    favorite BOOLEAN DEFAULT FALSE,
-    FOREIGN KEY (board_id) REFERENCES boards(id),
-    FOREIGN KEY (faction_id) REFERENCES factions(id)
-);
-
-INSERT INTO locations (board_id, tile_x, tile_y, name, description, faction_id) VALUES
-(1, 0, 0, 'Central Plaza', 'The bustling heart of the board, where all factions meet.', 1),
-(1, 2, 3, 'Red Keep', 'A fortified stronghold controlled by the Red Faction.', 2),
-(1, 5, 5, 'Blue Outpost', 'A remote outpost on the edge of the board.', 3),
-(2, 1, 1, 'Forest Glade', 'A peaceful clearing surrounded by dense forest.', 4),
-(2, 4, 2, 'Mountain Pass', 'A narrow pass through treacherous mountains.', 1),
-(3, 7, 7, 'Ancient Ruins', 'Crumbling ruins from a forgotten civilization.', 5),
-(4, 10, 10, 'Crystal Lake', 'A shimmering lake said to have magical properties.', 3),
-(5, 3, 8, 'Shadow Valley', 'A dark valley where few dare to travel.', 6);
 
 DROP TABLE IF EXISTS appointments; 
 DROP TABLE IF EXISTS pets; 

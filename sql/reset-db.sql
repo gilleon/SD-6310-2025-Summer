@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS directors;
 DROP TABLE IF EXISTS movies;
 DROP TABLE IF EXISTS units;
 DROP TABLE IF EXISTS players;
+DROP TABLE IF EXISTS locations;
 DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS games;
 
@@ -287,6 +288,28 @@ INSERT INTO units (name, player_id, position_x, position_y) VALUES
 ('Special Forces', 2, 4, 5),
 ('Rangers', 2, 1, 8),
 ('Hover Tank', 4, 3, 7);
+
+CREATE TABLE locations (
+    id SERIAL PRIMARY KEY,
+    board_id INT NOT NULL,
+    tile_x INT NOT NULL,
+    tile_y INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    faction VARCHAR(50),
+    favorite BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (board_id) REFERENCES boards(id)
+);
+
+INSERT INTO locations (board_id, tile_x, tile_y, name, description, faction) VALUES
+(1, 0, 0, 'Central Plaza', 'The bustling heart of the board, where all factions meet.', 'Neutral'),
+(1, 2, 3, 'Red Keep', 'A fortified stronghold controlled by the Red Faction.', 'Red'),
+(1, 5, 5, 'Blue Outpost', 'A remote outpost on the edge of the board.', 'Blue'),
+(2, 1, 1, 'Forest Glade', 'A peaceful clearing surrounded by dense forest.', 'Green'),
+(2, 4, 2, 'Mountain Pass', 'A narrow pass through treacherous mountains.', 'Neutral'),
+(3, 7, 7, 'Ancient Ruins', 'Crumbling ruins from a forgotten civilization.', 'Yellow'),
+(4, 10, 10, 'Crystal Lake', 'A shimmering lake said to have magical properties.', 'Blue'),
+(5, 3, 8, 'Shadow Valley', 'A dark valley where few dare to travel.', 'Black');
 
 DROP TABLE IF EXISTS appointments; 
 DROP TABLE IF EXISTS pets; 

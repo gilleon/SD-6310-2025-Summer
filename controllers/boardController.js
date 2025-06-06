@@ -31,7 +31,6 @@ const boardController = (db) => ({
       }
       await Promise.all(tileInserts);
 
-      // 4. Fetch all tiles for the new board
       const tiles = await db.any("SELECT * FROM tiles WHERE board_id = $1", [
         newBoard.id,
       ]);
@@ -65,28 +64,52 @@ const boardController = (db) => ({
     }
   },
 
-  updateBoard: async (req, res) => {
+  patchBoard: async (req, res) => {
     try {
       const { id } = req.params;
-      const { game_id, size_x, size_y } = req.body;
+      const fields = [];
+      const values = [];
+      let idx = 1;
+
+      if (req.body.game_id !== undefined) {
+        fields.push(`game_id = $${idx++}`);
+        values.push(req.body.game_id);
+      }
+      if (req.body.size_x !== undefined) {
+        fields.push(`size_x = $${idx++}`);
+        values.push(req.body.size_x);
+      }
+      if (req.body.size_y !== undefined) {
+        fields.push(`size_y = $${idx++}`);
+        values.push(req.body.size_y);
+      }
+
+      if (fields.length === 0) {
+        return res.status(400).json({ message: "No fields to update." });
+      }
+
+      values.push(id);
+
       const query = `
       UPDATE boards
-      SET game_id = $1, size_x = $2, size_y = $3
-      WHERE id = $4
+      SET ${fields.join(", ")}
+      WHERE id = $${idx}
       RETURNING *;
     `;
-      const [updatedBoard] = await db.any(query, [game_id, size_x, size_y, id]);
+      const [updatedBoard] = await db.any(query, values);
       if (!updatedBoard) {
         return res.status(404).json({ message: "Board not found" });
       }
 
-      // 1. Delete tiles that are now out of bounds
+      const size_x =
+        req.body.size_x !== undefined ? req.body.size_x : updatedBoard.size_x;
+      const size_y =
+        req.body.size_y !== undefined ? req.body.size_y : updatedBoard.size_y;
       await db.any(
         "DELETE FROM tiles WHERE board_id = $1 AND (x >= $2 OR y >= $3)",
         [id, size_x, size_y]
       );
 
-      // 2. Generate new tiles for expanded bounds
       const tileTypes = await db.any("SELECT id FROM tile_types");
       if (tileTypes.length === 0) {
         return res
@@ -94,7 +117,6 @@ const boardController = (db) => ({
           .json({ message: "No tile types available to generate tiles." });
       }
 
-      // Find existing tile coordinates
       const existingTiles = await db.any(
         "SELECT x, y FROM tiles WHERE board_id = $1",
         [id]
@@ -118,19 +140,18 @@ const boardController = (db) => ({
       }
       await Promise.all(tileInserts);
 
-      // Fetch all tiles for the updated board
       const tiles = await db.any("SELECT * FROM tiles WHERE board_id = $1", [
         id,
       ]);
 
       res.json({
-        message: `Board ${id} updated successfully`,
+        message: `Board ${id} patched successfully`,
         board: { ...updatedBoard, tiles },
       });
     } catch (error) {
       res
         .status(500)
-        .json({ message: "Error updating board", error: error.message });
+        .json({ message: "Error patching board", error: error.message });
     }
   },
 });

@@ -12,7 +12,7 @@ const boardRouter = (db) => {
   router
     .route("/:id")
     .get(controller.getBoard)
-    .put(controller.updateBoard);
+    .patch(controller.patchBoard);
 
   return router;
 };

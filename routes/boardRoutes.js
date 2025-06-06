@@ -12,8 +12,7 @@ const boardRouter = (db) => {
   router
     .route("/:id")
     .get(controller.getBoard)
-    .put(controller.updateBoard)
-    .delete(controller.deleteBoard);
+    .put(controller.updateBoard);
 
   return router;
 };

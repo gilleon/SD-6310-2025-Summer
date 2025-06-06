@@ -1,5 +1,5 @@
 import express from "express";
-import gameController from "../controllers/gamecontroller.js"
+import gameController from "../controllers/gameController.js"
 const router = express.Router();
 
 router.route(`/:id`).get(gameController.getGame)

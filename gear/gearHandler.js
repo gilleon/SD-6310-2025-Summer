@@ -6,27 +6,53 @@ const createGearHandlers = (db) => {
 
   const handleGetOneGear = async (req, res) => {
     const { id } = req.params;
-    const gear = await db.any("SELECT * FROM gear WHERE id = $1", [id]);
+    const gear = await db.oneOrNone("SELECT * FROM gear WHERE id = $1", [id]);
     res.status(200).json(gear);
   };
 
   const handlePostGear = async (req, res) => {
     const { owner_id, title, description, price_per_day, city, state, zip } =
       req.body;
+
+    // Validate required fields
+    if (
+      !owner_id ||
+      !title ||
+      !description ||
+      !price_per_day ||
+      !city ||
+      !state ||
+      !zip
+    ) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+    if (isNaN(price_per_day)) {
+      return res.status(400).json({ error: "price_per_day must be a number" });
+    }
+
     const query = `
-      INSERT INTO gear (owner_id, title, description, price_per_day, city, state, zip)
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
-    `;
-    await db.any(query, [
-      owner_id,
-      title,
-      description,
-      price_per_day,
-      city,
-      state,
-      zip,
-    ]);
-    res.status(201).json({ message: "Item added successfully" });
+    INSERT INTO gear (owner_id, title, description, price_per_day, city, state, zip)
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING *;
+  `;
+
+    try {
+      const newGear = await db.one(query, [
+        owner_id,
+        title,
+        description,
+        price_per_day,
+        city,
+        state,
+        zip,
+      ]);
+      res.status(201).json([newGear]);
+    } catch (error) {
+      console.error("Error posting gear:", error);
+      res
+        .status(500)
+        .json({ error: "Failed to post gear", details: error.message });
+    }
   };
 
   const handleDeleteGear = async (req, res) => {
@@ -110,7 +136,10 @@ const createGearHandlers = (db) => {
 
   const handleGetOneGearBooking = async (req, res) => {
     const { id } = req.params;
-    const gear = await db.any("SELECT * FROM gearBookings WHERE id = $1", [id]);
+    const gear = await db.oneOrNone(
+      "SELECT * FROM gearBookings WHERE id = $1",
+      [id]
+    );
     res.status(200).json(gear);
   };
 
@@ -126,7 +155,7 @@ const createGearHandlers = (db) => {
   `;
 
     try {
-      await db.any(query, [gear_id, renter_id, start_date, end_date, status]);
+      await db.none(query, [gear_id, renter_id, start_date, end_date, status]);
 
       res.status(201).json({
         message: "Booking added successfully",
@@ -216,7 +245,9 @@ const createGearHandlers = (db) => {
 
   const handleGetOneGearUser = async (req, res) => {
     const { id } = req.params;
-    const user = await db.any("SELECT * FROM gearUsers WHERE id = $1", [id]);
+    const user = await db.oneOrNone("SELECT * FROM gearUsers WHERE id = $1", [
+      id,
+    ]);
     res.status(200).json(user);
   };
 
@@ -227,8 +258,8 @@ const createGearHandlers = (db) => {
       VALUES ($1, $2)
       RETURNING *;
     `;
-    const [newUser] = await db.any(query, [name, email]);
-    res.status(201).json(newUser);
+    const newUser = await db.one(query, [name, email]);
+    res.status(201).json([newUser]);
   };
 
   const handleDeleteGearUser = async (req, res) => {

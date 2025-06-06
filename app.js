@@ -138,7 +138,7 @@ app.get("/api/status", (req, res) => {
 
 // =====================================================================
 // Endpoints from Lora
-app.use("/api", climbingRouter);
+app.use("/api", climbingRouter(db));
 // =====================================================================
 app.get("/api/fortune-cookie", (req, res) => {
   const fortunes = [

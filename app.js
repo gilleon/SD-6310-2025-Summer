@@ -53,11 +53,11 @@ app.get("/", (req, res) => {
 });
 
 app.get('/movies', async (req, res) => {
-  handleGetMovies(req, res);
+  handleGetMovies(db, req, res);
 })
 
 app.post('/movies', async (req, res) => {
-  handlePostMovies(req, res);
+  handlePostMovies(db, req, res);
 })
 
 

@@ -1,10 +1,10 @@
 
-const handleGetMovies = async (req, res) => {
+const handleGetMovies = async (db, req, res) => {
   const movies = await db.any('SELECT * FROM movies')
   res.status(200).json(movies)
 }
 
-const handlePostMovies = async (req, res) => {
+const handlePostMovies = async (db, req, res) => {
     
     const {title, genre, release_year} = req.body;
     console.log(title, genre, release_year);

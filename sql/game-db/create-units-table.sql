@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS units;
-
 CREATE TABLE units (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100),

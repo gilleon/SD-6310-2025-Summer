@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS games;
-
 CREATE TABLE games (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100)

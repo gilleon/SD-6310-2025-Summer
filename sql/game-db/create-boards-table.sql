@@ -1,5 +1,3 @@
-DROP TABLE IF EXISTS boards;
-
 CREATE TABLE boards (
   id SERIAL PRIMARY KEY,
   name VARCHAR(100),

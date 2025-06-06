@@ -1,6 +1,11 @@
-\i sql/game-db/reset-players-table.sql
-\i sql/game-db/reset-boards-table.sql
-\i sql/game-db/reset-units-table.sql
-\i sql/game-db/reset-games-table.sql
-\i sql/game-db/reset-factions-table.sql
-\i sql/game-db/reset-locations-table.sql
+DROP TABLE IF EXISTS factions;
+DROP TABLE IF EXISTS boards;
+DROP TABLE IF EXISTS games;
+DROP TABLE IF EXISTS players;
+DROP TABLE IF EXISTS units;
+
+\i sql/game-db/create-players-table.sql
+\i sql/game-db/create-boards-table.sql
+\i sql/game-db/create-units-table.sql
+\i sql/game-db/create-games-table.sql
+\i sql/game-db/create-factions-table.sql

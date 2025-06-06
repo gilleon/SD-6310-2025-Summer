@@ -430,3 +430,72 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 1, '2025-05-26 15:30:00', 'viewing_request', 'Bringing family to view on Saturday', TRUE),
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
+
+
+
+-- ========================================================
+-- Course Enrollment
+-- ========================================================
+
+-- (1) Drop Tables: reverse dependency order
+DROP TABLE IF EXISTS enrollment;
+DROP TABLE IF EXISTS courses;
+DROP TABLE IF EXISTS students;
+
+-- (2) Tables: dependency order
+-- --------------------------------------------------------
+-- (2.1) students, no fks
+CREATE TABLE students (
+    id      SERIAL  PRIMARY KEY,
+    f_name  TEXT    NOT NULL,
+    m_name  TEXT,
+    l_name  TEXT    NOT NULL,
+    email   TEXT    NOT NULL
+);
+
+-- (2.2) courses, no fks
+CREATE TABLE courses (
+    id      SERIAL  PRIMARY KEY,
+    c_code  TEXT    NOT NULL UNIQUE,
+    c_name  TEXT    NOT NULL,
+    dept    TEXT    NOT NULL
+);
+
+-- (2.3) enrollment (fk → students.id, fk → courses.id)
+CREATE TABLE enrollment (
+   id           SERIAL  PRIMARY KEY,
+   student_id   INT     NOT NULL,
+   course_id    INT     NOT NULL,
+   grade        TEXT,
+   CONSTRAINT fk_enroll_students
+       FOREIGN KEY (student_id)
+       REFERENCES students(id)
+       ON DELETE CASCADE
+);
+
+-- (3) Seed data
+-- --------------------------------------------------------
+-- (3.1) students
+INSERT INTO students (f_name, m_name, l_name, email) VALUES
+    ('Alice',       NULL,       'Johnson',      'alice.johnson@example.edu'),
+    ('Bryce',       'Robert',   'Martinez',     'bryce.martinez@example.edu'),
+    ('Carol',       NULL,      'Neru',         'carol.neru@example.edu'),
+    ('David',       'Fraire',   'Sanchez',      'david.sanchez@example.edu'),
+    ('Elizabeth',   NULL,       'Smith',        'eliza.smith@example.edu');
+
+-- (3.2) courses
+INSERT INTO courses (c_code, c_name, dept) VALUES
+    ('CS101',       'Intro to Computer Science',        'CS'),
+    ('MATH103',     'Intro to Home Finance',            'MATH'),
+    ('ENG150',      'Intro to Classical Literature',    'ENG'),
+    ('HIST210',     'World History',                    'HIST');
+
+INSERT INTO enrollment (student_id, course_id, grade) VALUES
+    (1,     1,      'A'),       -- Alice in CS101
+    (1,     2,      'B+'),      -- Alice in MATH103
+    (2,     1,      'A-'),      -- Bryce in CS101
+    (3,     3,      'B'),       -- Carol in ENG150
+    (3,     4,      'A'),       -- Carol in HIST210
+    (4,     2,      'C+'),      -- David in MATH103
+    (5,     1,      'B'),       -- Elizabeth in CS101
+    (5,     3,      'A-');      -- Elizabeth in ENG150

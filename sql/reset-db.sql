@@ -79,7 +79,7 @@ CREATE TABLE gear (
     city VARCHAR(100) NOT NULL,
     state CHAR(2) NOT NULL,
     zip VARCHAR(10) NOT NULL,
-    FOREIGN KEY (owner_id) REFERENCES gearUsers(id)
+    FOREIGN KEY (owner_id) REFERENCES gearUsers(id) ON DELETE CASCADE
 );
 
 
@@ -90,8 +90,8 @@ CREATE TABLE gearBookings (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'confirmed', 'cancelled')),
-    FOREIGN KEY (gear_id) REFERENCES gear(id),
-    FOREIGN KEY (renter_id) REFERENCES gearUsers(id),
+    FOREIGN KEY (gear_id) REFERENCES gear(id) ON DELETE CASCADE,
+    FOREIGN KEY (renter_id) REFERENCES gearUsers(id) ON DELETE CASCADE,
     CHECK (end_date >= start_date)
 );
 

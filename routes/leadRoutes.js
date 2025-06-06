@@ -1,5 +1,6 @@
 import express from 'express';
-/* import {
+import setupDatabase from '../dbSetup.js';
+import {
   handleGetLeads,
   handleGetLead,
   handlePostLead,
@@ -7,19 +8,15 @@ import express from 'express';
   handlePatchLead,
   handleDeleteLead
 } from '../leads/leadHandler.js';
-*/
+
 const router = express.Router();
-/*
-router.get('/', handleGetLeads);
+const db = setupDatabase();
 
-router.get('/:id', handleGetLead);
+router.get('/', (req, res) => handleGetLeads(req, res, db));
+router.get('/:id', (req, res) => handleGetLead(req, res, db));
+router.post('/', (req, res) => handlePostLead(req, res, db));
+router.put('/:id', (req, res) => handlePutLead(req, res, db));
+router.patch('/:id', (req, res) => handlePatchLead(req, res, db));
+router.delete('/:id', (req, res) => handleDeleteLead(req, res, db));
 
-router.post('/', handlePostLead);
-
-router.put('/:id', handlePutLead);
-
-router.patch('/:id', handlePatchLead);
-
-router.delete('/:id', handleDeleteLead);
-*/
 export default router;

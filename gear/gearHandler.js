@@ -136,10 +136,9 @@ const createGearHandlers = (db) => {
 
   const handleGetOneGearBooking = async (req, res) => {
     const { id } = req.params;
-    const gear = await db.oneOrNone(
-      "SELECT * FROM gearBookings WHERE id = $1",
-      [id]
-    );
+    const gear = await db.any("SELECT * FROM gearBookings WHERE gear_id = $1", [
+      id,
+    ]);
     res.status(200).json(gear);
   };
 

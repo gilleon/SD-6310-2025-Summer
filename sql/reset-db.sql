@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS movies;
 DROP TABLE IF EXISTS units;
 DROP TABLE IF EXISTS players;
 DROP TABLE IF EXISTS locations;
+DROP TABLE IF EXISTS factions;
 DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS games;
 
@@ -289,6 +290,20 @@ INSERT INTO units (name, player_id, position_x, position_y) VALUES
 ('Rangers', 2, 1, 8),
 ('Hover Tank', 4, 3, 7);
 
+CREATE TABLE factions (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) UNIQUE NOT NULL,
+    description TEXT
+);
+
+INSERT INTO factions (name, description) VALUES
+('Neutral', 'No allegiance to any side.'),
+('Red', 'The Red Faction, known for strength.'),
+('Blue', 'The Blue Faction, masters of strategy.'),
+('Green', 'The Green Faction, defenders of nature.'),
+('Yellow', 'The Yellow Faction, seekers of knowledge.'),
+('Black', 'The Black Faction, shrouded in mystery.');
+
 CREATE TABLE locations (
     id SERIAL PRIMARY KEY,
     board_id INT NOT NULL,
@@ -296,20 +311,21 @@ CREATE TABLE locations (
     tile_y INT NOT NULL,
     name VARCHAR(100) NOT NULL,
     description TEXT,
-    faction VARCHAR(50),
+    faction_id INT,
     favorite BOOLEAN DEFAULT FALSE,
-    FOREIGN KEY (board_id) REFERENCES boards(id)
+    FOREIGN KEY (board_id) REFERENCES boards(id),
+    FOREIGN KEY (faction_id) REFERENCES factions(id)
 );
 
-INSERT INTO locations (board_id, tile_x, tile_y, name, description, faction) VALUES
-(1, 0, 0, 'Central Plaza', 'The bustling heart of the board, where all factions meet.', 'Neutral'),
-(1, 2, 3, 'Red Keep', 'A fortified stronghold controlled by the Red Faction.', 'Red'),
-(1, 5, 5, 'Blue Outpost', 'A remote outpost on the edge of the board.', 'Blue'),
-(2, 1, 1, 'Forest Glade', 'A peaceful clearing surrounded by dense forest.', 'Green'),
-(2, 4, 2, 'Mountain Pass', 'A narrow pass through treacherous mountains.', 'Neutral'),
-(3, 7, 7, 'Ancient Ruins', 'Crumbling ruins from a forgotten civilization.', 'Yellow'),
-(4, 10, 10, 'Crystal Lake', 'A shimmering lake said to have magical properties.', 'Blue'),
-(5, 3, 8, 'Shadow Valley', 'A dark valley where few dare to travel.', 'Black');
+INSERT INTO locations (board_id, tile_x, tile_y, name, description, faction_id) VALUES
+(1, 0, 0, 'Central Plaza', 'The bustling heart of the board, where all factions meet.', 1),
+(1, 2, 3, 'Red Keep', 'A fortified stronghold controlled by the Red Faction.', 2),
+(1, 5, 5, 'Blue Outpost', 'A remote outpost on the edge of the board.', 3),
+(2, 1, 1, 'Forest Glade', 'A peaceful clearing surrounded by dense forest.', 4),
+(2, 4, 2, 'Mountain Pass', 'A narrow pass through treacherous mountains.', 1),
+(3, 7, 7, 'Ancient Ruins', 'Crumbling ruins from a forgotten civilization.', 5),
+(4, 10, 10, 'Crystal Lake', 'A shimmering lake said to have magical properties.', 3),
+(5, 3, 8, 'Shadow Valley', 'A dark valley where few dare to travel.', 6);
 
 DROP TABLE IF EXISTS appointments; 
 DROP TABLE IF EXISTS pets; 

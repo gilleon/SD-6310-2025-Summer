@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS directors;
 DROP TABLE IF EXISTS movies;
 DROP TABLE IF EXISTS units;
 DROP TABLE IF EXISTS players;
+DROP TABLE IF EXISTS locations;
 DROP TABLE IF EXISTS boards;
 DROP TABLE IF EXISTS games;
 
@@ -288,6 +289,28 @@ INSERT INTO units (name, player_id, position_x, position_y) VALUES
 ('Rangers', 2, 1, 8),
 ('Hover Tank', 4, 3, 7);
 
+CREATE TABLE locations (
+    id SERIAL PRIMARY KEY,
+    board_id INT NOT NULL,
+    tile_x INT NOT NULL,
+    tile_y INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    faction VARCHAR(50),
+    favorite BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (board_id) REFERENCES boards(id)
+);
+
+INSERT INTO locations (board_id, tile_x, tile_y, name, description, faction) VALUES
+(1, 0, 0, 'Central Plaza', 'The bustling heart of the board, where all factions meet.', 'Neutral'),
+(1, 2, 3, 'Red Keep', 'A fortified stronghold controlled by the Red Faction.', 'Red'),
+(1, 5, 5, 'Blue Outpost', 'A remote outpost on the edge of the board.', 'Blue'),
+(2, 1, 1, 'Forest Glade', 'A peaceful clearing surrounded by dense forest.', 'Green'),
+(2, 4, 2, 'Mountain Pass', 'A narrow pass through treacherous mountains.', 'Neutral'),
+(3, 7, 7, 'Ancient Ruins', 'Crumbling ruins from a forgotten civilization.', 'Yellow'),
+(4, 10, 10, 'Crystal Lake', 'A shimmering lake said to have magical properties.', 'Blue'),
+(5, 3, 8, 'Shadow Valley', 'A dark valley where few dare to travel.', 'Black');
+
 DROP TABLE IF EXISTS appointments; 
 DROP TABLE IF EXISTS pets; 
 DROP TABLE IF EXISTS vets; 
@@ -431,6 +454,7 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
 
+<<<<<<< HEAD
 -- Climbing Logs, Routes, and Climbers Tables
 DROP TABLE IF EXISTS climbing_logs;
 DROP TABLE IF EXISTS climbing_routes;
@@ -494,3 +518,73 @@ INSERT INTO climbing_logs (route_id, climber_id, attempt_date, completed, notes)
 (5, 4, '2025-05-30', TRUE, 'Finally sent it after three attempts!'),
 (2, 5, '2025-06-01', TRUE, 'Took a few tries but got the beta figured out.'),
 (1, 5, '2025-06-02', FALSE, 'Weather was too hot, will return in the morning.');
+=======
+
+
+-- ========================================================
+-- Course Enrollment
+-- ========================================================
+
+-- (1) Drop Tables: reverse dependency order
+DROP TABLE IF EXISTS enrollment;
+DROP TABLE IF EXISTS courses;
+DROP TABLE IF EXISTS students;
+
+-- (2) Tables: dependency order
+-- --------------------------------------------------------
+-- (2.1) students, no fks
+CREATE TABLE students (
+    id      SERIAL  PRIMARY KEY,
+    f_name  TEXT    NOT NULL,
+    m_name  TEXT,
+    l_name  TEXT    NOT NULL,
+    email   TEXT    NOT NULL
+);
+
+-- (2.2) courses, no fks
+CREATE TABLE courses (
+    id      SERIAL  PRIMARY KEY,
+    c_code  TEXT    NOT NULL UNIQUE,
+    c_name  TEXT    NOT NULL,
+    dept    TEXT    NOT NULL
+);
+
+-- (2.3) enrollment (fk → students.id, fk → courses.id)
+CREATE TABLE enrollment (
+   id           SERIAL  PRIMARY KEY,
+   student_id   INT     NOT NULL,
+   course_id    INT     NOT NULL,
+   grade        TEXT,
+   CONSTRAINT fk_enroll_students
+       FOREIGN KEY (student_id)
+       REFERENCES students(id)
+       ON DELETE CASCADE
+);
+
+-- (3) Seed data
+-- --------------------------------------------------------
+-- (3.1) students
+INSERT INTO students (f_name, m_name, l_name, email) VALUES
+    ('Alice',       NULL,       'Johnson',      'alice.johnson@example.edu'),
+    ('Bryce',       'Robert',   'Martinez',     'bryce.martinez@example.edu'),
+    ('Carol',       NULL,      'Neru',         'carol.neru@example.edu'),
+    ('David',       'Fraire',   'Sanchez',      'david.sanchez@example.edu'),
+    ('Elizabeth',   NULL,       'Smith',        'eliza.smith@example.edu');
+
+-- (3.2) courses
+INSERT INTO courses (c_code, c_name, dept) VALUES
+    ('CS101',       'Intro to Computer Science',        'CS'),
+    ('MATH103',     'Intro to Home Finance',            'MATH'),
+    ('ENG150',      'Intro to Classical Literature',    'ENG'),
+    ('HIST210',     'World History',                    'HIST');
+
+INSERT INTO enrollment (student_id, course_id, grade) VALUES
+    (1,     1,      'A'),       -- Alice in CS101
+    (1,     2,      'B+'),      -- Alice in MATH103
+    (2,     1,      'A-'),      -- Bryce in CS101
+    (3,     3,      'B'),       -- Carol in ENG150
+    (3,     4,      'A'),       -- Carol in HIST210
+    (4,     2,      'C+'),      -- David in MATH103
+    (5,     1,      'B'),       -- Elizabeth in CS101
+    (5,     3,      'A-');      -- Elizabeth in ENG150
+>>>>>>> origin/main

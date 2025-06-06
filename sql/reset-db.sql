@@ -430,3 +430,67 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 1, '2025-05-26 15:30:00', 'viewing_request', 'Bringing family to view on Saturday', TRUE),
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
+
+-- Climbing Logs, Routes, and Climbers Tables
+DROP TABLE IF EXISTS climbing_logs;
+DROP TABLE IF EXISTS climbing_routes;
+DROP TABLE IF EXISTS climbers;
+
+CREATE TABLE climbers (
+    id SERIAL PRIMARY KEY,
+    climber_name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    experience_level VARCHAR(20) NOT NULL CHECK (experience_level IN ('beginner', 'intermediate', 'advanced')),
+    home_crag VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE climbing_routes (
+    id SERIAL PRIMARY KEY,
+    route_name VARCHAR(150) NOT NULL,
+    grade VARCHAR(10) NOT NULL,
+    route_type VARCHAR(20) NOT NULL CHECK (route_type IN ('sport', 'trad', 'boulder', 'toprope')),
+    location VARCHAR(100) NOT NULL,
+    length_feet INT,
+    description TEXT,
+    first_ascent_year INT,
+    rating DECIMAL(2,1) CHECK (rating >= 1.0 AND rating <= 5.0),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE climbing_logs (
+    id SERIAL PRIMARY KEY,
+    route_id INT NOT NULL,
+    climber_id INT NOT NULL,
+    attempt_date DATE NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE,
+    notes TEXT,
+    FOREIGN KEY (route_id) REFERENCES climbing_routes(id),
+    FOREIGN KEY (climber_id) REFERENCES climbers(id)
+);
+
+INSERT INTO climbers (climber_name, email, experience_level, home_crag) VALUES
+('Alex Thompson', 'alex.thompson@email.com', 'advanced', 'Smith Rock'),
+('Sarah Chen', 'sarah.chen@email.com', 'intermediate', 'Joshua Tree'),
+('Mike Rodriguez', 'mike.rodriguez@email.com', 'beginner', 'Red Rock Canyon'),
+('Emma Wilson', 'emma.wilson@email.com', 'advanced', 'Yosemite'),
+('Jake Miller', 'jake.miller@email.com', 'intermediate', 'Zion National Park');
+
+INSERT INTO climbing_routes (route_name, grade, route_type, location, length_feet, description, first_ascent_year, rating) VALUES
+('Crimson Crux', '5.9', 'sport', 'Red Rock Canyon', 80, 'Technical face climb with great exposure', 1985, 4.2),
+('Boulder Beast', 'V4', 'boulder', 'Joshua Tree', NULL, 'Powerful overhang problem on perfect rock', 1992, 4.8),
+('Crack Master', '5.10c', 'trad', 'Zion National Park', 120, 'Classic hand crack up a vertical wall', 1978, 4.5),
+('Easy Does It', '5.6', 'toprope', 'Local Crag', 60, 'Perfect beginner route with good holds', 1995, 3.9),
+('Overhang Challenge', '5.11a', 'sport', 'Smith Rock', 100, 'Steep overhang requiring strong fingers', 1988, 4.7);
+
+INSERT INTO climbing_logs (route_id, climber_id, attempt_date, completed, notes) VALUES
+(1, 1, '2025-05-15', TRUE, 'Great route! Clean send on second attempt.'),
+(1, 3, '2025-05-20', FALSE, 'Struggled with the crux move, will try again.'),
+(2, 2, '2025-05-18', TRUE, 'Powerful problem but the holds are amazing.'),
+(3, 1, '2025-05-22', TRUE, 'Classic crack climb, perfect technique practice.'),
+(3, 4, '2025-05-25', FALSE, 'Need to work on crack technique more.'),
+(4, 3, '2025-05-12', TRUE, 'Perfect first outdoor climb!'),
+(5, 2, '2025-05-28', FALSE, 'Too pumped on the overhang, almost had it.'),
+(5, 4, '2025-05-30', TRUE, 'Finally sent it after three attempts!'),
+(2, 5, '2025-06-01', TRUE, 'Took a few tries but got the beta figured out.'),
+(1, 5, '2025-06-02', FALSE, 'Weather was too hot, will return in the morning.');

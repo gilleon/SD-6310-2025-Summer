@@ -7,7 +7,6 @@ const boardRouter = (db) => {
 
   router
     .route("/")
-    .get(controller.getBoards)
     .post(controller.createBoard);
 
   router

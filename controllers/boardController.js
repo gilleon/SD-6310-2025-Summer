@@ -17,15 +17,6 @@ const boardController = (db) => ({
     }
   },
 
-  getBoards: async (req, res) => {
-    try {
-      const boards = await db.any('SELECT * FROM boards');
-      res.status(200).json(boards);
-    } catch (error) {
-      res.status(500).json({ message: 'Error fetching boards', error: error.message });
-    }
-  },
-
   getBoard: async (req, res) => {
     try {
       const { id } = req.params;

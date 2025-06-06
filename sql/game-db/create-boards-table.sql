@@ -1,8 +1,8 @@
 CREATE TABLE boards (
   id SERIAL PRIMARY KEY,
   game_id INT,
-  size_x INT,
-  size_y INT,
+  size_x INT CHECK (size_x >= 5 AND size_x <= 50),
+  size_y INT CHECK (size_y >= 5 AND size_y <= 50),
   FOREIGN KEY (game_id) REFERENCES games(id)
 );
 

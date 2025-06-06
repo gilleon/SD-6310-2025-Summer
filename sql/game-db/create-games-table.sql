@@ -4,7 +4,7 @@ CREATE TABLE games (
   description TEXT
 );
 
-INSERT INTO games (name) VALUES
+INSERT INTO games (name, description) VALUES
 ('Alpha Game', 'An exciting strategy game set in a futuristic world.'),
 ('Beta Game', 'A thrilling adventure game with multiple quests.'),
 ('Gamma Game', 'A fast-paced action game with intense battles.'),

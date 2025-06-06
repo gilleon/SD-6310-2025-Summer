@@ -1,13 +1,13 @@
 const locationController = (db) => ({
   createLocation: async (req, res) => {
     try {
-      const { board_id, tile_x, tile_y, name, description, faction } = req.body;
+      const { board_id, tile_x, tile_y, name, description, faction_id } = req.body;
       const query = `
-        INSERT INTO locations (board_id, tile_x, tile_y, name, description, faction)
+        INSERT INTO locations (board_id, tile_x, tile_y, name, description, faction_id)
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING *;
       `;
-      const [newLocation] = await db.any(query, [board_id, tile_x, tile_y, name, description, faction]);
+      const [newLocation] = await db.any(query, [board_id, tile_x, tile_y, name, description, faction_id]);
       res.status(201).json({
         message: 'Location created successfully',
         location: newLocation
@@ -43,14 +43,14 @@ const locationController = (db) => ({
   updateLocation: async (req, res) => {
     try {
       const { id } = req.params;
-      const { board_id, tile_x, tile_y, name, description, faction } = req.body;
+      const { board_id, tile_x, tile_y, name, description, faction_id } = req.body;
       const query = `
         UPDATE locations
-        SET board_id = $1, tile_x = $2, tile_y = $3, name = $4, description = $5, faction = $6
+        SET board_id = $1, tile_x = $2, tile_y = $3, name = $4, description = $5, faction_id = $6
         WHERE id = $7
         RETURNING *;
       `;
-      const [updatedLocation] = await db.any(query, [board_id, tile_x, tile_y, name, description, faction, id]);
+      const [updatedLocation] = await db.any(query, [board_id, tile_x, tile_y, name, description, faction_id, id]);
       if (updatedLocation) {
         res.json({
           message: `Location ${id} updated successfully`,

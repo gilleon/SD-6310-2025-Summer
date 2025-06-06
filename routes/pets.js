@@ -60,14 +60,14 @@ export default (db) => {
         const data = {};
 
         try {
-            const { pet_name, pet_date_of_birth } = req.body;
-            if(!pet_name) {
+            const { petName, dateOfBirth } = req.body;
+            if(!petName) {
                 throw new MissingInputException("Name is required to create a pet");
             }
             await db.none("BEGIN TRANSACTION");
             const pet = await db.one(
                 "INSERT INTO PETS (pet_name, pet_date_of_birth) VALUES ($1, $2) RETURNING *",
-                [pet_name, pet_date_of_birth]
+                [petName, dateOfBirth]
             );
             data.pet = pet;
             data.message = "Pet Created!";
@@ -100,7 +100,7 @@ export default (db) => {
         const data = {};
         
         try {
-            const { pet_name, pet_date_of_birth } = req.body;
+            const { petName, dateOfBirth } = req.body;
             const { id } = req.params;
 
             console.log(req.body);
@@ -112,13 +112,13 @@ export default (db) => {
             else if(isNaN(id)) {
                 throw new BadInputException(`${id} is not a valid ID`);
             }
-            else if(!pet_name || !pet_date_of_birth) {
+            else if(!petName || !dateOfBirth) {
                 throw new MissingInputException("All pet fields are required to update a pet");
             }
             await db.none("BEGIN TRANSACTION");
             const pet = await db.one(
-                "UPDATE PETS SET pet_name = $1, pet_date_of_birth = $2 WHERE id = $3 RETURNING *",
-                [pet_name, pet_date_of_birth, id]
+                "UPDATE PETS SET pet_name = $1, pet_date_of_birth = $2, updated_date = NOW() WHERE id = $3 RETURNING *",
+                [petName, dateOfBirth, id]
             );
             data.pet = pet;
             data.message = "Pet Replaced!";
@@ -149,7 +149,7 @@ export default (db) => {
         const data = {};
         
         try {
-            const { pet_name, pet_date_of_birth } = req.body;
+            const { petName, dateOfBirth } = req.body;
             const { id } = req.params;
 
             
@@ -159,14 +159,14 @@ export default (db) => {
             else if(isNaN(id)) {
                 throw new BadInputException(`${id} is not a valid ID`);
             }
-            else if(!pet_name && !pet_date_of_birth) {
+            else if(!petName && !dateOfBirth) {
                 throw new MissingInputException("At least one pet field is required to update a pet");
             }
             await db.none("BEGIN TRANSACTION");
 
             const pet = await db.one(
-                "UPDATE PETS SET pet_name = COALESCE($1, pet_name), pet_date_of_birth = COALESCE($2, pet_date_of_birth) WHERE id = $3 RETURNING *",
-                [pet_name, pet_date_of_birth, id]
+                "UPDATE PETS SET pet_name = COALESCE($1, pet_name), pet_date_of_birth = COALESCE($2, pet_date_of_birth), updated_date = NOW() WHERE id = $3 RETURNING *",
+                [petName, dateOfBirth, id]
             );
             data.pet = pet;
             data.message = "Pet Updated!";

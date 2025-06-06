@@ -2,7 +2,9 @@ import cors from "cors";
 import express from "express";
 import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
+import tileTypeRouter from "./routes/tileTypeRoutes.js";
 import gameRouter from "./routes/gameRoutes.js";
+import boardRouter from "./routes/boardRoutes.js";
 import factionRouter from "./routes/factionRoutes.js";
 import booksRouter from "./routes/books.js";
 import categories from "./categories.js";
@@ -111,7 +113,9 @@ app.get("/users/count", async (request, response) => {
   response.status(200).json({ count: users.length });
 });
 
+app.use("/api/tile-types", tileTypeRouter(db));
 app.use("/api/games", gameRouter(db));
+app.use("/api/boards", boardRouter(db));
 app.use("/api/factions", factionRouter(db));
 
 app.use("/api/pets", petsRouter(db));
@@ -134,7 +138,7 @@ app.get("/api/status", (req, res) => {
 
 // =====================================================================
 // Endpoints from Lora
-app.use("/api", climbingRouter);
+app.use("/api", climbingRouter(db));
 // =====================================================================
 app.get("/api/fortune-cookie", (req, res) => {
   const fortunes = [

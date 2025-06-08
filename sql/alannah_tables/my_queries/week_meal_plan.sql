@@ -3,12 +3,13 @@
 
 SELECT
   w.week_start_date,
-  c.day_of_week,
-  c.meal_time,
-  rc.name                AS recipe,
-  c.notes
+  mpc.day_num            AS day_,
+  mpc.meal_time          AS meal,
+  rc.recipe_name         AS recipe,
+  mpc.notes,
+  w.notes
 FROM week_mp             AS w
-  JOIN mp_contents       AS c  ON c.week_mp_id = w.id
-  LEFT JOIN recipe_cards AS rc ON c.recipe_card_id = rc.id
+  JOIN mp_contents       AS mpc  ON mpc.wmp_id = w.id
+  LEFT JOIN recipe_cards AS rc ON mpc.recardo_id = rc.id
 WHERE w.week_start_date = '2025-08-01'
-ORDER BY c.day_of_week, c.meal_time;
+ORDER BY mpc.day_num, mpc.meal_time;

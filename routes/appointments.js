@@ -8,11 +8,24 @@ export default (db) => {
         let status = RESPONSE_CODES.SUCCESS;
         const data = {};
         try {
-            const appointments = await db.many("SELECT * FROM APPOINTMENTS");
-            data.message = "Appointments Retrieved";
+            const appointments = await db.query(`
+                SELECT 
+                    A.ID, A.appointment_date, A.appointment_description, A.appointment_details,
+                    P.pet_name, P.pet_date_of_birth, V.vet_name, V.vet_email, V.vet_phone
+                FROM APPOINTMENTS A 
+                JOIN PETS P 
+                    ON A.appointment_pet_id = P.id 
+                LEFT JOIN VETS V 
+                    ON A.appointment_vet_id = V.id
+            `);
+
+            const vets = await db.query("SELECT id, vet_name FROM VETS");
+            const pets = await db.query("SELECT id, pet_name FROM PETS");
             data.appointments = appointments;
+            data.vets = vets;
+            data.pets = pets;
+            data.message = "Appointments Retrieved";
         } catch(error) {
-            console.log(error);
             status = RESPONSE_CODES.INTERNAL_SERVER_ERROR;
             data.message = "Unexcpeted Error :'(";
         }
@@ -30,15 +43,30 @@ export default (db) => {
             } else if( isNaN(id)) {
                 throw new BadInputException("Id should be a number");
             }
-            const query = "SELECT * FROM APPOINTMENTS WHERE id = $1";
+            const query = `
+                SELECT 
+                    A.ID, A.appointment_date, A.appointment_description, A.appointment_details,
+                    P.pet_name, P.pet_date_of_birth, V.vet_name, V.vet_email, V.vet_phone,
+                    A.appointment_vet_id AS vet_id, A.appointment_pet_id AS pet_id
+                FROM APPOINTMENTS A
+                JOIN PETS P 
+                    ON A.appointment_pet_id = P.id 
+                LEFT JOIN VETS V 
+                    ON A.appointment_vet_id = V.id
+                WHERE A.id = $1
+            `;
             const appointment = await db.oneOrNone(query, [id]);
+            
             if (!appointment) {
                 throw new BadInputException("Appointment doesn't exist");
             }
+            const vets = await db.query("SELECT id, vet_name FROM VETS");
+            const pets = await db.query("SELECT id, pet_name FROM PETS");
             data.message = "Appointment Retrieved";
             data.appointment = appointment;
+            data.vets = vets;
+            data.pets = pets;
         } catch(error) {
-            console.log(error);
             switch (error.type) {
                 case MissingInputException.type:
                     data.message = error.message;
@@ -65,6 +93,7 @@ export default (db) => {
             if (!petId || !appointmentDate || !description) {
                 throw new MissingInputException("At least petId, appointmentDate, and description should be provided");
             }
+            await db.none("BEGIN TRANSACTION");
             const query = `
                 INSERT INTO APPOINTMENTS (appointment_pet_id, appointment_vet_id, appointment_date, appointment_description, appointment_details)
                 VALUES ($1, $2, $3, $4, $5)
@@ -74,8 +103,9 @@ export default (db) => {
             const appointment = await db.one(query, values);
             data.message = "Appointment Created";
             data.appointment = appointment;
+            await db.none("COMMIT");
         } catch(error) {
-            console.log(error);
+            await db.none("ROLLBACK");
             switch (error.type) {
                 case MissingInputException.type:
                     data.message = error.message;
@@ -92,12 +122,13 @@ export default (db) => {
         }
         res.status(status).json(data);
     });
+
     router.put("/:id", async (req, res) => {
         let status = RESPONSE_CODES.SUCCESS;
         const data = { };
         try {
             const { id } = req.params;
-            const { petId, vetId, appointmentDate, description, details } = req.body;    
+            let { petId, vetId, appointmentDate, description, details } = req.body;    
             if (!id) {
                 throw new MissingInputException("Id is required");
             } else if( isNaN(id)) {
@@ -106,11 +137,15 @@ export default (db) => {
             else if (!petId || !appointmentDate || !description) {
                 throw new MissingInputException("petId, appointmentDate, and description should be provided");
             }
+            if(vetId == 0) {
+                vetId = null
+            }
+            await db.none("BEGIN TRANSACTION");
             const query = `
                 UPDATE APPOINTMENTS
                 SET
                     appointment_pet_id = $1,
-                    appointment_vet_id = $2,
+                    appointment_vet_id = COALESCE($2, appointment_vet_id),
                     appointment_date = $3,
                     appointment_description = $4,
                     appointment_details = $5,
@@ -125,7 +160,9 @@ export default (db) => {
             }
             data.message = "Appointments Updated";
             data.appointment = appointment;
+            await db.none("COMMIT");
         } catch(error) {
+            await db.none("ROLLBACK");
             // return res.json(error)
             switch (error.type) {
                 case MissingInputException.type:
@@ -159,6 +196,7 @@ export default (db) => {
             if (!id) {
                 throw new MissingInputException("Id is required");
             }
+            await db.none("BEGIN TRANSACTION");
             const query = "DELETE FROM APPOINTMENTS WHERE id = $1 RETURNING *";
             const appointment = await db.one(query, [id]);
             if (!appointment) {
@@ -166,8 +204,9 @@ export default (db) => {
             }
             data.message = "Appointment Deleted";
             data.appointment = appointment;
+            await db.none("COMMIT");
         } catch(error) {
-            console.log(error);
+            await db.none("ROLLBACK");
             switch (error.type) {
                 case MissingInputException.type:
                     data.message = error.message;
@@ -185,6 +224,26 @@ export default (db) => {
 
         res.status(status).json(data);
     });
+
+    router.delete("/", async (req, res) => {
+        let status = RESPONSE_CODES.SUCCESS;
+        const data = {};
+        try {
+            await db.none("BEGIN TRANSACTION");
+            const query = "DELETE FROM APPOINTMENTS RETURNING *";
+            const appointments = await db.query(query);
+            data.message = "All Appointments Deleted";
+            data.appointments = appointments;
+            await db.none("COMMIT");
+        } catch(error) {
+            await db.none("ROLLBACK");
+            status = RESPONSE_CODES.INTERNAL_SERVER_ERROR;
+            data.message = "Unexcpeted Error :'(";
+        }
+
+        res.status(status).json(data);
+    });
     return router;
+    
 }
 

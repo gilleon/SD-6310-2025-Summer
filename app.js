@@ -20,6 +20,7 @@ import leadRouter from "./routes/leadRoutes.js";
 import propertyRouter from "./routes/propertyRoutes.js";
 
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
+import createBikeRoutes from './routes/bikes.routes.js';
 
 import taskRoutes from './routes/tasks.js';
 import userRoutes from './routes/users.js';
@@ -48,6 +49,8 @@ const {
 
 const app = express();
 app.use(express.json());
+
+app.use('/api/bikes', createBikeRoutes(db));
 
 let corsOptions = {
   origin: "*",

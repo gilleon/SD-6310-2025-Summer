@@ -20,6 +20,9 @@ import propertyRouter from "./routes/propertyRoutes.js";
 
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
 
+import taskRoutes from './routes/tasks.js';
+import userRoutes from './routes/users.js';
+
 const db = setupDatabase();
 const {
     handleGetGear,
@@ -457,5 +460,20 @@ app.get("/api/shorts-weather", (req, res) => {
   })
 });
 
+
+
+app.use('/api/tasks', taskRoutes(db));
+app.use('/api/users', userRoutes(db));
+
+app.get('/api/health', (req, res) => {
+    res.json({
+        message: 'TaskFlow API is running',
+        timestamp: new Date().toISOString(),
+        endpoints: {
+            tasks: '/api/tasks',
+            users: '/api/users'
+        }
+    });
+});
 
 export default app;

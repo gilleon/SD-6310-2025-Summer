@@ -524,7 +524,6 @@ CREATE TABLE ad_listings (
     city VARCHAR(100) NOT NULL,
     state CHAR(2) NOT NULL,
     zip VARCHAR(10),
-    is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (business_id) REFERENCES ad_users(id)
 );

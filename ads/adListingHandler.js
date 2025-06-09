@@ -29,15 +29,14 @@ export const handleGetListings = async (db, req, res) => {
       category,
       city,
       state,
-      zip,
-      is_active
+      zip
     } = req.body;
   
     try {
       const { rows } = await db.query(
         `INSERT INTO ad_listings (
           business_id, title, service, description, price, discount,
-          category, city, state, zip, is_active
+          category, city, state, zip
         ) VALUES (
           $1, $2, $3, $4, $5, $6,
           $7, $8, $9, $10, $11
@@ -52,8 +51,7 @@ export const handleGetListings = async (db, req, res) => {
           category,
           city,
           state,
-          zip,
-          is_active ?? true
+          zip
         ]
       );
       res.status(201).json(rows[0]);
@@ -74,8 +72,7 @@ export const handleGetListings = async (db, req, res) => {
       category,
       city,
       state,
-      zip,
-      is_active
+      zip
     } = req.body;
   
     try {
@@ -90,9 +87,8 @@ export const handleGetListings = async (db, req, res) => {
           category = $7,
           city = $8,
           state = $9,
-          zip = $10,
-          is_active = $11
-        WHERE id = $12
+          zip = $10
+        WHERE id = $11
         RETURNING *`,
         [
           business_id,
@@ -105,7 +101,6 @@ export const handleGetListings = async (db, req, res) => {
           city,
           state,
           zip,
-          is_active,
           id
         ]
       );

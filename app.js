@@ -12,7 +12,7 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
-
+import adrouter from "./routes/ads.js"
 import petsRouter from "./routes/pets.js";
 import appointmentsRouter from "./routes/appointments.js";
 import leadRouter from "./routes/leadRoutes.js";
@@ -458,3 +458,7 @@ app.get("/api/shorts-weather", (req, res) => {
 
 
 export default app;
+
+
+//topherendpointforads
+app.use("/api", adrouter(db));

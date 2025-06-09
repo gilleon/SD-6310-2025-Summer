@@ -498,3 +498,56 @@ INSERT INTO enrollment (student_id, course_id, grade) VALUES
     (4,     2,      'C+'),      -- David in MATH103
     (5,     1,      'B'),       -- Elizabeth in CS101
     (5,     3,      'A-');      -- Elizabeth in ENG150
+
+drop Table if exists tasks;
+drop Table if exists users;
+
+-- Create users table
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    role VARCHAR(50) DEFAULT 'user' CHECK (role IN ('user', 'admin', 'manager')),
+    avatar_url VARCHAR(500),
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create tasks table
+CREATE TABLE IF NOT EXISTS tasks (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    task_status VARCHAR(50) DEFAULT 'pending' CHECK (task_status IN ('pending', 'in-progress', 'completed')),
+    priority VARCHAR(50) DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')),
+    due_date DATE,
+    assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP
+);
+
+-- Create indexes for better performance
+CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(task_status);
+CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority);
+CREATE INDEX IF NOT EXISTS idx_tasks_assigned_to ON tasks(assigned_to);
+CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+
+-- Insert sample users
+INSERT INTO users (name, email, role) VALUES
+('John Doe', 'john@example.com', 'admin'),
+('Jane Smith', 'jane@example.com', 'user'),
+('Bob Johnson', 'bob@example.com', 'user'),
+('Alice Brown', 'alice@example.com', 'manager')
+ON CONFLICT (email) DO NOTHING;
+
+-- Insert sample tasks
+INSERT INTO tasks (title, description, task_status, priority, due_date, assigned_to, created_by) VALUES
+('Design new homepage', 'Create wireframes and mockups for the new homepage design', 'in-progress', 'high', '2025-06-15', 2, 1),
+('Fix login bug', 'Investigate and fix the authentication issue reported by users', 'pending', 'urgent', '2025-06-10', 3, 1),
+('Update documentation', 'Update API documentation with new endpoints', 'completed', 'medium', '2025-06-05', 4, 1),
+('Code review for API', 'Review pull request for new API features', 'pending', 'high', '2025-06-12', 2, 1),
+('Setup deployment pipeline', 'Configure CI/CD pipeline for automated deployments', 'in-progress', 'medium', '2025-06-20', 3, 1)
+ON CONFLICT DO NOTHING;

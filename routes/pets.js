@@ -8,10 +8,20 @@ export default (db) => {
         let status = RESPONSE_CODES.SUCCESS;
         const data = {};
         try {
-            const pets = await db.many("SELECT * FROM PETS");
+            const pets = await db.query("SELECT * FROM PETS");
             data.message = "Pets Retrieved";
             data.pets = pets;
         } catch(error) {
+            if(error.type === "QueryResultError") {
+                data.message = "No Pets Found";
+                status = RESPONSE_CODES.NOT_FOUND;
+            } else if(error.type === "DatabaseError") {
+                data.message = "Database Error Occurred";
+                status = RESPONSE_CODES.INTERNAL_SERVER_ERROR;
+            } else {
+                data.message = "An unexpected Error has occured";
+                status = RESPONSE_CODES.INTERNAL_SERVER_ERROR;
+            }
             status = RESPONSE_CODES.INTERNAL_SERVER_ERROR;
             data.message = "Unexcpeted Error :'(";
         }
@@ -25,7 +35,6 @@ export default (db) => {
 
         try {
             const { id } = req.params;
-            console.log(`Retrieving pet with ID: ${id}`);
             if(!id) {
                 throw new MissingInputException("ID is required to retrieve a pet");
             }
@@ -33,8 +42,13 @@ export default (db) => {
                 throw new BadInputException(`${id} is not a valid ID`);
             }
             const pet = await db.one("SELECT * FROM PETS WHERE ID = $1", [id]);
-            data.message = "Pet Retrieved!";
+            const appointments = await db.query(
+                "SELECT A.*, V.vet_email, V.vet_name, V.vet_phone FROM APPOINTMENTS A LEFT JOIN VETS V ON V.ID = A.appointment_vet_id WHERE A.appointment_pet_id = $1 ORDER BY A.appointment_date",
+                [id]
+            );
+            pet.appointments = appointments;
             data.pet = pet;
+            data.message = "Pet Retrieved!";
         } catch(error) {
             switch(error.type) {
                 case MissingInputException.type:
@@ -73,7 +87,6 @@ export default (db) => {
             data.message = "Pet Created!";
             await db.none("COMMIT");
         } catch(error) {
-            console.error("Error occurred:", error);
             await db.none("ROLLBACK");
             switch(error.type) {
                 case MissingInputException.type:
@@ -102,10 +115,6 @@ export default (db) => {
         try {
             const { petName, dateOfBirth } = req.body;
             const { id } = req.params;
-
-            console.log(req.body);
-            console.log(`Updating pet with ID: ${id}`);
-
             if(!id) {
                 throw new MissingInputException("ID is required to update a pet");
             }

@@ -63,6 +63,7 @@ app.post('/movies', async (req, res) => {
 })
 
 
+
 app.get('/gear', handleGetGear);
 app.get('/gear/:id', handleGetOneGear);
 app.post('/gear', handlePostGear);

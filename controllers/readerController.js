@@ -35,3 +35,17 @@ export async function createReader(req, res, db) {
     res.status(500).json({ error: err.message });
   }
 }
+
+export async function updateReader(req, res, db) {
+  const { id } = req.params;
+  const { name, email } = req.body;
+  try {
+    const updatedReader = await db.one(
+      "UPDATE readers SET name = $1, email = $2 WHERE id = $3 RETURNING *",
+      [name, email, id]
+    );
+    res.json(updatedReader);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}

@@ -43,10 +43,10 @@ const {
     handlePatchGearUser
   } = createGearHandlers(db);
 
-app.use('/api/bikes', createBikeRoutes(db));
-
 const app = express();
 app.use(express.json());
+
+app.use('/api/bikes', createBikeRoutes(db));
 
 let corsOptions = {
   origin: "*",

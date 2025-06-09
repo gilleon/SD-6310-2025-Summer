@@ -1,3 +1,11 @@
+import express from "express";
+import {
+  getReaders,
+  getReaderById,
+  createReader,
+  updateReader,
+  deleteReader,
+} from "../controllers/readerController.js";
 export default function readersRouter(db) {
   const router = express.Router();
 

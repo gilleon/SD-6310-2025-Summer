@@ -12,6 +12,7 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
+import createLeaseRoutes from './routes/leases.routes.js';
 
 import petsRouter from "./routes/pets.js";
 import appointmentsRouter from "./routes/appointments.js";
@@ -46,12 +47,13 @@ const {
 const app = express();
 app.use(express.json());
 
-app.use('/api/bikes', createBikeRoutes());
-
 let corsOptions = {
-  origin: "*",
+  origin: "http://localhost:3001",
 };
 app.use(cors(corsOptions));
+
+app.use('/api/bikes', createBikeRoutes());
+app.use('/api/leases', createLeaseRoutes());
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");

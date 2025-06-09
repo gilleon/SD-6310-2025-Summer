@@ -49,3 +49,17 @@ export async function updateReader(req, res, db) {
     res.status(500).json({ error: err.message });
   }
 }
+
+export async function deleteReader(req, res, db) {
+  const { id } = req.params;
+  try {
+    const result = await db.result("DELETE FROM readers WHERE id = $1", [id]);
+    if (result.rowCount > 0) {
+      res.status(204).send();
+    } else {
+      res.status(404).json({ error: "Reader not found" });
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}

@@ -222,7 +222,7 @@ CREATE TABLE	grocery_list	(	--  gl_id
 
 -- I need a place to store my PR links so I can find them later. This is the first table I made for this project, so i think this is a good place to put them. Hopefully this is far enough down that it won't be in the way of anything else.
 -- PR 1: https://github.com/UTT-Connole/SD-6310-2025-Summer/pull/125#issue-3125870140
--- 
+-- PR 2: https://github.com/UTT-Connole/SD-6310-2025-Summer/pull/139#issue-3131587407 
 -- 
 
 

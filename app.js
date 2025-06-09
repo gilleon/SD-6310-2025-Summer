@@ -47,6 +47,10 @@ const {
     handlePatchGearUser
   } = createGearHandlers(db);
 
+
+import registerRecipeEndpoints  from './ai-endpoints/recipe_endpoints.js';
+import registerGroceryEndpoints from './ai-endpoints/grocery_endpoints.js';
+
 const app = express();
 app.use(express.json());
 
@@ -56,6 +60,9 @@ let corsOptions = {
   origin: "*",
 };
 app.use(cors(corsOptions));
+
+registerRecipeEndpoints(app, db);
+registerGroceryEndpoints(app, db);
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
@@ -96,6 +103,7 @@ app.put('/gearUsers/:id',handlePutGearUser);
 // =====================================================================
 // Endpoints:
 // =====================================================================
+
 
 // =====================================================================
 // Route to confirm tea pot

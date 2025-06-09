@@ -22,3 +22,16 @@ export async function getReaderById(req, res, db) {
     res.status(500).json({ error: err.message });
   }
 }
+
+export async function createReader(req, res, db) {
+  const { name, email } = req.body;
+  try {
+    const newReader = await db.one(
+      "INSERT INTO readers (name, email) VALUES ($1, $2) RETURNING *",
+      [name, email]
+    );
+    res.status(201).json(newReader);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}

@@ -54,7 +54,7 @@ import registerGroceryEndpoints from './ai-endpoints/grocery_endpoints.js';
 const app = express();
 app.use(express.json());
 
-app.use('/api/bikes', createBikeRoutes(db));
+app.use('/api/bikes', createBikeRoutes());
 
 let corsOptions = {
   origin: "*",

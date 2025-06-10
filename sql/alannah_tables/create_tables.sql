@@ -66,8 +66,7 @@ CREATE TABLE recipe_categories ( -- recat_id
 CREATE TABLE	week_mp	(	-- wmp_id
     id 	SERIAL	PRIMARY KEY,		
     week_start_date	DATE	NOT NULL,		
-    notes	TEXT	,		
-    UNIQUE	(week_start_date)			
+    notes	TEXT	
 );
 
 
@@ -136,8 +135,7 @@ CREATE TABLE	mp_contents	(	-- mpc_id
     CONSTRAINT	fk_mpc_recipe_cards_id			
         FOREIGN KEY	(recardo_id)		
         REFERENCES recipe_cards(id) 			
-        ON DELETE CASCADE, 			
-    UNIQUE 	(wmp_id, day_num, meal_time)			
+        ON DELETE CASCADE			
 );
 
 

@@ -10,7 +10,7 @@ import {
 } from '../leads/leadHandler.js';
 
 const router = express.Router();
-const db = setupDatabase();
+// const db = setupDatabase();
 
 router.get('/', (req, res) => handleGetLeads(req, res, db));
 router.get('/:id', (req, res) => handleGetLead(req, res, db));

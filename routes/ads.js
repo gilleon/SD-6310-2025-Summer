@@ -11,7 +11,6 @@ export default (db) => {
     adrouter.put('/ad-users/:id', (req,res) => handlePutUser(db,req,res));
     adrouter.patch('/ad-users/:id', (req,res) => handlePatchUser(db,req,res));
     adrouter.delete('/ad-users/:id', (req,res) => handleDeleteUser(db,req,res));
-
     adrouter.get('/ad-listings', (req,res) => handleGetListings(db,req,res));
     adrouter.get('/ad-listings/:id', (req,res) => handleGetListing(db,req,res));
     adrouter.post('/ad-listings', (req,res) => handlePostListing(db,req,res));
@@ -20,4 +19,4 @@ export default (db) => {
     adrouter.delete('/ad-listings/:id', (req,res) => handleDeleteListing(db,req,res));
 
     return adrouter;
-}   
+}

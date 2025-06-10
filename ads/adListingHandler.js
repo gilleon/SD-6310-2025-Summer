@@ -1,8 +1,9 @@
 export const handleGetListings = async (db, req, res) => {
     try {
-      const { rows } = await db.query('SELECT * FROM ad_listings');
-      res.json(rows);
+      const listings = await db.any('SELECT * FROM ad_listings');
+      res.json(listings);
     } catch (err) {
+      console.error('ad-listings error:', err);
       res.status(500).json({ error: err.message });
     }
   };
@@ -10,9 +11,9 @@ export const handleGetListings = async (db, req, res) => {
   export const handleGetListing = async (db, req, res) => {
     const { id } = req.params;
     try {
-      const { rows } = await db.query('SELECT * FROM ad_listings WHERE id = $1', [id]);
-      if (rows.length === 0) return res.status(404).json({ error: 'Listing not found' });
-      res.json(rows[0]);
+      const listing = await db.oneOrNone('SELECT * FROM ad_listings WHERE id = $1', [id]);
+      if (!listing) return res.status(404).json({ error: 'Listing not found' });
+      res.json(listing);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -33,13 +34,13 @@ export const handleGetListings = async (db, req, res) => {
     } = req.body;
   
     try {
-      const { rows } = await db.query(
+      const listing = await db.one(
         `INSERT INTO ad_listings (
           business_id, title, service, description, price, discount,
           category, city, state, zip
         ) VALUES (
           $1, $2, $3, $4, $5, $6,
-          $7, $8, $9, $10, $11
+          $7, $8, $9, $10
         ) RETURNING *`,
         [
           business_id,
@@ -54,7 +55,8 @@ export const handleGetListings = async (db, req, res) => {
           zip
         ]
       );
-      res.status(201).json(rows[0]);
+      console.log('ad-listing created:', listing);
+      res.status(201).json(listing);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -76,7 +78,7 @@ export const handleGetListings = async (db, req, res) => {
     } = req.body;
   
     try {
-      const { rows } = await db.query(
+      const listing = await db.oneOrNone(
         `UPDATE ad_listings SET
           business_id = $1,
           title = $2,
@@ -104,8 +106,9 @@ export const handleGetListings = async (db, req, res) => {
           id
         ]
       );
-      if (rows.length === 0) return res.status(404).json({ error: 'Listing not found' });
-      res.json(rows[0]);
+      if (!listing) return res.status(404).json({ error: 'Listing not found' });
+      console.log('ad-listing updated:', listing);
+      res.json(listing);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -121,12 +124,13 @@ export const handleGetListings = async (db, req, res) => {
     const setQuery = fields.map((field, idx) => `${field} = $${idx + 1}`).join(', ');
   
     try {
-      const { rows } = await db.query(
+      const listing = await db.oneOrNone(
         `UPDATE ad_listings SET ${setQuery} WHERE id = $${fields.length + 1} RETURNING *`,
         [...values, id]
       );
-      if (rows.length === 0) return res.status(404).json({ error: 'Listing not found' });
-      res.json(rows[0]);
+      if (!listing) return res.status(404).json({ error: 'Listing not found' });
+      console.log('ad-listing patched:', listing);
+      res.json(listing);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -135,11 +139,10 @@ export const handleGetListings = async (db, req, res) => {
   export const handleDeleteListing = async (db, req, res) => {
     const { id } = req.params;
     try {
-      const { rowCount } = await db.query('DELETE FROM ad_listings WHERE id = $1', [id]);
-      if (rowCount === 0) return res.status(404).json({ error: 'Listing not found' });
+      const result = await db.result('DELETE FROM ad_listings WHERE id = $1', [id]);
+      if (result.rowCount === 0) return res.status(404).json({ error: 'Listing not found' });
       res.status(204).send();
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
   };
-  

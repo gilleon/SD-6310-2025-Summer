@@ -1,8 +1,10 @@
 export const handleGetUsers = async (db, req, res) => {
     try {
-      const { rows } = await db.query('SELECT * FROM ad_users');
-      res.json(rows);
+      const users = await db.any('SELECT * FROM ad_users');
+      console.log('ad-users response:', users); // Log the users
+      res.json(users);
     } catch (err) {
+      console.error('ad-users error:', err);
       res.status(500).json({ error: err.message });
     }
   };
@@ -10,9 +12,9 @@ export const handleGetUsers = async (db, req, res) => {
   export const handleGetUser = async (db, req, res) => {
     try {
       const { id } = req.params;
-      const { rows } = await db.query('SELECT * FROM ad_users WHERE id = $1', [id]);
-      if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
-      res.json(rows[0]);
+      const user = await db.oneOrNone('SELECT * FROM ad_users WHERE id = $1', [id]);
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      res.json(user);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -21,12 +23,13 @@ export const handleGetUsers = async (db, req, res) => {
   export const handlePostUser = async (db, req, res) => {
     const { name, email, role } = req.body;
     try {
-      const { rows } = await db.query(
+      const user = await db.one(
         `INSERT INTO ad_users (name, email, role)
          VALUES ($1, $2, $3) RETURNING *`,
         [name, email, role]
       );
-      res.status(201).json(rows[0]);
+      console.log('ad-user created:', user);
+      res.status(201).json(user);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -36,13 +39,14 @@ export const handleGetUsers = async (db, req, res) => {
     const { id } = req.params;
     const { name, email, role } = req.body;
     try {
-      const { rows } = await db.query(
+      const user = await db.oneOrNone(
         `UPDATE ad_users SET name = $1, email = $2, role = $3
          WHERE id = $4 RETURNING *`,
         [name, email, role, id]
       );
-      if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
-      res.json(rows[0]);
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      console.log('ad-user updated:', user);
+      res.json(user);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -52,16 +56,17 @@ export const handleGetUsers = async (db, req, res) => {
     const { id } = req.params;
     const fields = Object.keys(req.body);
     const values = Object.values(req.body);
-  
+
     const setQuery = fields.map((field, idx) => `${field} = $${idx + 1}`).join(', ');
-  
+
     try {
-      const { rows } = await db.query(
+      const user = await db.oneOrNone(
         `UPDATE ad_users SET ${setQuery} WHERE id = $${fields.length + 1} RETURNING *`,
         [...values, id]
       );
-      if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
-      res.json(rows[0]);
+      if (!user) return res.status(404).json({ error: 'User not found' });
+      console.log('ad-user patched:', user);
+      res.json(user);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -77,4 +82,3 @@ export const handleGetUsers = async (db, req, res) => {
       res.status(500).json({ error: err.message });
     }
   };
-  

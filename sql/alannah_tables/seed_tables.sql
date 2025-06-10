@@ -14,9 +14,9 @@ INSERT INTO	unit_types (
 (	'1/2 Cup',		'Cup',		'1/4 Cup',		'multiply',	'divide',	2,	2	);	-- 3
 
 INSERT INTO grocery_categories (cat_name, cat_order) VALUES
-  ('dessert',   3),   -- 1
-  ('main dish', 2),   -- 2
-  ('salad',     1);   -- 3
+  ('produce', 3),   -- 1
+  ('bakery',  2),   -- 2
+  ('produce', 1);   -- 3
 
 INSERT INTO	recipe_categories (								
 	recat_name, recat_description	) VALUES						
@@ -25,9 +25,9 @@ INSERT INTO	recipe_categories (
   ('salad',     'fresh greens');        -- 3				
 
 INSERT INTO week_mp (week_start_date, notes) VALUES
-  ('2025-08-01', 'in-laws over'), 	-- 1
-  ('2025-09-01', ''),               -- 2
-  ('2025-10-01', '');               -- 3
+  ('2026-08-01', 'in-laws over'), 	-- 1
+  ('2026-09-01', ''),               -- 2
+  ('2026-10-01', '');               -- 3
 
 
 -- Middles:
@@ -55,8 +55,8 @@ INSERT INTO	recipe_modal (
 INSERT INTO	mp_contents (								
 	wmp_id, day_num, meal_time, recardo_id, notes	) VALUES			
 (	1, 1, 'Breakfast', 1, 'it doesnt count if you run 3mi. @ 10m. pace'),		-- 1		
-(	1, 2, 'Lunch',     2, 'rotisserie chicken in freeze, thaw last night'),		-- 2		
-(	1, 3, 'Dinner',	   3, 'inlaws coming, thaw double!!!'	);					-- 3		
+(	2, 2, 'Lunch',     2, 'rotisserie chicken in freeze, thaw last night'),		-- 2		
+(	3, 3, 'Dinner',	   3, 'inlaws coming, thaw double!!!'	);					-- 3		
 
 INSERT INTO	directions (								
 	recardo_id, step_num, instruction	) VALUES					
@@ -84,7 +84,7 @@ INSERT INTO	ingredients (
 
 INSERT INTO	grocery_list (								
 	p_id, g_quantity, gcat_id, u_id, g_name, notes, recardo_id	) VALUES			
-(	3,	1,	2,	3,	'tuxedo cake',					'',	31	),	-- 1		
+(	3,	1,	2,	3,	'tuxedo cake',					'',	3	),	-- 1		
 (	3,	1,	1,	3,	'romaine lettuce',				'',	2	),	-- 2		
 (	3,	1,	2,	2,	'croutons',						'',	2	),	-- 3		
 (	3,	1,	3,	2,	'grilled chicken',				'',	2	),	-- 4		

@@ -66,8 +66,7 @@ CREATE TABLE recipe_categories ( -- recat_id
 CREATE TABLE	week_mp	(	-- wmp_id
     id 	SERIAL	PRIMARY KEY,		
     week_start_date	DATE	NOT NULL,		
-    notes	TEXT	,		
-    UNIQUE	(week_start_date)			
+    notes	TEXT	
 );
 
 
@@ -136,8 +135,7 @@ CREATE TABLE	mp_contents	(	-- mpc_id
     CONSTRAINT	fk_mpc_recipe_cards_id			
         FOREIGN KEY	(recardo_id)		
         REFERENCES recipe_cards(id) 			
-        ON DELETE CASCADE, 			
-    UNIQUE 	(wmp_id, day_num, meal_time)			
+        ON DELETE CASCADE			
 );
 
 
@@ -223,7 +221,7 @@ CREATE TABLE	grocery_list	(	--  gl_id
 -- I need a place to store my PR links so I can find them later. This is the first table I made for this project, so i think this is a good place to put them. Hopefully this is far enough down that it won't be in the way of anything else.
 -- PR 1: https://github.com/UTT-Connole/SD-6310-2025-Summer/pull/125#issue-3125870140
 -- PR 2: https://github.com/UTT-Connole/SD-6310-2025-Summer/pull/139#issue-3131587407 
--- 
+-- PR 3: https://github.com/UTT-Connole/SD-6310-2025-Summer/pull/143#issue-3132129179 
 
 
 

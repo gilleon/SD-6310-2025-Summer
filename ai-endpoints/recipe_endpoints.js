@@ -5,14 +5,23 @@
 import fs from 'fs';
 import path from 'path';
 
+
 function loadSql(name) {
-    return fs.readFileSync(path.join('sql', 'alannah', 'my_queries', name), 'utf8');
+    return fs.readFileSync(path.join('sql', 'alannah_tables', 'my_queries', name), 'utf8');
 }
 
-export default function registerRecipeEndpoints(app, db) {
+
+export default function recipeRouter(app, db) {
+
+    console.log('Registering recipe endpoints…');
+
+    // quick test:
+    app.get('/api/recipe/_health', (req, res) => {
+        res.json({ ok: true });
+    });
 
     // GET ===================================================================================================================
-    
+
     // catalog ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
     app.get('/api/recipes', async (req, res) => {
         try {
@@ -30,7 +39,7 @@ export default function registerRecipeEndpoints(app, db) {
             const sql = loadSql('recipe_modal.sql')
                 .replace(/:rcid/g, '$1');
             const row = await db.oneOrNone(sql, [req.params.id]);
-            if (!row) return res.sendStatus(404).json({ error: "Not Found" });
+            if (!row) return res.status(404).json({ error: "Not Found" });
             res.json(row);
         } catch (err) {
             res.status(500).json({ error: err.message });

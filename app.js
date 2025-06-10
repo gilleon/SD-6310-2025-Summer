@@ -48,9 +48,10 @@ const {
     handlePatchGearUser
   } = createGearHandlers(db);
 
-
-import registerRecipeEndpoints  from './ai-endpoints/recipe_endpoints.js';
-import registerGroceryEndpoints from './ai-endpoints/grocery_endpoints.js';
+//  alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import groceryRouter from './ai-endpoints/grocery_endpoints.js';
+import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
+import rdb from './ai-endpoints/rdb_connect.js';
 
 const app = express();
 app.use(express.json());
@@ -64,8 +65,9 @@ app.use(cors(corsOptions));
 app.use('/api/bikes', createBikeRoutes(db));
 app.use('/api/leases', createLeaseRoutes(db));
 
-registerRecipeEndpoints(app, db);
-registerGroceryEndpoints(app, db);
+// alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+groceryRouter(app, rdb);
+recipeRouter(app, rdb);
 
 
 app.get("/", (req, res) => {

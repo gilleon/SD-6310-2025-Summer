@@ -1,5 +1,5 @@
 // services/bikes.service.js
-// Data access layer for bikes (gear table) using pg-promise
+// Data access layer for bikes (bikes table) using pg-promise
 
 class BikeService {
   constructor(db) {
@@ -28,7 +28,7 @@ class BikeService {
         zip,
         created_at as "createdAt",
         updated_at as "updatedAt"
-      FROM gear 
+      FROM bikes 
       WHERE 1=1
     `;
     
@@ -99,7 +99,7 @@ class BikeService {
         zip,
         created_at as "createdAt",
         updated_at as "updatedAt"
-      FROM gear 
+      FROM bikes 
       WHERE id = $1
     `;
     
@@ -128,7 +128,7 @@ class BikeService {
     } = bikeData;
 
     const query = `
-      INSERT INTO gear (
+      INSERT INTO bikes (
         owner_id, title, bike_type, brand, model, description,
         image_url, price_per_day, price_per_week, price_per_month,
         available, features, specifications, city, state, zip
@@ -184,7 +184,7 @@ class BikeService {
     } = bikeData;
 
     const query = `
-      UPDATE gear SET
+      UPDATE bikes SET
         title = $2,
         bike_type = $3,
         brand = $4,
@@ -276,7 +276,7 @@ class BikeService {
     setClauses.push('updated_at = CURRENT_TIMESTAMP');
 
     const query = `
-      UPDATE gear SET ${setClauses.join(', ')}
+      UPDATE bikes SET ${setClauses.join(', ')}
       WHERE id = $1
       RETURNING 
         id,
@@ -306,7 +306,7 @@ class BikeService {
   async deleteBike(id) {
     // Check if bike has active bookings first
     const activeBookings = await this.db.oneOrNone(
-      'SELECT COUNT(*) as count FROM gearBookings WHERE gear_id = $1 AND status = $2',
+      'SELECT COUNT(*) as count FROM bike_leasings WHERE bike_id = $1 AND status = $2',
       [id, 'confirmed']
     );
 
@@ -314,7 +314,7 @@ class BikeService {
       throw new Error('Cannot delete bike with active bookings');
     }
 
-    const query = 'DELETE FROM gear WHERE id = $1 RETURNING id';
+    const query = 'DELETE FROM bikes WHERE id = $1 RETURNING id';
     const result = await this.db.oneOrNone(query, [id]);
     
     return result ? { deleted: true, id: result.id } : null;
@@ -324,8 +324,8 @@ class BikeService {
   async checkAvailability(bikeId, startDate, endDate) {
     const query = `
       SELECT COUNT(*) as count 
-      FROM gearBookings 
-      WHERE gear_id = $1 
+      FROM bike_leasings
+      WHERE bike_id = $1 
         AND status IN ('confirmed', 'pending')
         AND (
           (start_date <= $2 AND end_date >= $2) OR

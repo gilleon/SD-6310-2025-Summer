@@ -1,4 +1,4 @@
-import { books } from "../data/books.js";
+import { books } from "../../data/books.js";
 
 // GET all books or filter by genre
 export async function getBooks(req, res, db) {

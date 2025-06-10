@@ -7,7 +7,7 @@ import {
   updateBook,
   deleteBook,
   patchBook,
-} from  "../controllers/bookController.js";
+} from  "../../controllers/book-journal/bookController.js";
 
 export default function booksRouter(db) {
   const router = express.Router();

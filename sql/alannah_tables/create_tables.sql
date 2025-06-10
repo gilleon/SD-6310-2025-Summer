@@ -199,3 +199,37 @@ CREATE TABLE	grocery_list	(	--  gl_id
         REFERENCES recipe_cards(id)
         ON DELETE SET NULL
 );
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- I need a place to store my PR links so I can find them later. This is the first table I made for this project, so i think this is a good place to put them. Hopefully this is far enough down that it won't be in the way of anything else.
+-- PR 1: https://github.com/UTT-Connole/SD-6310-2025-Summer/pull/125#issue-3125870140
+-- PR 2: https://github.com/UTT-Connole/SD-6310-2025-Summer/pull/139#issue-3131587407 
+-- 
+
+
+
+
+
+
+
+-- source for conversions:
+-- https://www.webstaurantstore.com/guide/582/measurements-and-conversions-guide.html?srsltid=AfmBOopyCoOSsDcUQrudG9i5KdrqK6cRX_qThf1R9Dl3RsH2XFQTixpJ 

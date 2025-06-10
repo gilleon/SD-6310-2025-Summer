@@ -13,17 +13,16 @@ INSERT INTO	unit_types (
 (	'1/4 Cup',		'1/2 Cup',	'Tablespoon',	'multiply',	'divide',	2,	4	),	-- 2
 (	'1/2 Cup',		'Cup',		'1/4 Cup',		'multiply',	'divide',	2,	2	);	-- 3
 
-INSERT INTO recipe_categories (recat_name, recat_description) VALUES
-  ('dessert',   'sweet treats'),        -- 1
-  ('main dish', 'entrees and mains'),   -- 2
-  ('salad',     'fresh greens');        -- 3
-					
+INSERT INTO grocery_categories (cat_name, cat_order) VALUES
+  ('dessert',   3),   -- 1
+  ('main dish', 2),   -- 2
+  ('salad',     1);   -- 3
 
 INSERT INTO	recipe_categories (								
-	recat_name, recat_order	) VALUES						
-(	'dessert',		3	),	-- 1					
-(	'main dish',	2	),	-- 2					
-(	'salad',		1	);	-- 3					
+	recat_name, recat_description	) VALUES						
+  ('dessert',   'sweet treats'),        -- 1
+  ('main dish', 'entrees and mains'),   -- 2
+  ('salad',     'fresh greens');        -- 3				
 
 INSERT INTO week_mp (week_start_date, notes) VALUES
   ('2025-08-01', 'in-laws over'), 	-- 1

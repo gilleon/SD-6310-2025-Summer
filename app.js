@@ -482,10 +482,6 @@ app.get("/api/shorts-weather", (req, res) => {
 });
 
 
-
-export default app;
-
-
 //topherendpointforads
 app.use("/api", adrouter(db));
 
@@ -504,8 +500,10 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-export default app;
+
 
 
 //topherendpointforads
 app.use("/api", adrouter(db));
+
+export default app;

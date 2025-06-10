@@ -7,11 +7,13 @@ import gameRouter from "./routes/gameRoutes.js";
 import boardRouter from "./routes/boardRoutes.js";
 import factionRouter from "./routes/factionRoutes.js";
 import booksRouter from "./routes/books.js";
+import readersRouter from "./routes/readers.js";
 import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
+import createLeaseRoutes from './routes/leases.routes.js';
 import adrouter from "./routes/ads.js"
 import petsRouter from "./routes/pets.js";
 import appointmentsRouter from "./routes/appointments.js";
@@ -19,6 +21,10 @@ import leadRouter from "./routes/leadRoutes.js";
 import propertyRouter from "./routes/propertyRoutes.js";
 
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
+import createBikeRoutes from './routes/bikes.routes.js';
+
+import taskRoutes from './routes/tasks.js';
+import userRoutes from './routes/users.js';
 
 const db = setupDatabase();
 const {
@@ -42,6 +48,10 @@ const {
     handlePatchGearUser
   } = createGearHandlers(db);
 
+
+import registerRecipeEndpoints  from './ai-endpoints/recipe_endpoints.js';
+import registerGroceryEndpoints from './ai-endpoints/grocery_endpoints.js';
+
 const app = express();
 app.use(express.json());
 
@@ -49,6 +59,14 @@ let corsOptions = {
   origin: "*",
 };
 app.use(cors(corsOptions));
+
+
+app.use('/api/bikes', createBikeRoutes());
+app.use('/api/leases', createLeaseRoutes());
+
+registerRecipeEndpoints(app, db);
+registerGroceryEndpoints(app, db);
+
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
@@ -61,6 +79,7 @@ app.get('/movies', async (req, res) => {
 app.post('/movies', async (req, res) => {
   handlePostMovies(db, req, res);
 })
+
 
 
 app.get('/gear', handleGetGear);
@@ -88,6 +107,7 @@ app.put('/gearUsers/:id',handlePutGearUser);
 // =====================================================================
 // Endpoints:
 // =====================================================================
+
 
 // =====================================================================
 // Route to confirm tea pot
@@ -341,6 +361,7 @@ app.get("/api/mood", (req, res) => {
 
 // Book recommendation endpoint
 app.use("/api/books", booksRouter(db));
+app.use("/api/readers", readersRouter(db));
 
 // Tucker Endpoint: Here are the Jokes!!
 app.get("/api/joke", (req, res) => {
@@ -456,6 +477,21 @@ app.get("/api/shorts-weather", (req, res) => {
   })
 });
 
+
+
+app.use('/api/tasks', taskRoutes(db));
+app.use('/api/users', userRoutes(db));
+
+app.get('/api/health', (req, res) => {
+    res.json({
+        message: 'TaskFlow API is running',
+        timestamp: new Date().toISOString(),
+        endpoints: {
+            tasks: '/api/tasks',
+            users: '/api/users'
+        }
+    });
+});
 
 export default app;
 

@@ -4,15 +4,20 @@
 
 import fs from 'fs';
 import path from 'path';
+import setupDatabase from "./dbSetup.js"; 
+
+const db = setupDatabase();
+
 
 function loadSql(name) {
-    return fs.readFileSync(path.join('sql', 'alannah', 'my_queries', name), 'utf8');
+    return fs.readFileSync(path.join('sql', 'alannah_tables', 'my_queries', name), 'utf8');
 }
+
 
 export default function registerRecipeEndpoints(app, db) {
 
     // GET ===================================================================================================================
-    
+
     // catalog ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
     app.get('/api/recipes', async (req, res) => {
         try {

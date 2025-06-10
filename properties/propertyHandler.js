@@ -380,11 +380,19 @@ const handleDeleteProperty = async (req, res, db) => {
         message: 'Valid property ID is required'
       });
     }
+
+    const result = await db.tx(async t => {
+      await t.none('DELETE FROM property_inquiries WHERE property_id = $1', [parseInt(id)]);
+
+      const deletedProperty = await t.oneOrNone(
+        'DELETE FROM properties WHERE id = $1 RETURNING *',
+        [parseInt(id)]
+      );
+      
+      return deletedProperty;
+    });
     
-    const query = 'DELETE FROM properties WHERE id = $1 RETURNING *';
-    const deletedProperty = await db.oneOrNone(query, [parseInt(id)]);
-    
-    if (!deletedProperty) {
+    if (!result) {
       return res.status(404).json({
         success: false,
         message: 'Property not found'
@@ -393,8 +401,8 @@ const handleDeleteProperty = async (req, res, db) => {
     
     res.status(200).json({
       success: true,
-      message: 'Property deleted successfully',
-      data: deletedProperty
+      message: 'Property and related inquiries deleted successfully',
+      data: result
     });
   } catch (error) {
     console.error('Error deleting property:', error);

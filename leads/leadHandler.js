@@ -410,11 +410,19 @@ const handleDeleteLead = async (req, res, db) => {
         message: 'Valid lead ID is required'
       });
     }
+
+    const result = await db.tx(async t => {
+      await t.none('DELETE FROM property_inquiries WHERE lead_id = $1', [parseInt(id)]);
+      
+      const deletedLead = await t.oneOrNone(
+        'DELETE FROM leads WHERE id = $1 RETURNING *, created_date as created_at, last_contact_date as updated_at',
+        [parseInt(id)]
+      );
+      
+      return deletedLead;
+    });
     
-    const query = 'DELETE FROM leads WHERE id = $1 RETURNING *, created_date as created_at, last_contact_date as updated_at';
-    const deletedLead = await db.oneOrNone(query, [parseInt(id)]);
-    
-    if (!deletedLead) {
+    if (!result) {
       return res.status(404).json({
         success: false,
         message: 'Lead not found'
@@ -423,8 +431,8 @@ const handleDeleteLead = async (req, res, db) => {
     
     res.status(200).json({
       success: true,
-      message: 'Lead deleted successfully',
-      data: deletedLead
+      message: 'Lead and related inquiries deleted successfully',
+      data: result
     });
   } catch (error) {
     console.error('Error deleting lead:', error);

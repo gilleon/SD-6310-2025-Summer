@@ -83,3 +83,26 @@ export async function deleteBook(req, res, db) {
     res.status(500).json({ error: err.message });
   }
 }
+
+// Patch update a book by ID
+export async function patchBook(req, res, db) {
+  const { id } = req.params;
+  const fields = Object.keys(req.body);
+  const values = Object.values(req.body);
+
+  if (fields.length === 0) {
+    return res.status(400).json({ error: "No fields to update" });
+  }
+
+  const setQuery = fields.map((field, index) => `${field} = $${index + 1}`).join(", ");
+
+  try {
+    const updatedBook = await db.one(
+      `UPDATE books SET ${setQuery} WHERE id = $${fields.length + 1} RETURNING *`,
+      [...values, id]
+    );
+    res.json(updatedBook);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}

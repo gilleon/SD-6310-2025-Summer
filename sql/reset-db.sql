@@ -551,3 +551,45 @@ INSERT INTO tasks (title, description, task_status, priority, due_date, assigned
 ('Code review for API', 'Review pull request for new API features', 'pending', 'high', '2025-06-12', 2, 1),
 ('Setup deployment pipeline', 'Configure CI/CD pipeline for automated deployments', 'in-progress', 'medium', '2025-06-20', 3, 1)
 ON CONFLICT DO NOTHING;
+
+-- Drop existing tables if they exist (for a clean slate)
+DROP TABLE IF EXISTS leases;
+DROP TABLE IF EXISTS bikes_leases;
+
+-- 1) Bikes table
+CREATE TABLE bikes_leases (
+  id               SERIAL PRIMARY KEY,
+  name             VARCHAR(255)    NOT NULL,
+  bike_type        VARCHAR(20)     NOT NULL
+                        CHECK (bike_type IN ('road','mountain','hybrid','electric')),
+  brand            VARCHAR(100)    NOT NULL,
+  model            VARCHAR(100)    NOT NULL,
+  description      TEXT,
+  image_url        TEXT,
+  price_per_day    NUMERIC(8,2)    NOT NULL,
+  price_per_week   NUMERIC(8,2)    NOT NULL,
+  price_per_month  NUMERIC(8,2)    NOT NULL,
+  available        BOOLEAN         NOT NULL DEFAULT TRUE,
+  features         JSONB           NOT NULL DEFAULT '[]',
+  specifications   JSONB           NOT NULL DEFAULT '{}',
+  created_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW()
+);
+
+-- 2) Leases table
+CREATE TABLE leases (
+  id            SERIAL PRIMARY KEY,
+  bike_id       INTEGER           NOT NULL
+                        REFERENCES bikes(id) ON DELETE CASCADE,
+  user_id       INTEGER           NOT NULL
+                        REFERENCES gearUsers(id) ON DELETE CASCADE,
+  start_date    DATE              NOT NULL,
+  end_date      DATE              NOT NULL,
+  duration      INTEGER           NOT NULL,   -- in days; computed in application
+  total_cost    NUMERIC(10,2)     NOT NULL,   -- computed in application
+  status        VARCHAR(20)       NOT NULL
+                        CHECK (status IN ('pending','active','completed','cancelled')),
+  locations     JSONB             NOT NULL DEFAULT '[]',
+  created_at    TIMESTAMPTZ       NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ       NOT NULL DEFAULT NOW()
+);

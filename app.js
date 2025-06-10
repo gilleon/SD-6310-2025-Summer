@@ -13,6 +13,7 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
+import createLeaseRoutes from './routes/leases.routes.js';
 
 import petsRouter from "./routes/pets.js";
 import appointmentsRouter from "./routes/appointments.js";
@@ -54,15 +55,18 @@ import registerGroceryEndpoints from './ai-endpoints/grocery_endpoints.js';
 const app = express();
 app.use(express.json());
 
-app.use('/api/bikes', createBikeRoutes());
-
 let corsOptions = {
   origin: "*",
 };
 app.use(cors(corsOptions));
 
+
+app.use('/api/bikes', createBikeRoutes());
+app.use('/api/leases', createLeaseRoutes());
+
 registerRecipeEndpoints(app, db);
 registerGroceryEndpoints(app, db);
+
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");

@@ -245,7 +245,6 @@ class BikeService {
 
     // Map frontend field names to database columns
     const fieldMapping = {
-      name: 'title',
       type: 'bike_type',
       imageUrl: 'image_url',
       pricePerDay: 'price_per_day',
@@ -306,7 +305,7 @@ class BikeService {
   async deleteBike(id) {
     // Check if bike has active bookings first
     const activeBookings = await this.db.oneOrNone(
-      'SELECT COUNT(*) as count FROM bike_leasings WHERE bike_id = $1 AND status = $2',
+      'SELECT COUNT(*) as count FROM leases WHERE bike_id = $1 AND status = $2',
       [id, 'confirmed']
     );
 
@@ -324,9 +323,9 @@ class BikeService {
   async checkAvailability(bikeId, startDate, endDate) {
     const query = `
       SELECT COUNT(*) as count 
-      FROM bike_leasings
+      FROM leases
       WHERE bike_id = $1 
-        AND status IN ('confirmed', 'pending')
+        AND status IN ('confirmed', 'active')
         AND (
           (start_date <= $2 AND end_date >= $2) OR
           (start_date <= $3 AND end_date >= $3) OR

@@ -552,44 +552,60 @@ INSERT INTO tasks (title, description, task_status, priority, due_date, assigned
 ('Setup deployment pipeline', 'Configure CI/CD pipeline for automated deployments', 'in-progress', 'medium', '2025-06-20', 3, 1)
 ON CONFLICT DO NOTHING;
 
--- Drop existing tables if they exist (for a clean slate)
+-- Drop the incorrectly named table
+-- DROP TABLE IF EXISTS bikes_leases;
 DROP TABLE IF EXISTS leases;
-DROP TABLE IF EXISTS bikes_leases;
-
--- 1) Bikes table
-CREATE TABLE bikes_leases (
-  id               SERIAL PRIMARY KEY,
-  name             VARCHAR(255)    NOT NULL,
-  bike_type        VARCHAR(20)     NOT NULL
-                        CHECK (bike_type IN ('road','mountain','hybrid','electric')),
-  brand            VARCHAR(100)    NOT NULL,
-  model            VARCHAR(100)    NOT NULL,
-  description      TEXT,
-  image_url        TEXT,
-  price_per_day    NUMERIC(8,2)    NOT NULL,
-  price_per_week   NUMERIC(8,2)    NOT NULL,
-  price_per_month  NUMERIC(8,2)    NOT NULL,
-  available        BOOLEAN         NOT NULL DEFAULT TRUE,
-  features         JSONB           NOT NULL DEFAULT '[]',
-  specifications   JSONB           NOT NULL DEFAULT '{}',
-  created_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW(),
-  updated_at       TIMESTAMPTZ     NOT NULL DEFAULT NOW()
+DROP TABLE IF EXISTS bikes;
+-- Create the correctly named bikes table
+CREATE TABLE bikes (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL, -- This is used as 'name' in the service
+  bike_type VARCHAR(20) NOT NULL CHECK (bike_type IN ('road','mountain','hybrid','electric')),
+  brand VARCHAR(100) NOT NULL,
+  model VARCHAR(100) NOT NULL,
+  description TEXT,
+  image_url TEXT,
+  price_per_day NUMERIC(8,2) NOT NULL,
+  price_per_week NUMERIC(8,2) NOT NULL,
+  price_per_month NUMERIC(8,2) NOT NULL,
+  available BOOLEAN NOT NULL DEFAULT TRUE,
+  features JSONB NOT NULL DEFAULT '[]',
+  specifications JSONB NOT NULL DEFAULT '{}',
+  city VARCHAR(100),
+  state CHAR(2),
+  zip VARCHAR(10),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 2) Leases table
+INSERT INTO bikes (title, bike_type, brand, model, description, image_url, price_per_day, price_per_week, price_per_month, available, features, specifications)
+VALUES 
+('Urban Commuter Pro', 'hybrid', 'CityRide', 'UC-2024', 'Perfect for daily commuting with comfortable seating and efficient gear system.', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&h=300&fit=crop&auto=format', 25.00, 150.00, 500.00, true, '["7-speed gear system", "LED lights", "Cargo rack", "Comfortable seat"]'::jsonb, '{"frameSize": "Medium (17\")", "weight": "12 kg", "gears": 7, "brakes": "Disc brakes"}'::jsonb),
+
+('Mountain Explorer X1', 'mountain', 'TrailMaster', 'EX-1', 'Built for off-road adventures with robust suspension and all-terrain tires.', 'https://images.unsplash.com/photo-1544191696-15693072eea9?w=500&h=300&fit=crop&auto=format', 45.00, 280.00, 900.00, true, '["Full suspension", "All-terrain tires", "21-speed system", "Water bottle holder"]'::jsonb, '{"frameSize": "Large (19\")", "weight": "15 kg", "gears": 21, "brakes": "Hydraulic disc brakes"}'::jsonb),
+
+('Electric Cruiser Elite', 'electric', 'PowerCycle', 'CE-Elite', 'Effortless riding with electric assistance and long battery life.', 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=500&h=300&fit=crop&auto=format', 65.00, 420.00, 1400.00, false, '["Electric motor", "50km range", "USB charging", "Digital display"]'::jsonb, '{"frameSize": "Medium (17\")", "weight": "22 kg", "gears": 8, "brakes": "Regenerative disc brakes"}'::jsonb),
+
+('Speed Demon Road', 'road', 'Velocity', 'SD-2024', 'Lightweight carbon frame designed for speed and performance on paved roads.', 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=500&h=300&fit=crop&auto=format', 35.00, 210.00, 700.00, true, '["Carbon fiber frame", "Drop handlebars", "16-speed system", "Lightweight"]'::jsonb, '{"frameSize": "Small (15\")", "weight": "8 kg", "gears": 16, "brakes": "Caliper brakes"}'::jsonb),
+
+('City Glider Comfort', 'hybrid', 'ComfortRide', 'CG-Comfort', 'Maximum comfort for leisurely rides around the city with ergonomic design.', 'https://images.unsplash.com/photo-1502744688674-c619d1586c9e?w=500&h=300&fit=crop&auto=format', 20.00, 120.00, 400.00, true, '["Ergonomic seat", "Upright position", "Basket included", "Easy step-through"]'::jsonb, '{"frameSize": "One size fits most", "weight": "14 kg", "gears": 3, "brakes": "Coaster brakes"}'::jsonb);
+
+-- Create an alias for bike_users pointing to gearUsers
+-- CREATE VIEW bike_users AS SELECT * FROM gearUsers;
+
+-- Update the leases table foreign key
+
 CREATE TABLE leases (
-  id            SERIAL PRIMARY KEY,
-  bike_id       INTEGER           NOT NULL
-                        REFERENCES bikes(id) ON DELETE CASCADE,
-  user_id       INTEGER           NOT NULL
-                        REFERENCES gearUsers(id) ON DELETE CASCADE,
-  start_date    DATE              NOT NULL,
-  end_date      DATE              NOT NULL,
-  duration      INTEGER           NOT NULL,   -- in days; computed in application
-  total_cost    NUMERIC(10,2)     NOT NULL,   -- computed in application
-  status        VARCHAR(20)       NOT NULL
-                        CHECK (status IN ('pending','active','completed','cancelled')),
-  locations     JSONB             NOT NULL DEFAULT '[]',
-  created_at    TIMESTAMPTZ       NOT NULL DEFAULT NOW(),
-  updated_at    TIMESTAMPTZ       NOT NULL DEFAULT NOW()
+  id SERIAL PRIMARY KEY,
+  bike_id INTEGER NOT NULL REFERENCES bikes(id) ON DELETE CASCADE,
+  renter_id INTEGER NOT NULL REFERENCES gearUsers(id) ON DELETE CASCADE,
+  start_date DATE NOT NULL,
+  end_date DATE NOT NULL,
+  duration INTEGER NOT NULL,
+  total_cost NUMERIC(10,2) NOT NULL,
+  status VARCHAR(20) NOT NULL CHECK (status IN ('pending','confirmed','active','completed','cancelled')),
+  pickup_location VARCHAR(255) NOT NULL,
+  return_location VARCHAR(255),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

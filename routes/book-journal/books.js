@@ -6,7 +6,8 @@ import {
   createBook,
   updateBook,
   deleteBook,
-} from  "../controllers/bookController.js";
+  patchBook,
+} from  "../../controllers/book-journal/bookController.js";
 
 export default function booksRouter(db) {
   const router = express.Router();
@@ -17,6 +18,6 @@ export default function booksRouter(db) {
   router.post("/", (req, res) => createBook(req, res, db));
   router.put("/:id", (req, res) => updateBook(req, res, db));
   router.delete("/:id", (req, res) => deleteBook(req, res, db));
-
+  router.patch("/:id", (req, res) => patchBook(req, res, db));
   return router;
 }

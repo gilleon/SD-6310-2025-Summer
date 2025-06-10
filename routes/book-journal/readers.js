@@ -5,7 +5,7 @@ import {
   createReader,
   updateReader,
   deleteReader,
-} from "../controllers/readerController.js";
+} from "../../controllers/book-journal/readerController.js";
 export default function readersRouter(db) {
   const router = express.Router();
 

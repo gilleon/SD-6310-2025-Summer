@@ -4,9 +4,6 @@
 
 import fs from 'fs';
 import path from 'path';
-import setupDatabase from "./dbSetup.js"; 
-
-const db = setupDatabase();
 
 
 function loadSql(name) {
@@ -14,7 +11,14 @@ function loadSql(name) {
 }
 
 
-export default function registerRecipeEndpoints(app, db) {
+export default function recipeRouter(app, db) {
+
+    console.log('Registering recipe endpoints…');
+
+    // quick test:
+    app.get('/api/recipe/_health', (req, res) => {
+        res.json({ ok: true });
+    });
 
     // GET ===================================================================================================================
 
@@ -35,7 +39,7 @@ export default function registerRecipeEndpoints(app, db) {
             const sql = loadSql('recipe_modal.sql')
                 .replace(/:rcid/g, '$1');
             const row = await db.oneOrNone(sql, [req.params.id]);
-            if (!row) return res.sendStatus(404).json({ error: "Not Found" });
+            if (!row) return res.status(404).json({ error: "Not Found" });
             res.json(row);
         } catch (err) {
             res.status(500).json({ error: err.message });

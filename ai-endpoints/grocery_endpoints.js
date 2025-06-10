@@ -5,16 +5,26 @@
 import fs from 'fs';
 import path from 'path';
 
+
 function loadSql(name) {
     return fs.readFileSync(path.join('sql', 'alannah_tables', 'my_queries', name), 'utf8');
 }
 
-export default function registerGroceryEndpoints(app, db) {
+
+export default function groceryRouter(app, db) {
+
+    console.log('Registering grocery endpoints…');
+
+    // quick test:
+    app.get('/api/groceries/_health', (req, res) => {
+        res.json({ ok: true });
+    });
 
     // GET ===================================================================================================================
 
     // list all groceries ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
     app.get("/api/groceries", async (req, res) => {
+        console.log("Fetching grocery list...");
         try {
             const sql = loadSql("grocery_list.sql");
             const list = await db.any(sql);
@@ -43,7 +53,7 @@ export default function registerGroceryEndpoints(app, db) {
         try {
             const { cat_name, cat_order } = req.body;
             const newcat_id = await db.one(
-                `INSERT INTO grocery_categories(gcat_name) VALUES($1) 
+                `INSERT INTO grocery_categories(cat_name, cat_order)  
                 VALUES($1,$2) RETURNING id`,
                 [cat_name, cat_order]
             );
@@ -71,7 +81,7 @@ export default function registerGroceryEndpoints(app, db) {
     // PUT ===================================================================================================================
 
     // fully replace grocery category ––––––––––––––––––––––––––––––––––––––––––––––––––
-    app.put("/api/grocery_categories/:id", async (res, req) => {
+    app.put("/api/grocery_categories/:id", async (req, res) => {
         try {
             const { cat_name, cat_order } = req.body;
             const result = await db.result(
@@ -142,7 +152,7 @@ export default function registerGroceryEndpoints(app, db) {
     app.delete("/api/grocery_categories/:id", async (req, res) => {
         try {
             const result = await db.result(`DELETE FROM grocery_categories WHERE id=$1`, [req.params.id]);
-            if(result.rowCount === 0) return res.status(404).json({ error: "Not Found" });
+            if (result.rowCount === 0) return res.status(404).json({ error: "Not Found" });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }

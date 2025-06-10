@@ -50,6 +50,7 @@ const {
 //  alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 import groceryRouter from './ai-endpoints/grocery_endpoints.js';
 import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
+import rdb from './ai-endpoints/rdb_connect.js';
 
 const app = express();
 app.use(express.json());
@@ -62,8 +63,8 @@ let corsOptions = {
 app.use(cors(corsOptions));
 
 // alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-app.use('/api/groceries', groceryRouter);
-app.use('/api/recipes',   recipeRouter);
+groceryRouter(app, rdb);
+recipeRouter(app, rdb);
 
 
 app.get("/", (req, res) => {

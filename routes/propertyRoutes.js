@@ -10,7 +10,7 @@ import {
 } from '../properties/propertyHandler.js';
 
 const router = express.Router();
-const db = setupDatabase();
+// const db = setupDatabase();
 
 router.get('/', (req, res) => handleGetProperties(req, res, db));
 router.get('/:id', (req, res) => handleGetProperty(req, res, db));

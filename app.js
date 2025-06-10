@@ -13,7 +13,11 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
+
+import adrouter from "./routes/ads.js"
+
 import createLeaseRoutes from './routes/leases.routes.js';
+
 
 import petsRouter from "./routes/pets.js";
 import appointmentsRouter from "./routes/appointments.js";
@@ -480,6 +484,9 @@ app.get("/api/shorts-weather", (req, res) => {
 });
 
 
+//topherendpointforads
+app.use("/api", adrouter(db));
+
 
 app.use('/api/tasks', taskRoutes(db));
 app.use('/api/users', userRoutes(db));
@@ -494,5 +501,11 @@ app.get('/api/health', (req, res) => {
         }
     });
 });
+
+
+
+
+//topherendpointforads
+app.use("/api", adrouter(db));
 
 export default app;

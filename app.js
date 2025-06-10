@@ -61,8 +61,8 @@ let corsOptions = {
 app.use(cors(corsOptions));
 
 
-app.use('/api/bikes', createBikeRoutes());
-app.use('/api/leases', createLeaseRoutes());
+app.use('/api/bikes', createBikeRoutes(db));
+app.use('/api/leases', createLeaseRoutes(db));
 
 registerRecipeEndpoints(app, db);
 registerGroceryEndpoints(app, db);

@@ -14,9 +14,9 @@ INSERT INTO	unit_types (
 (	'1/2 Cup',		'Cup',		'1/4 Cup',		'multiply',	'divide',	2,	2	);	-- 3
 
 INSERT INTO grocery_categories (cat_name, cat_order) VALUES
-  ('dessert',   3),   -- 1
-  ('main dish', 2),   -- 2
-  ('salad',     1);   -- 3
+  ('produce', 3),   -- 1
+  ('bakery',  2),   -- 2
+  ('produce', 1);   -- 3
 
 INSERT INTO	recipe_categories (								
 	recat_name, recat_description	) VALUES						

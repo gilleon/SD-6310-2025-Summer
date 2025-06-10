@@ -56,7 +56,7 @@ const app = express();
 app.use(express.json());
 
 let corsOptions = {
-  origin: "http://localhost:3001",
+  origin: "*",
 };
 app.use(cors(corsOptions));
 

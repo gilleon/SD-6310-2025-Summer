@@ -29,6 +29,7 @@ import createBikeRoutes from './routes/bikes.routes.js';
 
 import taskRoutes from './routes/tasks.js';
 import userRoutes from './routes/users.js';
+import holidayRouter from './routes/holiday-app.js';
 
 const db = setupDatabase();
 const {
@@ -165,6 +166,7 @@ app.get("/api/status", (req, res) => {
 // =====================================================================
 // Endpoints from Lora
 app.use("/api", climbingRouter(db));
+app.use("/api", holidayRouter(db));
 // =====================================================================
 app.get("/api/fortune-cookie", (req, res) => {
   const fortunes = [

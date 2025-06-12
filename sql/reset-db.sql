@@ -2,7 +2,7 @@ DROP TABLE IF EXISTS actors;
 DROP TABLE IF EXISTS directors;
 DROP TABLE IF EXISTS movies;
 
-\i sql/game-db/reset-game-db.sql
+-- \i sql/game-db/reset-game-db.sql
 
 CREATE TABLE movies (id SERIAL PRIMARY KEY, title VARCHAR(100),release_year INT, genre VARCHAR(50));
 
@@ -57,7 +57,7 @@ VALUES ('Leonardo DiCaprio', 1),
 INSERT INTO actors (name)
 VALUES ('Brayden Connole');
 
-
+DROP TABLE IF EXISTS leases;
 DROP TABLE IF EXISTS gearBookings;
 DROP TABLE IF EXISTS gear;
 DROP TABLE IF EXISTS gearUsers;
@@ -292,8 +292,6 @@ VALUES
 DROP TABLE IF EXISTS property_inquiries;
 DROP TABLE IF EXISTS properties;
 DROP TABLE IF EXISTS leads;
-ALTER TABLE properties ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE properties ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE leads (
     id SERIAL PRIMARY KEY,
@@ -324,6 +322,9 @@ CREATE TABLE properties (
     listing_date DATE NOT NULL,
     description TEXT
 );
+
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE property_inquiries (
     id SERIAL PRIMARY KEY,
@@ -572,7 +573,7 @@ INSERT INTO ad_bookings (listing_id, customer_id, appointment_date, appointment_
 (3, 6, '2025-06-12', '09:00', 'confirmed', 'Please bring your own supplies.'),
 (4, 8, '2025-06-13', '11:00', 'confirmed', 'Ring the doorbell when you arrive.'),
 (3, 4, '2025-06-14', '15:30', 'pending', 'Can you come earlier?');
-=======
+
 drop Table if exists tasks;
 drop Table if exists users;
 

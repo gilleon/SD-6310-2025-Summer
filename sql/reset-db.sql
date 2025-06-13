@@ -172,7 +172,6 @@ CREATE TABLE books (
     genre VARCHAR(50) NOT NULL
 );
 
-
 -- Create reviews table
 CREATE TABLE reviews (
     id SERIAL PRIMARY KEY,
@@ -181,6 +180,9 @@ CREATE TABLE reviews (
     review_date DATE NOT NULL DEFAULT CURRENT_DATE,
     rating INT CHECK (rating >= 1 AND rating <= 5),
     comment TEXT,
+    reading_status VARCHAR(50),
+    emoji TEXT,
+    UNIQUE (book_id, reader_id),
     FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
     FOREIGN KEY (reader_id) REFERENCES readers(id) ON DELETE CASCADE
 );
@@ -202,12 +204,17 @@ INSERT INTO books (title, author, published_year, genre) VALUES
 ('The Catcher in the Rye', 'J.D. Salinger', 1951, 'Fiction');
 
 -- Insert sample data into reviews table
-INSERT INTO reviews (book_id, reader_id, review_date, rating, comment) VALUES
-(1, 1, '2025-01-01', 5, 'A timeless classic!'),
-(2, 2, '2025-01-02', 4, 'A powerful story about justice.'),
-(3, 3, '2025-01-03', 5, 'A chilling depiction of a dystopian future.'),
-(4, 4, '2025-01-04', 4, 'A beautiful love story.'),
-(5, 5, '2025-01-05', 3, 'Interesting but not my favorite.');
+INSERT INTO reviews (book_id, reader_id, review_date, rating, comment, reading_status, emoji) VALUES
+(1, 1, '2025-05-01', 5, 'A timeless classic!', 'finished', '👍'),
+(2, 2, '2025-05-02', 4, 'A powerful story about justice.', 'reading', '📖'),
+(3, 3, '2025-05-03', 5, 'Chilling and thought-provoking.', 'finished', '😨'),
+(4, 4, '2025-05-04', 3, 'A bit slow but beautifully written.', 'reading', '📚'),
+(5, 5, '2025-05-05', 4, 'Relatable and insightful.', 'finished', '😊'),
+(1, 2, '2025-05-06', 4, 'Loved the symbolism!', 'finished', '❤️'),
+(3, 1, '2025-05-07', 5, 'Orwell was ahead of his time.', 'reading', '🤔'),
+(2, 3, '2025-05-08', 4, 'Great characters and plot.', 'finished', '👏'),
+(4, 5, '2025-05-09', 3, 'Not my favorite Austen novel.', 'reading', '😕'),
+(5, 4, '2025-05-10', 4, 'Salinger captures teenage angst perfectly.', 'finished', '😎');
 
 INSERT INTO actors (name, movie_id) VALUES
 ('Leonardo DiCaprio', 1),

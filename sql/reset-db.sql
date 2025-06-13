@@ -181,8 +181,8 @@ CREATE TABLE reviews (
     review_date DATE NOT NULL DEFAULT CURRENT_DATE,
     rating INT CHECK (rating >= 1 AND rating <= 5),
     comment TEXT,
-    FOREIGN KEY (book_id) REFERENCES books(id),
-    FOREIGN KEY (reader_id) REFERENCES readers(id)
+    FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+    FOREIGN KEY (reader_id) REFERENCES readers(id) ON DELETE CASCADE
 );
 
 -- Insert sample data into readers table

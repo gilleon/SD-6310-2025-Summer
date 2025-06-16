@@ -182,6 +182,7 @@ CREATE TABLE reviews (
     comment TEXT,
     reading_status VARCHAR(50),
     emoji TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (book_id, reader_id),
     FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
     FOREIGN KEY (reader_id) REFERENCES readers(id) ON DELETE CASCADE

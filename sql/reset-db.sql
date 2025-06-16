@@ -188,6 +188,9 @@ CREATE TABLE reviews (
     FOREIGN KEY (reader_id) REFERENCES readers(id) ON DELETE CASCADE
 );
 
+ALTER TABLE reviews DROP CONSTRAINT reviews_book_id_reader_id_key;
+ALTER TABLE reviews ADD CONSTRAINT unique_reader_book UNIQUE (reader_id, book_id);
+
 -- Insert sample data into readers table
 INSERT INTO readers (name, email) VALUES
 ('alice', 'alice@example.com'),

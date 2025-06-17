@@ -23,6 +23,23 @@ export async function getReaderById(req, res, db) {
   }
 }
 
+export async function getReaderByEmail(req, res, db) {
+  const { email } = req.query;
+  try {
+    const reader = await db.oneOrNone(
+      "SELECT * FROM readers WHERE email = $1",
+      [email]
+    );
+    if (reader) {
+      res.json(reader);
+    } else {
+      res.status(404).json({ error: "Reader not found" });
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 export async function createReader(req, res, db) {
   const { name, email } = req.body;
   try {

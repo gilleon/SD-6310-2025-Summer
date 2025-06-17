@@ -3,7 +3,10 @@ export async function getUserBookReview(req, res, db) {
   try {
     const { readerId, bookId } = req.params;
     const review = await db.oneOrNone(
-      "SELECT * FROM reviews WHERE reader_id = $1 AND book_id = $2",
+      `SELECT reviews.*, readers.name as reader_name
+       FROM reviews
+       LEFT JOIN readers ON reviews.reader_id = readers.id
+       WHERE reader_id = $1 AND book_id = $2`,
       [readerId, bookId]
     );
     res.json(review);

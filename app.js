@@ -8,6 +8,7 @@ import boardRouter from "./routes/boardRoutes.js";
 import factionRouter from "./routes/factionRoutes.js";
 import booksRouter from "./routes/book-journal/books.js";
 import readersRouter from "./routes/book-journal/readers.js";
+import reviewsRouter from "./routes/book-journal/reviews.js";
 import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
@@ -370,6 +371,7 @@ app.get("/api/mood", (req, res) => {
 // Book recommendation endpoint
 app.use("/api/books", booksRouter(db));
 app.use("/api/readers", readersRouter(db));
+app.use("/api/reviews", reviewsRouter(db));
 
 // Tucker Endpoint: Here are the Jokes!!
 app.get("/api/joke", (req, res) => {

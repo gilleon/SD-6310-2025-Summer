@@ -1,18 +1,15 @@
 
 
 
-CREATE TABLE	week_day (	
-	id	SERIAL PRIMARY KEY,
-	name	VARCHAR(10) NOT NULL,
-    slot	INT NOT NULL
-	FOREIGN KEY	(week_id)
-		REFERENCES week(id)
-		ON DELETE CASCADE
+CREATE TABLE week_day (	
+  id	SERIAL PRIMARY KEY,
+  name	VARCHAR(10) NOT NULL,
+  slot	INT NOT NULL
 );				
 
 -- ( , ''),
 
-INSERT INTO week_day ( name, slot) VALUES
+INSERT INTO week_day ( name, slot ) VALUES
 ('Monday', 1),
 ('Tuesday', 2),
 ('Wednesday', 3),

@@ -24,7 +24,7 @@ CREATE TABLE grocery_item (
 INSERT INTO grocery_item (photo_id, name, cat_id, unit_id, qty, purchased, note) VALUES
   ( 2, 'Bananas',             1,    NULL, 6, FALSE, ''),             -- Produce
   ( 2, 'Whole Wheat Bread',   2,    NULL, 1, FALSE, ''),             -- Bakery
-  ( 2, 'Chicken Breast',      3,    NULL, 2, FALSE, 'Skinless'),      -- Meat & Seafood
+  ( 2, 'Chicken Breast',      3,    NULL, 2, FALSE, 'Skinless'),     -- Meat & Seafood
   ( 2, 'Cheddar Cheese',      5,    NULL, 1, FALSE, 'Block'),        -- Dairy & Refrigerated
   ( 2, 'Milk',                5,     2,   1, FALSE, '2% fat'),       -- Dairy & Refrigerated (unit_id=2 → cup)
   ( 2, 'Frozen Peas',         6,    NULL, 1, FALSE, ''),             -- Frozen Foods

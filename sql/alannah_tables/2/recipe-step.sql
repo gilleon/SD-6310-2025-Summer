@@ -6,15 +6,15 @@ CREATE TABLE	recipe_step (
 	recipe_id	INT NOT NULL,
 	step_no	INT NOT NULL,
 	text	TEXT NOT NULL,
-	timer_sec	INT
-	FOREIGN KEY 	(recipe_id)
+	timer_sec	INT,
+	FOREIGN KEY (recipe_id)
 		REFERENCES recipe(id)
 		ON DELETE CASCADE
 );		
 
 -- ( , , '', ),
 
-INSERT INTO recipe_step ( recipe_id, order, step_no, timer_sec ) VALUES
+INSERT INTO recipe_step ( recipe_id, step_no, text, timer_sec ) VALUES
 ( 1, 1, 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.', NULL),
 ( 1, 2, 'Lorem Ipsum has been the industry`s standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.', NULL),
 ( 1, 3, 'It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.', 42),

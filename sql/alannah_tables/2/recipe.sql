@@ -5,10 +5,10 @@ CREATE TABLE	recipe (
 	id	SERIAL PRIMARY KEY,
 	name	TEXT NOT NULL,
 	photo_id	INT,
-	cat_id	INT 
-	FOREGIN KEY (photo_id)	
+	cat_id		INT,
+	FOREIGN KEY (photo_id)	
 		REFERENCES photo(id)
-		ON DELETE SET NULL
+		ON DELETE SET NULL,
 	FOREIGN KEY (cat_id)	
 		REFERENCES category(id)
 		ON UPDATE CASCADE

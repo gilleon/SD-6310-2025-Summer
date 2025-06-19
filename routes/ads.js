@@ -6,7 +6,7 @@ const adrouter = express.Router();
 
 export default (db) => {
     adrouter.get('/ad-users', (req,res) => handleGetUsers(db,req,res));
-    adrouter.get('/ad-user/:id', (req,res) => handleGetUser(db,req,res));
+    adrouter.get('/ad-users/:id', (req,res) => handleGetUser(db,req,res));
     adrouter.post('/ad-users', (req,res) => handlePostUser(db,req,res));
     adrouter.put('/ad-users/:id', (req,res) => handlePutUser(db,req,res));
     adrouter.patch('/ad-users/:id', (req,res) => handlePatchUser(db,req,res));

@@ -506,74 +506,9 @@ DROP TABLE IF EXISTS ad_bookings;
 DROP TABLE IF EXISTS ad_listings;
 DROP TABLE IF EXISTS ad_users;
 
-CREATE TABLE ad_users(
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
-    role VARCHAR(20) NOT NULL CHECK (role IN ('business', 'customer')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 
-CREATE TABLE ad_listings (
-    id SERIAL PRIMARY KEY,
-    business_id INT NOT NULL,
-    title VARCHAR(150) NOT NULL,
-    service TEXT,
-    description TEXT,
-    price NUMERIC(10, 2) NOT NULL,
-    discount NUMERIC(10, 2),
-    category VARCHAR(100),
-    city VARCHAR(100) NOT NULL,
-    state CHAR(2) NOT NULL,
-    zip VARCHAR(10),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (business_id) REFERENCES ad_users(id)
-);
+c
 
-CREATE TABLE ad_bookings (
-    id SERIAL PRIMARY KEY,
-    listing_id INT NOT NULL,
-    customer_id INT NOT NULL,
-    appointment_date DATE NOT NULL,
-    appointment_time TIME NOT NULL,
-    status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'confirmed', 'declined', 'cancelled')),
-    message TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (listing_id) REFERENCES ad_listings(id),
-    FOREIGN KEY (customer_id) REFERENCES ad_users(id)
-);
-
-INSERT INTO ad_users (name, email, role) VALUES
-('Annas business', 'anna@services.com', 'business'),
-('Ben Customer', 'ben@client.com', 'customer'),
-('Clara business', 'clara@biz.com', 'business'),
-('Daniel Customer', 'daniel@client.com', 'customer'),
-('Ella Business', 'ella@services.com', 'business'),
-('Frank Customer', 'frank@client.com', 'customer'),
-('Grace Business', 'grace@biz.com', 'business'),
-('Hannah Customer', 'hannah@client.com', 'customer');
-
-INSERT INTO ad_listings (business_id, title, service, description, price, discount, category, city, state, zip) VALUES
-(1, 'House Cleaning', 'House Cleaning', 'Thorough home cleaning', 120.00, 20.00, 'Cleaning', 'Austin', 'TX', '78701'),
-(3, 'Dog Walking', 'Dog Walking', '30-minute dog walk', 25.00, 10, 'Pet Services', 'Seattle', 'WA', '98101'),
-(1, 'Car Detailing', 'Car Wash', 'Full interior and exterior car detailing', 150.00, 30.00, 'Automotive', 'Los Angeles', 'CA', '90001'),
-(2, 'Personal Training', 'Fitness Coaching', 'One-on-one personal training session', 70.00, 15.00, 'Fitness', 'New York', 'NY', '10001'),
-(4, 'Graphic Design', 'Design Services', 'Custom logo and branding design', 500.00, 100.00, 'Design', 'Chicago', 'IL', '60601'),
-(6, 'Home Repair', 'Handyman Services', 'General home repairs and maintenance', 90.00, 20.00, 'Home Improvement', 'Miami', 'FL', '33101'),
-(5, 'Window Washing', 'Window Cleaning', 'Crystal-clear windows', 80.00, 15.00, 'Cleaning', 'Denver', 'CO', '80202'),
-(7, 'Lawn Mowing', 'Lawn Care', 'Front and backyard mowing', 60.00, 5.00, 'Landscaping', 'Phoenix', 'AZ', '85001');
-
-INSERT INTO ad_bookings (listing_id, customer_id, appointment_date, appointment_time, status, message) VALUES
-(1, 2, '2025-06-10', '10:00', 'pending', 'Please arrive at 10 sharp.'),
-(2, 4, '2025-06-11', '14:30', 'confirmed', 'Bring a leash.'),
-(1, 5, '2025-06-12', '08:00', 'cancelled', 'I need to reschedule.'),
-(2, 6, '2025-06-13', '16:00', 'pending', 'Can you confirm the time?'),
-(3, 7, '2025-06-14', '11:30', 'confirmed', 'Looking forward to it!'),
-(2, 3, '2025-06-16', '13:00', 'confirmed', 'See you then!'),
-(3, 6, '2025-06-12', '09:00', 'confirmed', 'Please bring your own supplies.'),
-(4, 8, '2025-06-13', '11:00', 'confirmed', 'Ring the doorbell when you arrive.'),
-(3, 4, '2025-06-14', '15:30', 'pending', 'Can you come earlier?');
-=======
 drop Table if exists tasks;
 drop Table if exists users;
 

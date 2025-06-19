@@ -502,12 +502,24 @@ INSERT INTO enrollment (student_id, course_id, grade) VALUES
 
 
 --ADS/USERS/BOOKING TABLES TOPHER
-DROP TABLE IF EXISTS ad_bookings;
 DROP TABLE IF EXISTS ad_listings;
-DROP TABLE IF EXISTS ad_users;
 
+CREATE TABLE ad_listings (
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    service VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    price DECIMAL(10, 2) DEFAULT 0 CHECK (price >= 0),
+    discount INT DEFAULT 0 CHECK (discount BETWEEN 0 AND 100),
+    category VARCHAR(255),
+    city VARCHAR(255),
+    state VARCHAR(2),
+    zip VARCHAR(10),
+    business_id VARCHAR(24) NOT NULL, 
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-c
 
 drop Table if exists tasks;
 drop Table if exists users;

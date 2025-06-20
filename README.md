@@ -2,12 +2,16 @@
 
 # 👥 Simple Express Users API
 
+TESTING TAGS
+
 This is a basic Node.js and Express API that provides a single endpoint to retrieve a hard-coded list of users, respsonse in JSON.
 
 ### 🔨 Let's build this 🔨
+
 ```yaml
 - 1. Create a new REST endpoint for this backend express app.
 ```
+
 Brayden was here
 Tucker Morin
 Brooklyn
@@ -40,7 +44,7 @@ Lives in a pineapple under the sea
 All by my-seellfffff
 
 Jooooosé Can you seeeeeeee
-By the Dawn's early liiiiiiiight 
+By the Dawn's early liiiiiiiight
 
 ∿∿∿∿∿∿∿∿∿∿|||||∿∿∿∿∿∿∿∿∿∿|||||
 By the Dawn's early liiiiiiiight
@@ -94,6 +98,7 @@ S | | | | | | |
 | | | | | | | E
 '==================================================
 ```
+
 Topher is not artistic here is a smiley face :)
 
 ### New API Endpoint
@@ -102,6 +107,7 @@ Topher is not artistic here is a smiley face :)
 Returns a friendly message.
 
 Response:
+
 ```json
 {
   "message": "Hello from summer endpoint"
@@ -149,3 +155,4 @@ Daffodil Alannah
                        |  |
                        \  |
                         \_/
+```

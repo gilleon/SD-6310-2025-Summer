@@ -4,6 +4,7 @@
 const createGearHandlers = (db) => {
   const handleGetGear = async (req, res) => {
     const gear = await db.any("SELECT * FROM gear");
+    console.log(gear);
     res.status(200).json(gear);
   };
 

@@ -1,21 +1,28 @@
 name: Tag Release
 
 on:
-  push:
+  pull_request:
     branches:
       - main
+    types:
+      - closed
 
 jobs:
   tag:
+    if: github.event.pull_request.merged == true  # Only run if PR was merged
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4  # Updated to latest version
+        with:
+          fetch-depth: 0  # Fetch all history for proper version calculation
 
       - name: Show existing tags (for debug)
         run: |
           git fetch --tags
           git tag
+          echo "Latest commit: $(git log -1 --pretty=%H)"
+          echo "Current branch: $(git branch --show-current)"
 
       - name: Create tag
         uses: hennejg/github-tag-action@v4.3.1
@@ -23,4 +30,3 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           default_bump: minor
           tag_prefix: v
-

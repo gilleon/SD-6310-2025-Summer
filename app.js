@@ -514,4 +514,5 @@ app.get('/api/health', (req, res) => {
 //topherendpointforads
 app.use("/api", adrouter(db));
 
-export default app;
+
+

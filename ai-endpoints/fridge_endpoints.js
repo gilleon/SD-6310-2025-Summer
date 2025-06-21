@@ -2,13 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import cors from "cors";
 
-const corsOptions = {
-  origin: "fridge-git-main-lanaivies-projects.vercel.app", // ← Replace with your real Vercel domain
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true,
-};
 
-app.use(cors(corsOptions));
 
 
 

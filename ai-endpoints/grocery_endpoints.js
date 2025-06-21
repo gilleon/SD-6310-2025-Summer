@@ -7,7 +7,7 @@ import path from 'path';
 
 
 function loadSql(name) {
-    return fs.readFileSync(path.join('sql', 'alannah_tables', 'my_queries', name), 'utf8');
+    return fs.readFileSync(path.join('sql', 'alannah_tables', "1", 'my_queries', name), 'utf8');
 }
 
 

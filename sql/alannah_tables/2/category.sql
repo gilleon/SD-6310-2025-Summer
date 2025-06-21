@@ -56,5 +56,4 @@ INSERT INTO category ( name, type) VALUES
 ('Dairy Free', 'recipe'),					-- 44
 ('Vegan', 'recipe'),						-- 45
 ('Egg Free', 'recipe'),						-- 46
-('Non-edible', 'recipe')					-- 47
-('', 'recipe');								-- 48
+('Non-edible', 'recipe');					-- 47

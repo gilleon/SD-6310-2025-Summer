@@ -176,7 +176,7 @@ CREATE TABLE	ingredients	(	-- ingr_id
 
 CREATE TABLE	grocery_list	(	--  gl_id
     id			SERIAL	PRIMARY KEY, 
-    p_id 		INT		NOT NULL,		
+    p_id 		INT		NULL,		
     g_quantity	INT		NOT NULL,		
     gcat_id     INT		NOT NULL,
     u_id		INT		NOT NULL,

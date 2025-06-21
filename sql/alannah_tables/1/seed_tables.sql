@@ -16,7 +16,10 @@ INSERT INTO	unit_types (
 INSERT INTO grocery_categories (cat_name, cat_order) VALUES
   ('produce', 3),   -- 1
   ('bakery',  2),   -- 2
-  ('produce', 1);   -- 3
+  ('dairy', 1),   -- 3
+  ('meat', 4),   -- 4
+  ('seafood', 5); -- 5
+
 
 INSERT INTO	recipe_categories (								
 	recat_name, recat_description	) VALUES						

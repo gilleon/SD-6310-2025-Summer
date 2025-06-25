@@ -1,0 +1,19 @@
+FROM node:24-alpine 
+
+COPY package.json package-lock.json ./
+RUN npm install --production
+
+COPY . .
+EXPOSE 3000
+
+ARG DATABASE_NAME
+ENV DATABASE_NAME=${DATABASE_NAME}
+ARG USER_NAME
+ENV USER_NAME=${USER_NAME}
+ARG PASSWORD
+ENV PASSWORD=${PASSWORD}
+ARG HOST
+ENV HOST=${HOST}
+
+
+CMD ["node", "server.js"]

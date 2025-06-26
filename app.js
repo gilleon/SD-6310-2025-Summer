@@ -59,6 +59,7 @@ import groceryRouter from './ai-endpoints/grocery_endpoints.js';
 import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
 import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
 import rdb from './ai-endpoints/rdb_connect.js';
+import tripRouter from "./routes/tripRoutes.js";
 
 const app = express();
 app.use(express.json());
@@ -135,6 +136,8 @@ app.use("/api/factions", factionRouter(db));
 
 app.use("/api/pets", petsRouter(db));
 app.use("/api/appointments", appointmentsRouter(db));
+
+app.use("/api/trips", tripRouter(db));
 
 //Listings Endpoint
 app.get("/listings", (request, response) => {

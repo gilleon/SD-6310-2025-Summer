@@ -6,7 +6,17 @@ TESTING TAGS
 
 This is a basic Node.js and Express API that provides a single endpoint to retrieve a hard-coded list of users, respsonse in JSON.
 
-TESTINg
+### Version Tagging Rules
+
+- **Major update**  
+  Include `BREAKING CHANGE:` in the commit message.
+
+- **Minor update** (default)  
+  Include `feat:` in the commit message.
+
+- **Patch update**  
+  Include `fix:` in the commit message.
+
 
 ### 🔨 Let's build this 🔨
 

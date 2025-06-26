@@ -57,6 +57,7 @@ const {
 //  alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 import groceryRouter from './ai-endpoints/grocery_endpoints.js';
 import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
+import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
 import rdb from './ai-endpoints/rdb_connect.js';
 
 const app = express();
@@ -74,6 +75,7 @@ app.use('/api/leases', createLeaseRoutes(db));
 // alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 groceryRouter(app, rdb);
 recipeRouter(app, rdb);
+fridgeRouter(app, rdb);
 
 
 app.get("/", (req, res) => {

@@ -6,8 +6,8 @@ CREATE TABLE	nutrition (
 	calories	INT NOT NULL,
 	carbs	INT NOT NULL,
 	fats	INT NOT NULL,
-	proteins	INT NOT NULL
-	FOREIGN KEY 	(recipe_id)
+	proteins	INT NOT NULL,
+	FOREIGN KEY (recipe_id)
 		REFERENCES recipe(id)
 		ON DELETE CASCADE
 );		

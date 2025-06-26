@@ -5,7 +5,7 @@ CREATE TABLE	recipe_ingredient (
 	recipe_id	INT NOT NULL,
 	name	TEXT NOT NULL,
 	qty	INT NOT NULL,
-	unit_id	INT NOT NULL
+	unit_id	INT NOT NULL,
 	FOREIGN KEY 	(recipe_id)
 		REFERENCES recipe(id)
 		ON DELETE CASCADE,

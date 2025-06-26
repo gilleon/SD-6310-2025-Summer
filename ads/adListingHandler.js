@@ -1,12 +1,22 @@
 export const handleGetListings = async (db, req, res) => {
-    try {
-      const listings = await db.any('SELECT * FROM ad_listings');
-      res.json(listings);
-    } catch (err) {
-      console.error('ad-listings error:', err);
-      res.status(500).json({ error: err.message });
+  try {
+    const { business_id } = req.query;
+    
+    let listings;
+    if (business_id) {
+      // Filter by business_id if provided
+      listings = await db.any('SELECT * FROM ad_listings WHERE business_id = $1', [business_id]);
+    } else {
+      // Return all ads if no business_id provided
+      listings = await db.any('SELECT * FROM ad_listings');
     }
-  };
+    
+    res.json(listings);
+  } catch (err) {
+    console.error('ad-listings error:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
   
   export const handleGetListing = async (db, req, res) => {
     const { id } = req.params;

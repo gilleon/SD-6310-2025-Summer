@@ -14,6 +14,7 @@ DROP TABLE IF EXISTS week CASCADE;
 DROP TABLE IF EXISTS meal CASCADE;
 DROP TABLE IF EXISTS photo CASCADE;
 
+\i sql/alannah_tables/2/create-grocery_item.sql
 \i sql/alannah_tables/2/create-plan-item.sql
 \i sql/alannah_tables/2/create-recipe-ingredient.sql
 \i sql/alannah_tables/2/create-recipe-step.sql
@@ -25,4 +26,5 @@ DROP TABLE IF EXISTS photo CASCADE;
 \i sql/alannah_tables/2/create-week-day.sql 
 \i sql/alannah_tables/2/create-week.sql
 \i sql/alannah_tables/2/create-meal.sql
-\i sql/alannah_tables/2/create-photo
+\i sql/alannah_tables/2/create-photo.sql
+

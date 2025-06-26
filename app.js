@@ -1,6 +1,5 @@
 import cors from "cors";
 import express from "express";
-import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
 import tileTypeRouter from "./routes/tileTypeRoutes.js";
 import gameRouter from "./routes/gameRoutes.js";
@@ -31,6 +30,7 @@ import createBikeRoutes from './routes/bikes.routes.js';
 import taskRoutes from './routes/tasks.js';
 import userRoutes from './routes/users.js';
 import holidayRouter from './routes/holiday-app.js';
+import { handleGetUsers, handleGetUsersCount } from './users/user.js';
 
 const db = setupDatabase();
 const {
@@ -59,7 +59,6 @@ import groceryRouter from './ai-endpoints/grocery_endpoints.js';
 import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
 import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
 import rdb from './ai-endpoints/rdb_connect.js';
-import { getUsers } from "./users/users.js";
 
 const app = express();
 app.use(express.json());
@@ -126,14 +125,8 @@ app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });
 
-app.get("/users", async (request, response) => {
-  getUsers(request, response);
-});
-
-app.get("/users/count", async (request, response) => {
-  const users = await userService.getUsers();
-  response.status(200).json({ count: users.length });
-});
+app.get("/users", (req, res) => handleGetUsers(db, req, res));
+app.get("/users/count", (req, res) => handleGetUsersCount(db, req, res));
 
 app.use("/api/tile-types", tileTypeRouter(db));
 app.use("/api/games", gameRouter(db));

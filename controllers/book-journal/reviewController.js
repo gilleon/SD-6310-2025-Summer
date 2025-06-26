@@ -66,7 +66,7 @@ export async function getBookReactions(req, res, db) {
     const { bookId } = req.params;
     
     const reactions = await db.any(
-      `SELECT readers.name, reviews.rating, reviews.emoji, reviews.comment, reviews.reading_status
+      `SELECT readers.name, reviews.rating, reviews.emoji, reviews.comment as notes, reviews.reading_status
        FROM reviews 
        JOIN readers ON reviews.reader_id = readers.id
        WHERE reviews.book_id = $1 AND reviews.reading_status IS NOT NULL`,

@@ -13,7 +13,7 @@ const tripController = (db) => ({
         VALUES ($1, $2, $3, $4)
         RETURNING *;
       `
-      const [newTrip] = await db.any(query, [
+      const newTrip = await db.one(query, [
         name,
         destination,
         start_date,
@@ -57,7 +57,7 @@ const tripController = (db) => ({
         WHERE id = $5
         RETURNING *;
       `
-      const [updatedTrip] = await db.any(query, [
+      const updatedTrip = await db.oneOrNone(query, [
         name,
         destination,
         start_date,

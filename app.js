@@ -13,53 +13,45 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
-
-import adrouter from "./routes/ads.js"
-
-import createLeaseRoutes from './routes/leases.routes.js';
-
-
+import adrouter from "./routes/ads.js";
+import createLeaseRoutes from "./routes/leases.routes.js";
 import petsRouter from "./routes/pets.js";
 import appointmentsRouter from "./routes/appointments.js";
 import leadRouter from "./routes/leadRoutes.js";
 import propertyRouter from "./routes/propertyRoutes.js";
-
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
-import createBikeRoutes from './routes/bikes.routes.js';
-
-import taskRoutes from './routes/tasks.js';
-import userRoutes from './routes/users.js';
-import holidayRouter from './routes/holiday-app.js';
-import { handleGetUsers, handleGetUsersCount } from './users/user.js';
+import createBikeRoutes from "./routes/bikes.routes.js";
+import taskRoutes from "./routes/tasks.js";
+import userRoutes from "./routes/users.js";
+import holidayRouter from "./routes/holiday-app.js";
+import { handleGetUsers, handleGetUsersCount } from "./users/user.js";
+import groceryRouter from "./ai-endpoints/grocery_endpoints.js";
+import recipeRouter from "./ai-endpoints/recipe_endpoints.js";
+import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
+import rdb from "./ai-endpoints/rdb_connect.js";
+import tripRouter from "./routes/tripRoutes.js";
 
 const db = setupDatabase();
 const {
-    handleGetGear,
-    handlePostGear,
-    handleGetGearBookings,
-    handlePostGearBookings,
-    handleDeleteGear,
-    handleDeleteGearBookings,
-    handlePatchGear,
-    handlePatchGearBookings,
-    handleGetOneGear,
-    handleGetOneGearBooking,
-    handlePutGearBooking,
-    handlePutGear,
-    handleGetGearUsers,
-    handleGetOneGearUser,
-    handlePostGearUser,
-    handleDeleteGearUser,
-    handlePutGearUser,
-    handlePatchGearUser
-  } = createGearHandlers(db);
-
-//  alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-import groceryRouter from './ai-endpoints/grocery_endpoints.js';
-import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
-import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
-import rdb from './ai-endpoints/rdb_connect.js';
-import tripRouter from "./routes/tripRoutes.js";
+  handleGetGear,
+  handlePostGear,
+  handleGetGearBookings,
+  handlePostGearBookings,
+  handleDeleteGear,
+  handleDeleteGearBookings,
+  handlePatchGear,
+  handlePatchGearBookings,
+  handleGetOneGear,
+  handleGetOneGearBooking,
+  handlePutGearBooking,
+  handlePutGear,
+  handleGetGearUsers,
+  handleGetOneGearUser,
+  handlePostGearUser,
+  handleDeleteGearUser,
+  handlePutGearUser,
+  handlePatchGearUser,
+} = createGearHandlers(db);
 
 const app = express();
 app.use(express.json());
@@ -69,59 +61,46 @@ let corsOptions = {
 };
 app.use(cors(corsOptions));
 
+app.use("/api/bikes", createBikeRoutes(db));
+app.use("/api/leases", createLeaseRoutes(db));
 
-app.use('/api/bikes', createBikeRoutes(db));
-app.use('/api/leases', createLeaseRoutes(db));
-
-// alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 groceryRouter(app, rdb);
 recipeRouter(app, rdb);
 fridgeRouter(app, rdb);
-
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
 
-app.get('/movies', async (req, res) => {
+app.get("/movies", async (req, res) => {
   handleGetMovies(db, req, res);
-})
+});
 
-app.post('/movies', async (req, res) => {
+app.post("/movies", async (req, res) => {
   handlePostMovies(db, req, res);
-})
+});
 
+app.get("/gear", handleGetGear);
+app.get("/gear/:id", handleGetOneGear);
+app.post("/gear", handlePostGear);
+app.delete("/gear/:id", handleDeleteGear);
+app.patch("/gear/:id", handlePatchGear);
+app.put("/gear/:id", handlePutGear);
 
+app.get("/gearBookings", handleGetGearBookings);
+app.get("/gearBookings/:id", handleGetOneGearBooking);
+app.post("/gearBookings", handlePostGearBookings);
+app.delete("/gearBookings/:id", handleDeleteGearBookings);
+app.patch("/gearBookings/:id", handlePatchGearBookings);
+app.put("/gearBookings/:id", handlePutGearBooking);
 
-app.get('/gear', handleGetGear);
-app.get('/gear/:id', handleGetOneGear);
-app.post('/gear', handlePostGear);
-app.delete('/gear/:id', handleDeleteGear);
-app.patch('/gear/:id',handlePatchGear);
-app.put('/gear/:id',handlePutGear);
+app.get("/gearUsers", handleGetGearUsers);
+app.get("/gearUsers/:id", handleGetOneGearUser);
+app.post("/gearUsers", handlePostGearUser);
+app.delete("/gearUsers/:id", handleDeleteGearUser);
+app.patch("/gearUsers/:id", handlePatchGearUser);
+app.put("/gearUsers/:id", handlePutGearUser);
 
-app.get('/gearBookings', handleGetGearBookings);
-app.get('/gearBookings/:id', handleGetOneGearBooking);
-app.post('/gearBookings', handlePostGearBookings);
-app.delete('/gearBookings/:id', handleDeleteGearBookings);
-app.patch('/gearBookings/:id',handlePatchGearBookings);
-app.put('/gearBookings/:id',handlePutGearBooking);
-
-app.get('/gearUsers', handleGetGearUsers);
-app.get('/gearUsers/:id', handleGetOneGearUser);
-app.post('/gearUsers', handlePostGearUser);
-app.delete('/gearUsers/:id', handleDeleteGearUser);
-app.patch('/gearUsers/:id',handlePatchGearUser);
-app.put('/gearUsers/:id',handlePutGearUser);
-
-
-// =====================================================================
-// Endpoints:
-// =====================================================================
-
-
-// =====================================================================
-// Route to confirm tea pot
 app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });
@@ -139,7 +118,6 @@ app.use("/api/appointments", appointmentsRouter(db));
 
 app.use("/api/trips", tripRouter(db));
 
-//Listings Endpoint
 app.get("/listings", (request, response) => {
   const listings = getListings();
   response.json(listings);
@@ -148,17 +126,12 @@ app.get("/listings", (request, response) => {
 app.use("/api/leads", leadRouter);
 app.use("/api/properties", propertyRouter);
 
-// =====================================================================
-// New endpoint from Stephen
 app.get("/api/status", (req, res) => {
   res.json({ status: "active", timestamp: new Date().toISOString() });
 });
 
-// =====================================================================
-// Endpoints from Lora
 app.use("/api", climbingRouter(db));
 app.use("/api", holidayRouter(db));
-// =====================================================================
 app.get("/api/fortune-cookie", (req, res) => {
   const fortunes = [
     "You will debug on the first try today... just kidding.",
@@ -179,12 +152,8 @@ app.get("/api/fortune-cookie", (req, res) => {
   });
 });
 
-// =====================================================================
-//Endpoint from Nico *
 app.use("/api", quotes);
 
-// =====================================================================
-// New endpoint from Ike
 app.get("/api/trivia", async (req, res) => {
   // Set initial status to 200
   let status = 200;
@@ -246,14 +215,10 @@ app.get("/api/trivia", async (req, res) => {
   return res.status(status).json(data);
 });
 
-// =====================================================================
-// New endpoint from Gilbert
 app.get("/api/hello", (req, res) => {
   res.json({ message: "Hello from summer endpoint" });
 });
 
-// =====================================================================
-//Spirit animal
 app.get("/api/spirit-animal", (req, res) => {
   const animals = [
     "otter",
@@ -276,8 +241,6 @@ app.get("/api/spirit-animal", (req, res) => {
   });
 });
 
-// =====================================================================
-// Endpoint Alannah
 app.get("/api/bighelp", (req, res) => {
   // Get selected category
   const { category } = req.query;
@@ -312,7 +275,6 @@ app.get("/api/bighelp", (req, res) => {
   });
 });
 
-// Stephen's Random Color Endpoint
 app.get("/api/color", (req, res) => {
   const colors = [
     "#FF6B35",
@@ -334,7 +296,6 @@ app.post("/api/color", (req, res) => {
   res.status(405).json({ error: "Method Not Allowed" });
 });
 
-//Topher new random mood endpoint
 app.get("/api/mood", (req, res) => {
   const moods = [
     "feeling like a caffeinated squirrel",
@@ -358,12 +319,10 @@ app.get("/api/mood", (req, res) => {
   });
 });
 
-// Book recommendation endpoint
 app.use("/api/books", booksRouter(db));
 app.use("/api/readers", readersRouter(db));
 app.use("/api/reviews", reviewsRouter(db));
 
-// Tucker Endpoint: Here are the Jokes!!
 app.get("/api/joke", (req, res) => {
   const jokes = [
     "Why do programmers prefer dark mode? Because light attracts bugs!",
@@ -387,61 +346,56 @@ app.get("/api/joke", (req, res) => {
   });
 });
 
-
 app.get("/api/shorts-weather", (req, res) => {
-  
   // get raw string & translate
-  const rawTemp = req.query.temp; 
+  const rawTemp = req.query.temp;
   const temperature = parseInt(rawTemp, 10);
 
   if (isNaN(temperature)) {
-    const recommendation = "NaN"
-    return res
-      .status(400)
-      .json({ 
-        temperature:rawTemp, 
-        recommendation
-      });
+    const recommendation = "NaN";
+    return res.status(400).json({
+      temperature: rawTemp,
+      recommendation,
+    });
   }
 
   let recommendation = "No shorts recommendation for this temperature.";
 
-  if ( temperature >= 90 ) {
-    recommendation = "Short everything! Sunscreen, shade, and an ice bath are definitely in order."
-  } else if ( temperature >= 75 && temperature < 90 ) {
-    recommendation = "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat."
-  } else if ( temperature >= 68 && temperature < 75 ) {
-    recommendation = "Maybe not shorts weather... Have you considered capris and a light jacket?"
-  } else if ( temperature >= 0 && temperature < 68 ) { 
-    recommendation = "You would be happiest with pants I think"
-  } else if ( temperature < 0 ) {
-    recommendation = "May I suggest the great indoors?"
+  if (temperature >= 90) {
+    recommendation =
+      "Short everything! Sunscreen, shade, and an ice bath are definitely in order.";
+  } else if (temperature >= 75 && temperature < 90) {
+    recommendation =
+      "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat.";
+  } else if (temperature >= 68 && temperature < 75) {
+    recommendation =
+      "Maybe not shorts weather... Have you considered capris and a light jacket?";
+  } else if (temperature >= 0 && temperature < 68) {
+    recommendation = "You would be happiest with pants I think";
+  } else if (temperature < 0) {
+    recommendation = "May I suggest the great indoors?";
   }
-  
-  return res.status(200)
-  .json({
+
+  return res.status(200).json({
     temperature,
-    recommendation
-  })
+    recommendation,
+  });
 });
 
-
-//topherendpointforads
 app.use("/api", adrouter(db));
 
+app.use("/api/tasks", taskRoutes(db));
+app.use("/api/users", userRoutes(db));
 
-app.use('/api/tasks', taskRoutes(db));
-app.use('/api/users', userRoutes(db));
-
-app.get('/api/health', (req, res) => {
-    res.json({
-        message: 'TaskFlow API is running',
-        timestamp: new Date().toISOString(),
-        endpoints: {
-            tasks: '/api/tasks',
-            users: '/api/users'
-        }
-    });
+app.get("/api/health", (req, res) => {
+  res.json({
+    message: "TaskFlow API is running",
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      tasks: "/api/tasks",
+      users: "/api/users",
+    },
+  });
 });
 
 export default app;

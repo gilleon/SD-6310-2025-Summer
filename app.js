@@ -399,58 +399,6 @@ app.get("/api/joke", (req, res) => {
   });
 });
 
-//topher endpoint for interface
-app.get("/api/offers", (req, res) => {
-  const offers = [
-    {
-      id: "1",
-      businessName: "Glow Skincare Studio",
-      service: "Facial Treatment",
-      description: "A 60-minute deep-cleansing facial to rejuvenate your skin.",
-      discount: 25,
-    },
-    {
-      id: "2",
-      businessName: "FitFlex Personal Training",
-      service: "1-on-1 Fitness Session",
-      description: "A personalized workout session with a certified trainer.",
-      discount: 30,
-    },
-    {
-      id: "3",
-      businessName: "Sparkle & Shine Auto",
-      service: "Full Car Detailing",
-      description:
-        "Interior and exterior cleaning to make your car look brand new.",
-      discount: 20,
-    },
-    {
-      id: "4",
-      businessName: "CodeTutor Academy",
-      service: "JavaScript Crash Course",
-      description: "Beginner-friendly coding class covering JS fundamentals.",
-      discount: 40,
-    },
-    {
-      id: "5",
-      businessName: "Happy Paws Grooming",
-      service: "Dog Grooming Package",
-      description:
-        "Bath, haircut, nail trim, and ear cleaning for your furry friend.",
-      discount: 15,
-    },
-    {
-      id: "6",
-      businessName: "Breathe Yoga Studio",
-      service: "Intro to Yoga - 5 Class Pack",
-      description:
-        "Relax, stretch, and build core strength with our beginners’ series.",
-      discount: 35,
-    },
-  ];
-  res.json(offers);
-});
-
 
 app.get("/api/shorts-weather", (req, res) => {
   
@@ -507,11 +455,5 @@ app.get('/api/health', (req, res) => {
         }
     });
 });
-
-
-
-
-//topherendpointforads
-app.use("/api", adrouter(db));
 
 export default app;

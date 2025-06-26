@@ -59,6 +59,7 @@ import groceryRouter from './ai-endpoints/grocery_endpoints.js';
 import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
 import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
 import rdb from './ai-endpoints/rdb_connect.js';
+import { getUsers } from "./users/users.js";
 
 const app = express();
 app.use(express.json());
@@ -126,16 +127,7 @@ app.get("/confirm-teapot", (req, res) => {
 });
 
 app.get("/users", async (request, response) => {
-  try {
-    let { role } = request.query;
-    let users = await userService.getUsers();
-    if (role && role.trim() !== "") {
-      users = users.filter((user) => user.role === role);
-    }
-    response.json(users);
-  } catch (error) {
-    response.status(500).json({ error: "Server error :/" });
-  }
+  getUsers(request, response);
 });
 
 app.get("/users/count", async (request, response) => {

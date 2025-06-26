@@ -1,6 +1,5 @@
 import cors from "cors";
 import express from "express";
-import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
 import tileTypeRouter from "./routes/tileTypeRoutes.js";
 import gameRouter from "./routes/gameRoutes.js";
@@ -60,7 +59,6 @@ import groceryRouter from './ai-endpoints/grocery_endpoints.js';
 import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
 import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
 import rdb from './ai-endpoints/rdb_connect.js';
-import { getUsers } from "./users/users.js";
 
 const app = express();
 app.use(express.json());

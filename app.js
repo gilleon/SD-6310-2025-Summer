@@ -31,6 +31,7 @@ import createBikeRoutes from './routes/bikes.routes.js';
 import taskRoutes from './routes/tasks.js';
 import userRoutes from './routes/users.js';
 import holidayRouter from './routes/holiday-app.js';
+import { handleGetUsers, handleGetUsersCount } from './users/user.js';
 
 const db = setupDatabase();
 const {
@@ -125,23 +126,8 @@ app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });
 
-app.get("/users", async (request, response) => {
-  try {
-    let { role } = request.query;
-    let users = await userService.getUsers();
-    if (role && role.trim() !== "") {
-      users = users.filter((user) => user.role === role);
-    }
-    response.json(users);
-  } catch (error) {
-    response.status(500).json({ error: "Server error :/" });
-  }
-});
-
-app.get("/users/count", async (request, response) => {
-  const users = await userService.getUsers();
-  response.status(200).json({ count: users.length });
-});
+app.get("/users", (req, res) => handleGetUsers(db, req, res));
+app.get("/users/count", (req, res) => handleGetUsersCount(db, req, res));
 
 app.use("/api/tile-types", tileTypeRouter(db));
 app.use("/api/games", gameRouter(db));

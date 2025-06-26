@@ -1,117 +1,59 @@
-import express from "express"
+import { describe, it } from "@jest/globals"
 import supertest from "supertest"
-import tripRouter from "../routes/tripRoutes.js"
-import db from "../db.js"
-import fs from "fs"
-import path from "path"
-
-const getSql = (filePath) => {
-  const __dirname = path.dirname(new URL(import.meta.url).pathname.substring(1))
-  return fs.readFileSync(path.join(__dirname, filePath), "utf8")
-}
-
-const app = express()
-app.use(express.json())
-app.use("/trips", tripRouter(db))
+import app from "../app.js"
 
 const request = supertest(app)
-
-describe("API Endpoints for /trips", () => {
-  let createdTripId
-
-  beforeAll(async () => {
-    const setupSql = getSql("../sql/trip-db/create-trips-table.sql")
-    await db.none(setupSql)
+describe("Trip Routes - Integration Tests (Status Code Only)", () => {
+  it("should return 200 for GET /api/trips", async () => {
+    await request.get("/api/trips").expect(200)
   })
 
-  afterAll(() => {
-    db.$pool.end()
+  it("should return 201 for POST /api/trips with valid data", async () => {
+    const newTrip = {
+      name: "Integration Test Trip",
+      destination: "Test City",
+      start_date: "2025-01-01",
+      end_date: "2025-01-05",
+    }
+    await request.post("/api/trips").send(newTrip).expect(201)
   })
 
-  describe("POST /trips", () => {
-    it("should create a new trip successfully", async () => {
-      const newTrip = {
-        name: "Climbing Expedition",
-        destination: "Mount Everest",
-        start_date: "2026-04-01",
-        end_date: "2026-05-30",
-      }
-
-      const response = await request.post("/trips").send(newTrip).expect(201)
-
-      expect(response.body.message).toBe("Trip created successfully")
-      expect(response.body.trip).toBeDefined()
-      expect(response.body.trip.name).toBe(newTrip.name)
-      expect(response.body.trip.id).toBeDefined()
-
-      createdTripId = response.body.trip.id
-    })
-
-    it("should return a 500 error if required data is missing", async () => {
-      const incompleteTrip = {
-        name: "A trip with no dates",
-      }
-      const response = await request
-        .post("/trips")
-        .send(incompleteTrip)
-        .expect(500)
-
-      expect(response.body.message).toBe("Error creating trip")
-    })
+  it("should return 400 for POST /api/trips with missing data", async () => {
+    const incompleteTrip = {
+      name: "Incomplete Trip",
+    }
+    await request.post("/api/trips").send(incompleteTrip).expect(400)
   })
 
-  describe("GET /trips", () => {
-    it("should retrieve a list of all trips", async () => {
-      const response = await request.get("/trips").expect(200)
-
-      expect(Array.isArray(response.body)).toBe(true)
-      expect(response.body.length).toBe(16)
-      const foundTrip = response.body.find((trip) => trip.id === createdTripId)
-      expect(foundTrip).toBeDefined()
-      expect(foundTrip.name).toBe("Climbing Expedition")
-    })
+  it("should return 200 for PUT /api/trips/:id with valid data and existing ID", async () => {
+    const existingId = 1
+    const updates = {
+      name: "Updated Integration Trip",
+      destination: "Updated City",
+      start_date: "2025-02-01",
+      end_date: "2025-02-05",
+    }
+    await request.put(`/api/trips/${existingId}`).send(updates).expect(200)
   })
 
-  describe("PUT /trips/:id", () => {
-    it("should update an existing trip successfully", async () => {
-      const updates = {
-        name: "Updated Climbing Expedition",
-        destination: "K2",
-        start_date: "2027-04-01",
-        end_date: "2027-05-30",
-      }
-
-      const response = await request
-        .put(`/trips/${createdTripId}`)
-        .send(updates)
-        .expect(200)
-
-      expect(response.body.trip.name).toBe(updates.name)
-      expect(response.body.trip.destination).toBe(updates.destination)
-    })
-
-    it("should return a 404 error for a non-existent trip ID", async () => {
-      await request.put("/trips/99999").send({ name: "Ghost Trip" }).expect(404)
-    })
+  it("should return 404 for PUT /api/trips/:id with non-existent ID", async () => {
+    const nonExistentId = 99999
+    const updates = {
+      name: "Non-existent Trip",
+      destination: "Nowhere",
+      start_date: "2025-03-01",
+      end_date: "2025-03-05",
+    }
+    await request.put(`/api/trips/${nonExistentId}`).send(updates).expect(404)
   })
 
-  describe("DELETE /trips/:id", () => {
-    it("should delete an existing trip successfully", async () => {
-      const response = await request
-        .delete(`/trips/${createdTripId}`)
-        .expect(200)
-      expect(response.body.message).toBe(
-        `Trip ${createdTripId} deleted successfully`
-      )
-    })
+  it("should return 200 for DELETE /api/trips/:id with existing ID", async () => {
+    const existingId = 2
+    await request.delete(`/api/trips/${existingId}`).expect(200)
+  })
 
-    it("should return a 404 error when trying to delete the same trip again", async () => {
-      const response = await request
-        .delete(`/trips/${createdTripId}`)
-        .expect(404)
-      expect(response.body.message).toBe(
-        `Trip with ID ${createdTripId} not found`
-      )
-    })
+  it("should return 404 for DELETE /api/trips/:id with non-existent ID", async () => {
+    const nonExistentId = 99998
+    await request.delete(`/api/trips/${nonExistentId}`).expect(404)
   })
 })

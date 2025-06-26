@@ -2,7 +2,6 @@ const tripController = (db) => ({
   createTrip: async (req, res) => {
     try {
       const { name, destination, start_date, end_date } = req.body
-      // Add input validation
       if (!name || !destination || !start_date || !end_date) {
         return res.status(400).json({
           message:
@@ -46,7 +45,6 @@ const tripController = (db) => ({
     try {
       const { id } = req.params
       const { name, destination, start_date, end_date } = req.body
-      // Add input validation
       if (!name || !destination || !start_date || !end_date) {
         return res.status(400).json({
           message:

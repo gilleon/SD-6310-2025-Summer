@@ -1,6 +1,6 @@
 import request from "supertest";
-import app from "./app.js";
-import { userService } from "./userService.js";
+import app from "../app.js";
+import { userService } from "../userService.js";
 import jest from "jest-mock";
 
 describe("GET /users", () => {

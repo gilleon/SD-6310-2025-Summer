@@ -2,16 +2,16 @@
 // RESTful routes for lease operations
 
 import express from 'express';
-import bikesDb from '../bikesDbSetup.js'; // Use our isolated database connection
-import LeaseService from '../services/leases.service.js';
-import LeaseController from '../controllers/leases.controller.js';
+import bikesDb from '../../data/bikesDbSetup.js'; // Use our isolated database connection
+import LeaseService from '../../services/leases.service.js';
+import LeaseController from '../../controllers/leases.controller.js';
 import {
   validateLeaseCreate,
   validateLeaseUpdate,
   validateLeasePatch,
   validateLeaseQuery,
   validateLeaseId
-} from '../validations/leases.validation.js';
+} from '../../validations/leases.validation.js';
 
 // Factory function to create routes
 function createLeaseRoutes() {

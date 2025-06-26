@@ -1,6 +1,6 @@
 import express from "express";
-import { RESPONSE_CODES } from "../utils/constants.js";
-import { MissingInputException, BadInputException } from "../utils/exceptions.js";
+import { RESPONSE_CODES } from "../../.vscode/utils/constants.js";
+import { MissingInputException, BadInputException } from "../../.vscode/utils/exceptions.js";
 
 const router = express.Router();
 

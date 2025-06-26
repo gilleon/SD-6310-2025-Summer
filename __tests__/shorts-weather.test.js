@@ -1,6 +1,6 @@
 
 import request from "supertest";
-import app from './app.js';
+import app from '../app.js';
 
 describe('/api/shorts-weather endpoint', () => {
     test('GET /api/shorts-weather returns a message', async () => {

@@ -1,5 +1,5 @@
 // __tests__/joke.test.js
-import app from './app.js';
+import app from '../app.js';
 import request from 'supertest';
 
 describe('/api/joke → concise, non‐redundant tests', () => {

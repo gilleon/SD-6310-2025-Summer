@@ -1,5 +1,5 @@
 import request from 'supertest';
-import app from './app.js';
+import app from '../app.js';
 
 describe('some endpoints return 200', () => {
     for (const endpoint of [ '/users', "/", "/listings"]) {

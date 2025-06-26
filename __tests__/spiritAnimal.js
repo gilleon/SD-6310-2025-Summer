@@ -1,5 +1,5 @@
 import request from 'supertest';
-import app from './app.js';
+import app from '../app.js';
 
 describe("GET /api/spirit-animal", () => {
   it("should return 200 and a valid spirit animal with a message", async () => {

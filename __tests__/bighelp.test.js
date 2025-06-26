@@ -1,8 +1,8 @@
 
 
 import request from "supertest";
-import app from './app.js';
-import categories from './categories.js';
+import app from '../app.js';
+import categories from '../data/categories.js';
 
 describe('/api/bighelp endpoint', () => {
   test('GET /api/bighelp returns a response and a message string', async () => {

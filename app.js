@@ -1,36 +1,36 @@
 import cors from "cors";
 import express from "express";
-import { userService } from "./userService.js";
-import { getListings } from "./listingsService.js";
-import tileTypeRouter from "./routes/tileTypeRoutes.js";
-import gameRouter from "./routes/gameRoutes.js";
-import boardRouter from "./routes/boardRoutes.js";
-import factionRouter from "./routes/factionRoutes.js";
-import booksRouter from "./routes/book-journal/books.js";
-import readersRouter from "./routes/book-journal/readers.js";
-import reviewsRouter from "./routes/book-journal/reviews.js";
-import categories from "./categories.js";
-import climbingRouter from "./routes/climbing.js";
-import quotes from "./routes/quotes.js";
-import setupDatabase from "./dbSetup.js";
-import createGearHandlers from "./gear/gearHandler.js";
+import { userService } from "./endpoints/userService.js";
+import { getListings } from "./data/listingsService.js";
+import tileTypeRouter from "./endpoints/routes/tileTypeRoutes.js";
+import gameRouter from "./endpoints/routes/gameRoutes.js";
+import boardRouter from "./endpoints/routes/boardRoutes.js";
+import factionRouter from "./endpoints/routes/factionRoutes.js";
+import booksRouter from "./endpoints/routes/book-journal/books.js";
+import readersRouter from "./endpoints/routes/book-journal/readers.js";
+import reviewsRouter from "./endpoints/routes/book-journal/reviews.js";
+import categories from "./data/categories.js";
+import climbingRouter from "./endpoints/routes/climbing.js";
+import quotes from "./endpoints/routes/quotes.js";
+import setupDatabase from "./sql/ToServer/dbSetup.js";
+import createGearHandlers from "./endpoints/gear/gearHandler.js";
 
-import adrouter from "./routes/ads.js"
+import adrouter from "./endpoints/routes/ads.js"
 
-import createLeaseRoutes from './routes/leases.routes.js';
+import createLeaseRoutes from './endpoints/routes/leases.routes.js';
 
 
-import petsRouter from "./routes/pets.js";
-import appointmentsRouter from "./routes/appointments.js";
-import leadRouter from "./routes/leadRoutes.js";
-import propertyRouter from "./routes/propertyRoutes.js";
+import petsRouter from "./endpoints/routes/pets.js";
+import appointmentsRouter from "./endpoints/routes/appointments.js";
+import leadRouter from "./endpoints/routes/leadRoutes.js";
+import propertyRouter from "./endpoints/routes/propertyRoutes.js";
 
-import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
-import createBikeRoutes from './routes/bikes.routes.js';
+import { handleGetMovies, handlePostMovies } from "./endpoints/movies/movieHandler.js";
+import createBikeRoutes from './endpoints/routes/bikes.routes.js';
 
-import taskRoutes from './routes/tasks.js';
-import userRoutes from './routes/users.js';
-import holidayRouter from './routes/holiday-app.js';
+import taskRoutes from './endpoints/routes/tasks.js';
+import userRoutes from './endpoints/routes/users.js';
+import holidayRouter from './endpoints/routes/holiday-app.js';
 
 const db = setupDatabase();
 const {
@@ -55,10 +55,10 @@ const {
   } = createGearHandlers(db);
 
 //  alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-import groceryRouter from './ai-endpoints/grocery_endpoints.js';
-import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
-import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
-import rdb from './ai-endpoints/rdb_connect.js';
+import groceryRouter from './endpoints/ai-endpoints/grocery_endpoints.js';
+import recipeRouter  from './endpoints/ai-endpoints/recipe_endpoints.js';
+import fridgeRouter from "./endpoints/ai-endpoints/fridge_endpoints.js";
+import rdb from './endpoints/ai-endpoints/rdb_connect.js';
 
 const app = express();
 app.use(express.json());

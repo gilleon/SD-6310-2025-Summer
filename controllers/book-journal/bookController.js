@@ -1,3 +1,4 @@
+import { books } from "../../data/books.js";
 
 // GET all books or filter by genre and/or minimum rating
 export async function getBooks(req, res, db) {

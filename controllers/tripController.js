@@ -26,7 +26,7 @@ const tripController = (db) => ({
     } catch (error) {
       res
         .status(500)
-        .json({ message: "Error creating trip", error: error.message })
+        .json({ message: "Error creating a trip", error: error.message })
     }
   },
 
@@ -76,7 +76,7 @@ const tripController = (db) => ({
     } catch (error) {
       res
         .status(500)
-        .json({ message: "Error updating trip", error: error.message })
+        .json({ message: "Error updating a trip", error: error.message })
     }
   },
 
@@ -96,7 +96,7 @@ const tripController = (db) => ({
     } catch (error) {
       res
         .status(500)
-        .json({ message: "Error deleting trip", error: error.message })
+        .json({ message: "Error deleting a trip", error: error.message })
     }
   },
 })

@@ -177,6 +177,13 @@ const handlePostLead = async (req, res, db) => {
       });
     }
     
+    if (parsedBudgetMin && parsedBudgetMax && parsedBudgetMin > parsedBudgetMax) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum cannot be greater than budget maximum'
+      });
+    }
+    
     const query = `
       INSERT INTO leads (first_name, last_name, email, phone, lead_source, lead_status, budget_min, budget_max)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -277,6 +284,13 @@ const handlePutLead = async (req, res, db) => {
       });
     }
     
+    if (parsedBudgetMin && parsedBudgetMax && parsedBudgetMin > parsedBudgetMax) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum cannot be greater than budget maximum'
+      });
+    }
+    
     const query = `
       UPDATE leads 
       SET 
@@ -350,6 +364,9 @@ const handlePatchLead = async (req, res, db) => {
     const params = [];
     let paramIndex = 1;
     
+    let budgetMin = null;
+    let budgetMax = null;
+    
     for (const [key, value] of Object.entries(updates)) {
       if (allowedFields.includes(key)) {
         if (key === 'email') {
@@ -380,6 +397,8 @@ const handlePatchLead = async (req, res, db) => {
               message: `${key} must be a valid number`
             });
           }
+          if (key === 'budget_min') budgetMin = numValue;
+          if (key === 'budget_max') budgetMax = numValue;
           setClause.push(`${key} = $${paramIndex}`);
           params.push(numValue);
         } else {
@@ -388,6 +407,13 @@ const handlePatchLead = async (req, res, db) => {
         }
         paramIndex++;
       }
+    }
+    
+    if (budgetMin && budgetMax && budgetMin > budgetMax) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum cannot be greater than budget maximum'
+      });
     }
     
     if (setClause.length === 0) {

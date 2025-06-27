@@ -1,12 +1,40 @@
 import { books } from "../../data/books.js";
 
-// GET all books or filter by genre
+// GET all books or filter by genre and/or minimum rating
 export async function getBooks(req, res, db) {
-  const { genre } = req.query;
+  const { genre, minimumRating } = req.query;
+  
   try {
-    const books = genre
-      ? await db.any("SELECT * FROM books WHERE genre = $1", [genre])
-      : await db.any("SELECT * FROM books");
+    let query = `
+      SELECT b.*, COALESCE(AVG(r.rating), 0) as average_rating
+      FROM books b
+      LEFT JOIN reviews r ON b.id = r.book_id
+    `;
+    
+    const conditions = [];
+    const params = [];
+    let paramIndex = 1;
+    
+    if (genre) {
+      conditions.push(`LOWER(b.genre) = LOWER($${paramIndex})`);
+      params.push(genre);
+      paramIndex++;
+    }
+    
+    if (conditions.length > 0) {
+      query += ` WHERE ${conditions.join(' AND ')}`;
+    }
+    
+    query += ' GROUP BY b.id, b.title, b.author, b.published_year, b.genre';
+    
+    if (minimumRating) {
+      query += ` HAVING COALESCE(AVG(r.rating), 0) >= $${paramIndex}`;
+      params.push(parseFloat(minimumRating));
+    }
+    
+    query += ' ORDER BY b.id';
+    
+    const books = await db.any(query, params);
     res.json(books);
   } catch (err) {
     res.status(500).json({ error: err.message });

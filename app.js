@@ -30,6 +30,7 @@ import recipeRouter from "./ai-endpoints/recipe_endpoints.js";
 import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
 import rdb from "./ai-endpoints/rdb_connect.js";
 import tripRouter from "./routes/tripRoutes.js";
+import { getTrivia } from "./controllers/triviaController.js";
 
 const db = setupDatabase();
 const {

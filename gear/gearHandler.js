@@ -46,6 +46,7 @@ const createGearHandlers = (db) => {
         owner_id,
         title?.trim(),
         description?.trim(),
+        price_per_day,
         city?.trim(),
         state?.trim(),
         zip?.trim(),

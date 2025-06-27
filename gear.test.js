@@ -18,7 +18,7 @@ describe("PATCH /gear/:id price_per_day validation", () => {
   });
 
   it("successfully updates with valid price_per_day", async () => {
-    mockDb.none.mockResolvedValueOnce(); // Simulate DB update success
+    mockDb.none.mockResolvedValueOnce();
 
     const response = await request(app).patch("/gear/1").send({
       price_per_day: 25,
@@ -27,10 +27,10 @@ describe("PATCH /gear/:id price_per_day validation", () => {
     expect(response.status).toBe(200);
     expect(response.body.message).toBe("Gear updated successfully");
     expect(mockDb.none).toHaveBeenCalledWith(expect.any(String), [
-      undefined, // title
-      undefined, // description
-      25, // price_per_day
-      "1", // id from params
+      undefined,
+      undefined,
+      25,
+      "1",
     ]);
   });
 });

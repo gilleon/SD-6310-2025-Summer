@@ -1,6 +1,5 @@
-// app.test.js
 import express from "express";
-import createGearHandlers from "./gear/gearHandler.js"; // adjust path if needed
+import createGearHandlers from "./gear/gearHandler.js";
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 const mockDb = {
   none: jest.fn(),
@@ -12,8 +11,8 @@ const mockDb = {
 const app = express();
 app.use(express.json());
 
-const { handlePatchGear } = createGearHandlers(mockDb); // Inject the mocked DB
+const { handlePatchGear } = createGearHandlers(mockDb);
 
-app.patch("/gear/:id", handlePatchGear); // Only patch for this test
+app.patch("/gear/:id", handlePatchGear);
 
 export { app, mockDb };

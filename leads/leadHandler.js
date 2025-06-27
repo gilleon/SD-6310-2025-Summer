@@ -129,7 +129,7 @@ const handlePostLead = async (req, res, db) => {
       last_name, 
       email, 
       phone, 
-      lead_source = 'website', // Default value since it's required in DB
+      lead_source = 'website',
       lead_status = 'new', 
       budget_min, 
       budget_max 
@@ -148,6 +148,16 @@ const handlePostLead = async (req, res, db) => {
         success: false,
         message: 'Valid email address is required'
       });
+    }
+    
+    if (phone && phone.trim()) {
+      const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+      if (!phoneRegex.test(phone.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: 'Phone number must be at least 10 digits and contain only numbers, spaces, hyphens, parentheses, or plus sign'
+        });
+      }
     }
     
     const parsedBudgetMin = budget_min ? parseInt(budget_min) : null;
@@ -191,7 +201,7 @@ const handlePostLead = async (req, res, db) => {
     });
   } catch (error) {
     console.error('Error creating lead:', error);
-    if (error.code === '23505') { // Unique constraint violation
+    if (error.code === '23505') {
       return res.status(409).json({
         success: false,
         message: 'Lead with this email already exists'
@@ -238,6 +248,16 @@ const handlePutLead = async (req, res, db) => {
         success: false,
         message: 'Valid email address is required'
       });
+    }
+    
+    if (phone && phone.trim()) {
+      const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+      if (!phoneRegex.test(phone.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: 'Phone number must be at least 10 digits and contain only numbers, spaces, hyphens, parentheses, or plus sign'
+        });
+      }
     }
     
     const parsedBudgetMin = budget_min ? parseInt(budget_min) : null;
@@ -338,6 +358,16 @@ const handlePatchLead = async (req, res, db) => {
             return res.status(400).json({
               success: false,
               message: 'Valid email address is required'
+            });
+          }
+        }
+        
+        if (key === 'phone' && value && value.trim()) {
+          const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+          if (!phoneRegex.test(value.trim())) {
+            return res.status(400).json({
+              success: false,
+              message: 'Phone number must be at least 10 digits and contain only numbers, spaces, hyphens, parentheses, or plus sign'
             });
           }
         }

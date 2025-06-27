@@ -44,12 +44,12 @@ const createGearHandlers = (db) => {
     try {
       const newGear = await db.one(query, [
         owner_id,
-        title,
-        description,
+        title?.trim(),
+        description?.trim(),
         price_per_day,
-        city,
-        state,
-        zip,
+        city?.trim(),
+        state?.trim(),
+        zip?.trim(),
       ]);
       res.status(201).json([newGear]);
     } catch (error) {

@@ -2,8 +2,6 @@ import request from "supertest";
 import { app, mockDb } from "./testApp.js";
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 
-
-
 describe("PATCH /gear/:id price_per_day validation", () => {
   it("returns 400 if price_per_day is not a number", async () => {
     const response = await request(app).patch("/gear/1").send({
@@ -30,9 +28,10 @@ describe("PATCH /gear/:id price_per_day validation", () => {
       25,
       "1",
     ]);
-    
-describe("POST /gear trims inputs", () => {
+  });
+});
 
+describe("POST /gear trims inputs", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -80,6 +79,5 @@ describe("POST /gear trims inputs", () => {
     expect(gear.city).toBe("Boulder");
     expect(gear.state).toBe("CO");
     expect(gear.zip).toBe("80301");
-
   });
 });

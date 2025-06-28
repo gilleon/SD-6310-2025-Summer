@@ -1,3 +1,5 @@
+import { RESPONSE_CODES } from "../utils/constants.js";
+
 const tripController = (db) => ({
   createTrip: async (req, res) => {
     try {
@@ -99,6 +101,22 @@ const tripController = (db) => ({
         .json({ message: "Error deleting trip", error: error.message })
     }
   },
+
+  getActivites: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const query = `SELECT * FROM ACTIVITIES WHERE tripId = $1`;
+      const tripActivities = await db.any(query, [id]);
+
+      return res.json({
+        activities: tripActivities
+      })
+    } catch(error) {
+      return res.status(RESPONSE_CODES.INTERNAL_SERVER_ERROR).json({
+        message: "Unknown error occured"
+      });
+    }
+  }
 })
 
 export default tripController

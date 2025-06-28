@@ -6,11 +6,11 @@ import {
   handlePutLead,
   handlePatchLead,
   handleDeleteLead
-} from '../leadHandler.js';
+} from '../leads/leadHandler.js';
 import {
   handleGetLeadAnalytics,
   handleGetLeadFunnel
-} from '../leadAnalyticsHandler.js';
+} from '../leads/leadAnalyticsHandler.js';
 
 const router = express.Router();
 

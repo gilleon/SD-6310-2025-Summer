@@ -23,6 +23,11 @@ jest.unstable_mockModule('../dbSetup.js', () => ({
 const app = (await import('../app.js')).default;
 
 describe("GET /api/trips Endpoint", () => {
+  test("GET /api/trips returns success status", async () => {
+    const res = await request(app).get('/api/trips');
+    expect(res.status).toBe(RESPONSE_CODES.SUCCESS);
+  });
+
   test("GET /api/trips/:id/activities returns success status", async () => {
     const res = await request(app).get('/api/trips/1/activities');
     expect(res.status).toBe(RESPONSE_CODES.SUCCESS);

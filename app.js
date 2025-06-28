@@ -31,6 +31,7 @@ import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
 import rdb from "./ai-endpoints/rdb_connect.js";
 import tripRouter from "./routes/tripRoutes.js";
 import { getTrivia } from "./controllers/triviaController.js";
+import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
 
 const db = setupDatabase();
 const {
@@ -64,6 +65,7 @@ app.use(cors(corsOptions));
 
 app.use("/api/bikes", createBikeRoutes(db));
 app.use("/api/leases", createLeaseRoutes(db));
+app.use("/api/leads", leadAnalyticsRouter(db));
 
 groceryRouter(app, rdb);
 recipeRouter(app, rdb);

@@ -1,5 +1,5 @@
-import { describe, test, expect, beforeEach, afterEach } from '@jest/globals';
-import { handleGetLeadAnalytics, handleGetLeadFunnel } from '../leadAnalyticsHandler.js';
+import { describe, test, expect, beforeEach, jest } from '@jest/globals';
+import { handleGetLeadAnalytics, handleGetLeadFunnel } from '../leads/leadAnalyticsHandler.js';
 
 const mockLeadAnalyticsData = [
   { category: 'new', count: 25, avg_budget_min: 300000, avg_budget_max: 500000, leads_with_budget: 20 },
@@ -58,25 +58,25 @@ const mockFunnelData = [
   }
 ];
 
-const mockDb = {
-  any: jest.fn(),
-  one: jest.fn()
-};
-
 const createMockResponse = () => {
-  const res = {
-    status: jest.fn().mockReturnThis(),
-    json: jest.fn().mockReturnThis()
-  };
+  const res = {};
+  res.status = jest.fn().mockReturnValue(res);
+  res.json = jest.fn().mockReturnValue(res);
   return res;
 };
 
 describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
-  let mockReq, mockRes;
+  let mockReq, mockRes, mockDb;
 
   beforeEach(() => {
     mockReq = { query: {} };
     mockRes = createMockResponse();
+    
+    mockDb = {
+      any: jest.fn(),
+      one: jest.fn()
+    };
+    
     jest.clearAllMocks();
   });
 
@@ -95,7 +95,7 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
           group_by: 'status',
           summary: {
             ...mockSummaryData,
-            conversion_rate_percent: 12.31, 
+            conversion_rate_percent: 12.31,
             qualification_rate_percent: 35.38 
           },
           analytics: mockLeadAnalyticsData,
@@ -108,9 +108,11 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
       const periods = ['7', '30', '90', '365', 'all'];
       
       for (const period of periods) {
+        // Create fresh mocks for each iteration
         const mockRes = createMockResponse();
-        mockReq.query = { period };
+        const mockDb = { any: jest.fn(), one: jest.fn() };
         
+        mockReq.query = { period };
         mockDb.any.mockResolvedValue(mockLeadAnalyticsData);
         mockDb.one.mockResolvedValue(mockSummaryData);
 
@@ -118,6 +120,7 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
 
         expect(mockRes.status).toHaveBeenCalledWith(200);
         const expectedPeriod = period === 'all' ? 'all_time' : `last_${period}_days`;
+        
         expect(mockRes.json).toHaveBeenCalledWith(
           expect.objectContaining({
             success: true,
@@ -134,8 +137,9 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
       
       for (const groupBy of groupByOptions) {
         const mockRes = createMockResponse();
-        mockReq.query = { group_by: groupBy };
+        const mockDb = { any: jest.fn(), one: jest.fn() };
         
+        mockReq.query = { group_by: groupBy };
         mockDb.any.mockResolvedValue(mockLeadAnalyticsData);
         mockDb.one.mockResolvedValue(mockSummaryData);
 
@@ -260,8 +264,9 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
       
       for (const period of periods) {
         const mockRes = createMockResponse();
-        mockReq.query = { period };
+        const mockDb = { any: jest.fn(), one: jest.fn() };
         
+        mockReq.query = { period };
         mockDb.any.mockResolvedValue(mockFunnelData);
         mockDb.one.mockResolvedValue({
           total_leads: 30,
@@ -355,7 +360,7 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
       expect(response.data).toHaveProperty('summary');
       expect(response.data).toHaveProperty('analytics');
       expect(response.data).toHaveProperty('generated_at');
-
+      
       expect(response.data.summary).toHaveProperty('conversion_rate_percent');
       expect(response.data.summary).toHaveProperty('qualification_rate_percent');
     });
@@ -378,7 +383,7 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
       expect(response.data).toHaveProperty('overall');
       expect(response.data).toHaveProperty('by_source');
       expect(response.data).toHaveProperty('generated_at');
-
+      
       expect(response.data.overall).toHaveProperty('qualification_rate');
       expect(response.data.overall).toHaveProperty('conversion_rate');
       

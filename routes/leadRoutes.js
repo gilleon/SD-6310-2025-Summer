@@ -1,5 +1,4 @@
 import express from 'express';
-import setupDatabase from '../dbSetup.js';
 import {
   handleGetLeads,
   handleGetLead,
@@ -7,16 +6,33 @@ import {
   handlePutLead,
   handlePatchLead,
   handleDeleteLead
-} from '../leads/leadHandler.js';
+} from '../leadHandler.js';
+import {
+  handleGetLeadAnalytics,
+  handleGetLeadFunnel
+} from '../leadAnalyticsHandler.js';
 
 const router = express.Router();
-// const db = setupDatabase();
 
-router.get('/', (req, res) => handleGetLeads(req, res, db));
-router.get('/:id', (req, res) => handleGetLead(req, res, db));
-router.post('/', (req, res) => handlePostLead(req, res, db));
-router.put('/:id', (req, res) => handlePutLead(req, res, db));
-router.patch('/:id', (req, res) => handlePatchLead(req, res, db));
-router.delete('/:id', (req, res) => handleDeleteLead(req, res, db));
+router.get('/', (req, res, db) => handleGetLeads(req, res, db));
+router.get('/:id', (req, res, db) => handleGetLead(req, res, db));
+router.post('/', (req, res, db) => handlePostLead(req, res, db));
+router.put('/:id', (req, res, db) => handlePutLead(req, res, db));
+router.patch('/:id', (req, res, db) => handlePatchLead(req, res, db));
+router.delete('/:id', (req, res, db) => handleDeleteLead(req, res, db));
 
-export default router;
+router.get('/analytics/summary', (req, res, db) => handleGetLeadAnalytics(req, res, db));
+router.get('/analytics/funnel', (req, res, db) => handleGetLeadFunnel(req, res, db));
+
+export default (db) => {
+  router.stack.forEach(layer => {
+    if (layer.route) {
+      layer.route.stack.forEach(routeLayer => {
+        const originalHandler = routeLayer.handle;
+        routeLayer.handle = (req, res, next) => originalHandler(req, res, db);
+      });
+    }
+  });
+  
+  return router;
+};

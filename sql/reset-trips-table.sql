@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS activites;
 DROP TABLE IF EXISTS trips;
 
 CREATE TABLE trips (
@@ -23,3 +24,19 @@ SELECT
   start_date,
   start_date + (floor(random() * 12) + 3) * '1 day'::interval
 FROM generated_trips;
+
+CREATE TABLE activities (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description VARCHAR(255),
+  tripId INT NOT NULL,
+  created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (tripId) REFERENCES trips(id)
+);
+
+INSERT INTO activities (title, description, tripId)
+VALUES
+  ('Eat Pizza', 'Pizza is delicious you better not deny', 1),
+  ('Go Rock Climbing', 'Pretty nice climbing gyms here', 5),
+  ('Find a ramen spot', 'Im going to be hungry if we dont go...', 3);

@@ -89,9 +89,11 @@ const handlePostEvent = async (db, req, res) => {
     
     if (error.type === "MISSING_INPUT" || error.type === "INVALID_INPUT") {
       data.message = error.message;
+      data.error_code = error.type;
       status = 400;
     } else {
       data.message = "An unexpected error occurred while creating the event";
+      data.error_code = "SERVER_ERROR";
       status = 500;
     }
   }

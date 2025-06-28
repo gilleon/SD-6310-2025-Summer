@@ -35,10 +35,10 @@ const tripController = (db) => ({
   getTrips: async (req, res) => {
     try {
       const trips = await db.any("SELECT * FROM trips")
-      res.status(200).json(trips)
+      res.status(RESPONSE_CODES.SUCCESS).json(trips)
     } catch (error) {
       res
-        .status(500)
+        .status(RESPONSE_CODES.INTERNAL_SERVER_ERROR)
         .json({ message: "Error fetching trips", error: error.message })
     }
   },

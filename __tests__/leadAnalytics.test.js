@@ -108,7 +108,6 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
       const periods = ['7', '30', '90', '365', 'all'];
       
       for (const period of periods) {
-        // Create fresh mocks for each iteration
         const mockRes = createMockResponse();
         const mockDb = { any: jest.fn(), one: jest.fn() };
         
@@ -182,6 +181,9 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
     });
 
     test('should handle database errors gracefully', async () => {
+      const originalConsoleError = console.error;
+      console.error = jest.fn();
+      
       mockDb.any.mockRejectedValue(new Error('Database connection failed'));
 
       await handleGetLeadAnalytics(mockReq, mockRes, mockDb);
@@ -191,6 +193,8 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
         success: false,
         message: 'Failed to generate lead analytics'
       });
+      
+      console.error = originalConsoleError;
     });
 
     test('should calculate conversion rates correctly with zero leads', async () => {
@@ -335,6 +339,9 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
     });
 
     test('should handle database errors in funnel endpoint', async () => {
+      const originalConsoleError = console.error;
+      console.error = jest.fn();
+      
       mockDb.any.mockRejectedValue(new Error('Database query failed'));
 
       await handleGetLeadFunnel(mockReq, mockRes, mockDb);
@@ -344,6 +351,8 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
         success: false,
         message: 'Failed to generate lead funnel data'
       });
+      
+      console.error = originalConsoleError;
     });
   });
 
@@ -361,6 +370,7 @@ describe('Lead Analytics Handler Tests (MINOR Feature)', () => {
       expect(response.data).toHaveProperty('analytics');
       expect(response.data).toHaveProperty('generated_at');
       
+      // Verify summary has calculated rates
       expect(response.data.summary).toHaveProperty('conversion_rate_percent');
       expect(response.data.summary).toHaveProperty('qualification_rate_percent');
     });

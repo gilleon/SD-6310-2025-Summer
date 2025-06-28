@@ -2,7 +2,7 @@ import express from 'express';
 import {
   handleGetLeadAnalytics,
   handleGetLeadFunnel
-} from '../leadAnalyticsHandler.js';
+} from '../leads/leadAnalyticsHandler.js';
 
 const router = express.Router();
 

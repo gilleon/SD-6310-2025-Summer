@@ -1,10 +1,6 @@
 import cors from "cors";
 import express from "express";
 import { getListings } from "./listingsService.js";
-import tileTypeRouter from "./routes/tileTypeRoutes.js";
-import gameRouter from "./routes/gameRoutes.js";
-import boardRouter from "./routes/boardRoutes.js";
-import factionRouter from "./routes/factionRoutes.js";
 import booksRouter from "./routes/book-journal/books.js";
 import readersRouter from "./routes/book-journal/readers.js";
 import reviewsRouter from "./routes/book-journal/reviews.js";
@@ -110,11 +106,6 @@ app.get("/confirm-teapot", (req, res) => {
 
 app.get("/users", (req, res) => handleGetUsers(db, req, res));
 app.get("/users/count", (req, res) => handleGetUsersCount(db, req, res));
-
-app.use("/api/tile-types", tileTypeRouter(db));
-app.use("/api/games", gameRouter(db));
-app.use("/api/boards", boardRouter(db));
-app.use("/api/factions", factionRouter(db));
 
 app.use("/api/pets", petsRouter(db));
 app.use("/api/appointments", appointmentsRouter(db));

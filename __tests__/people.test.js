@@ -1,21 +1,70 @@
-import app from "../app.js";
-import request from "supertest";
+import { jest } from '@jest/globals';
+import request from 'supertest';
 
-describe("GET /api/people Endpoint Structure", () => {
-  it("Should accept search query parameter without crashing", async () => {
-    const res = await request(app).get("/api/people?search=test");
-    
-    // We expect either 200 (success) or 500 (db error), but not 404 (route not found)
-    expect([200, 500]).toContain(res.status);
-    
-    // Response should have proper structure
-    expect(res.body).toHaveProperty('message');
+const mockAny = jest.fn().mockResolvedValue([
+  {
+    id: 1,
+    name: "Mom",
+    birthday: "1965-03-15",
+    relationship: "family",
+    notes: "Loves gardening and cooking"
+  },
+  {
+    id: 2,
+    name: "Dad", 
+    birthday: "1963-07-22",
+    relationship: "family",
+    notes: "Into woodworking and golf"
+  }
+]);
+
+jest.unstable_mockModule('../dbSetup.js', () => ({
+  default: jest.fn(() => ({
+    any: mockAny,
+    one: jest.fn(),
+    none: jest.fn(),
+    oneOrNone: jest.fn(),
+  }))
+}));
+
+const app = (await import('../app.js')).default;
+
+describe("GET /api/people Endpoint", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
   });
 
-  it("Should work without search parameter", async () => {
-    const res = await request(app).get("/api/people");
-    
-    expect([200, 500]).toContain(res.status);
+  test("GET /api/people returns success status", async () => {
+    const res = await request(app).get('/api/people');
+    expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('message');
+    expect(res.body).toHaveProperty('people');
+    
+    // no search still works - backward compatibility test
+    expect(mockAny).toHaveBeenCalledWith('SELECT * FROM people ORDER BY name', []);
+  });
+
+  test("GET /api/people with search parameter calls correct SQL", async () => {
+    const res = await request(app).get('/api/people?search=mom');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('message');
+    expect(res.body).toHaveProperty('people');
+    
+    // new search functionality works
+    expect(mockAny).toHaveBeenCalledWith(
+      'SELECT * FROM people WHERE LOWER(name) LIKE $1 ORDER BY name', 
+      ['%mom%']
+    );
+  });
+
+  test("Search parameter is case-insensitive", async () => {
+    const res = await request(app).get('/api/people?search=MOM');
+    expect(res.status).toBe(200);
+    
+    // lowercase conversion works
+    expect(mockAny).toHaveBeenCalledWith(
+      'SELECT * FROM people WHERE LOWER(name) LIKE $1 ORDER BY name', 
+      ['%mom%']
+    );
   });
 });

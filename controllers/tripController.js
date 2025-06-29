@@ -102,7 +102,7 @@ const tripController = (db) => ({
     }
   },
 
-  getActivites: async (req, res) => {
+  getActivities: async (req, res) => {
     try {
       const { id } = req.params;
       const query = `SELECT * FROM ACTIVITIES WHERE tripId = $1`;

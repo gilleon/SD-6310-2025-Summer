@@ -9,7 +9,7 @@ const tripRouter = (db) => {
 
   router.route("/:id").put(controller.updateTrip).delete(controller.deleteTrip)
 
-  router.route("/:id/activities").get(controller.getActivites);
+  router.route("/:id/activities").get(controller.getActivities);
 
   return router
 }

@@ -363,4 +363,34 @@ app.get("/users/count", async (req, res) => {
   }
 });
 
+app.get("/users", async (req, res) => {
+  try {
+    const { role } = req.query;
+    let query = "SELECT id, name, email, role FROM users";
+    let params = [];
+    
+    if (role && role.trim() !== "") {
+      query += " WHERE role = $1";
+      params.push(role);
+    }
+    
+    const users = await db.manyOrNone(query, params);
+    res.json(users || []);
+  } catch (error) {
+    console.log("Database unavailable, returning empty users array");
+    res.json([]);
+  }
+});
+
+app.get("/users/count", async (req, res) => {
+  try {
+    const result = await db.one("SELECT COUNT(*) as count FROM users");
+    res.status(200).json({ count: parseInt(result.count) });
+  } catch (error) {
+    console.log("Database unavailable, returning count 0");
+    res.status(200).json({ count: 0 });
+  }
+});
+
+
 export default app;

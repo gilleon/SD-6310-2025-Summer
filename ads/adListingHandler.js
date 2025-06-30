@@ -1,16 +1,30 @@
 export const handleGetListings = async (db, req, res) => {
   try {
-    const { business_id } = req.query;
-    
-    let listings;
+    const { business_id, search } = req.query;
+
+    let baseQuery = `SELECT * FROM ad_listings`;
+    let conditions = [];
+    let values = [];
+
     if (business_id) {
-      // Filter by business_id if provided
-      listings = await db.any('SELECT * FROM ad_listings WHERE business_id = $1', [business_id]);
-    } else {
-      // Return all ads if no business_id provided
-      listings = await db.any('SELECT * FROM ad_listings');
+      conditions.push(`business_id = $${values.length + 1}`);
+      values.push(business_id);
     }
-    
+
+    if (search) {
+      conditions.push(`(
+        description ILIKE $${values.length + 1}
+        OR category ILIKE $${values.length + 1}
+      )`);
+      values.push(`%${search}%`);
+    }
+
+    if (conditions.length > 0) {
+      baseQuery += ` WHERE ` + conditions.join(' AND ');
+    }
+
+    const listings = await db.any(baseQuery, values);
+
     res.json(listings);
   } catch (err) {
     console.error('ad-listings error:', err);

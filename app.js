@@ -28,6 +28,7 @@ import rdb from "./ai-endpoints/rdb_connect.js";
 import tripRouter from "./routes/tripRoutes.js";
 import { getTrivia } from "./controllers/triviaController.js";
 import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
+import taskStatsRouter from "./routes/taskStats.js";
 
 const db = setupDatabase();
 const {
@@ -334,5 +335,7 @@ app.get("/api/health", (req, res) => {
     },
   });
 });
+
+app.use("/api/task-stats", taskStatsRouter(db));
 
 export default app;

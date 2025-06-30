@@ -43,9 +43,12 @@ jobs:
           MINOR=$(echo $VERSION | cut -d. -f2)
           PATCH=$(echo $VERSION | cut -d. -f3)
 
-          # Get commit messages from the PR
-          PR_NUMBER=$(jq --raw-output .pull_request.number "$GITHUB_EVENT_PATH")
-          COMMITS=$(gh pr view $PR_NUMBER --json commits -q '.commits[].commit.message')
+          # Get commit messages since the latest tag
+          if [ "$LATEST_TAG" = "v0.0.0" ]; then
+            COMMITS=$(git log --pretty=format:%s)
+          else
+            COMMITS=$(git log ${LATEST_TAG}..HEAD --pretty=format:%s)
+          fi
 
           # Default bump is minor
           BUMP="minor"

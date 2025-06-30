@@ -118,7 +118,7 @@ app.get("/listings", (request, response) => {
 });
 
 app.use("/api/leads", leadRouter);
-app.use("/api/properties", propertyRouter);
+app.use("/api/properties", propertyRouter(db));
 
 app.get("/api/status", (req, res) => {
   res.json({ status: "active", timestamp: new Date().toISOString() });

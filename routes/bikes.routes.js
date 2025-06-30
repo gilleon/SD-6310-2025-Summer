@@ -2,8 +2,6 @@
 // RESTful routes for bike operations
 
 import express from 'express';
-import setupDatabase from '../dbSetup.js';
-const bikesDb = setupDatabase();
 import BikeService from '../services/bikes.service.js';
 import BikeController from '../controllers/bikes.controller.js';
 import {
@@ -15,10 +13,10 @@ import {
 } from '../validations/bikes.validation.js';
 
 // Factory function to create routes
-function createBikeRoutes() {
+function createBikeRoutes(db) {
   const router = express.Router();
   
-  const bikeService = new BikeService(bikesDb); // Use our isolated db
+  const bikeService = new BikeService(db); // Use our isolated db
   const bikeController = new BikeController(bikeService);
 
   // GET /api/bikes - Get all bikes with optional filtering

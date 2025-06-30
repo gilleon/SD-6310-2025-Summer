@@ -30,6 +30,7 @@ import { getTrivia } from "./controllers/triviaController.js";
 import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
 import taskStatsRouter from "./routes/taskStats.js";
 import { getJokes } from "./utils/jokes.js";
+import triviaRouter from "./routes/triviaRoutes.js";
 
 const db = setupDatabase();
 const {
@@ -153,6 +154,7 @@ app.use("/api", quotes);
 // =====================================================================
 // New endpoint from Ike
 app.get("/api/trivia", getTrivia);
+app.use("/api/trivia/activities", triviaRouter(db));
 
 app.get("/api/hello", (req, res) => {
   res.json({ message: "Hello from summer endpoint" });

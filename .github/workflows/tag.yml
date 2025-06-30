@@ -54,11 +54,11 @@ jobs:
           BUMP="none"
 
           # Check for BREAKING CHANGE, feat, fix
-          if echo "$COMMITS" | grep -q "BREAKING CHANGE:"; then
+          if echo "$COMMITS" | grep -i -qE "BREAKING CHANGE:|BREAKING-CHANGE:"; then
             BUMP="major"
-          elif echo "$COMMITS" | grep -q "^feat:"; then
+          elif echo "$COMMITS" | grep -i -qE "^feat(\(.+\))?: "; then
             BUMP="minor"
-          elif echo "$COMMITS" | grep -q "^fix:"; then
+          elif echo "$COMMITS" | grep -i -qE "^fix(\(.+\))?: "; then
             BUMP="patch"
           fi
 

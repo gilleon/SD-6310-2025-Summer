@@ -14,7 +14,6 @@ describe("GET /api/joke", () => {
     expect(response.body.category).toBe("programming");
     expect(response.body.timestamp).toBeDefined();
     
-    // Validate timestamp is a real date
     const timestamp = Date.parse(response.body.timestamp);
     expect(isNaN(timestamp)).toBe(false);
   });
@@ -26,7 +25,6 @@ describe("GET /api/joke", () => {
     expect(response1.status).toBe(200);
     expect(response2.status).toBe(200);
     
-    // Both should have the same structure
     expect(response1.body.category).toBe("programming");
     expect(response2.body.category).toBe("programming");
   });

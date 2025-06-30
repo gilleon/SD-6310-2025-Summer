@@ -44,12 +44,12 @@ const createGearHandlers = (db) => {
     try {
       const newGear = await db.one(query, [
         owner_id,
-        title,
-        description,
+        title?.trim(),
+        description?.trim(),
         price_per_day,
-        city,
-        state,
-        zip,
+        city?.trim(),
+        state?.trim(),
+        zip?.trim(),
       ]);
       res.status(201).json([newGear]);
     } catch (error) {
@@ -79,6 +79,10 @@ const createGearHandlers = (db) => {
   const handlePatchGear = async (req, res) => {
     const { id } = req.params;
     const { title, description, price_per_day } = req.body;
+
+    if (price_per_day !== undefined && isNaN(price_per_day)) {
+      return res.status(400).json({ error: "price_per_day must be a number" });
+    }
 
     const query = `
     UPDATE gear

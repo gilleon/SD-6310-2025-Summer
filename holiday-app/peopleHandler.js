@@ -3,7 +3,19 @@ const handleGetPeople = async (db, req, res) => {
   const data = {};
   
   try {
-    const people = await db.any('SELECT * FROM people ORDER BY name');
+    const { search } = req.query;
+    
+    let query = 'SELECT * FROM people';
+    const params = [];
+    
+    if (search) {
+      query += ' WHERE LOWER(name) LIKE $1';
+      params.push(`%${search.toLowerCase()}%`);
+    }
+    
+    query += ' ORDER BY name';
+    
+    const people = await db.any(query, params);
     data.message = "People retrieved successfully";
     data.people = people;
   } catch (error) {

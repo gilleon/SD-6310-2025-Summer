@@ -129,7 +129,7 @@ const handlePostLead = async (req, res, db) => {
       last_name, 
       email, 
       phone, 
-      lead_source = 'website', // Default value since it's required in DB
+      lead_source = 'website',
       lead_status = 'new', 
       budget_min, 
       budget_max 
@@ -150,6 +150,16 @@ const handlePostLead = async (req, res, db) => {
       });
     }
     
+    if (phone && phone.trim()) {
+      const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+      if (!phoneRegex.test(phone.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: 'Phone number must be at least 10 digits and contain only numbers, spaces, hyphens, parentheses, or plus sign'
+        });
+      }
+    }
+    
     const parsedBudgetMin = budget_min ? parseInt(budget_min) : null;
     const parsedBudgetMax = budget_max ? parseInt(budget_max) : null;
     
@@ -164,6 +174,13 @@ const handlePostLead = async (req, res, db) => {
       return res.status(400).json({
         success: false,
         message: 'Budget maximum must be a valid number'
+      });
+    }
+    
+    if (parsedBudgetMin && parsedBudgetMax && parsedBudgetMin > parsedBudgetMax) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum cannot be greater than budget maximum'
       });
     }
     
@@ -191,7 +208,7 @@ const handlePostLead = async (req, res, db) => {
     });
   } catch (error) {
     console.error('Error creating lead:', error);
-    if (error.code === '23505') { // Unique constraint violation
+    if (error.code === '23505') {
       return res.status(409).json({
         success: false,
         message: 'Lead with this email already exists'
@@ -240,6 +257,16 @@ const handlePutLead = async (req, res, db) => {
       });
     }
     
+    if (phone && phone.trim()) {
+      const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+      if (!phoneRegex.test(phone.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: 'Phone number must be at least 10 digits and contain only numbers, spaces, hyphens, parentheses, or plus sign'
+        });
+      }
+    }
+    
     const parsedBudgetMin = budget_min ? parseInt(budget_min) : null;
     const parsedBudgetMax = budget_max ? parseInt(budget_max) : null;
     
@@ -254,6 +281,13 @@ const handlePutLead = async (req, res, db) => {
       return res.status(400).json({
         success: false,
         message: 'Budget maximum must be a valid number'
+      });
+    }
+    
+    if (parsedBudgetMin && parsedBudgetMax && parsedBudgetMin > parsedBudgetMax) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum cannot be greater than budget maximum'
       });
     }
     
@@ -330,6 +364,9 @@ const handlePatchLead = async (req, res, db) => {
     const params = [];
     let paramIndex = 1;
     
+    let budgetMin = null;
+    let budgetMax = null;
+    
     for (const [key, value] of Object.entries(updates)) {
       if (allowedFields.includes(key)) {
         if (key === 'email') {
@@ -342,6 +379,16 @@ const handlePatchLead = async (req, res, db) => {
           }
         }
         
+        if (key === 'phone' && value && value.trim()) {
+          const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+          if (!phoneRegex.test(value.trim())) {
+            return res.status(400).json({
+              success: false,
+              message: 'Phone number must be at least 10 digits and contain only numbers, spaces, hyphens, parentheses, or plus sign'
+            });
+          }
+        }
+        
         if ((key === 'budget_min' || key === 'budget_max') && value !== null) {
           const numValue = parseInt(value);
           if (isNaN(numValue)) {
@@ -350,6 +397,8 @@ const handlePatchLead = async (req, res, db) => {
               message: `${key} must be a valid number`
             });
           }
+          if (key === 'budget_min') budgetMin = numValue;
+          if (key === 'budget_max') budgetMax = numValue;
           setClause.push(`${key} = $${paramIndex}`);
           params.push(numValue);
         } else {
@@ -358,6 +407,13 @@ const handlePatchLead = async (req, res, db) => {
         }
         paramIndex++;
       }
+    }
+    
+    if (budgetMin && budgetMax && budgetMin > budgetMax) {
+      return res.status(400).json({
+        success: false,
+        message: 'Budget minimum cannot be greater than budget maximum'
+      });
     }
     
     if (setClause.length === 0) {

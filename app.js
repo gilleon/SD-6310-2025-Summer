@@ -1,11 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { userService } from "./userService.js";
 import { getListings } from "./listingsService.js";
-import tileTypeRouter from "./routes/tileTypeRoutes.js";
-import gameRouter from "./routes/gameRoutes.js";
-import boardRouter from "./routes/boardRoutes.js";
-import factionRouter from "./routes/factionRoutes.js";
 import booksRouter from "./routes/book-journal/books.js";
 import readersRouter from "./routes/book-journal/readers.js";
 import reviewsRouter from "./routes/book-journal/reviews.js";
@@ -14,52 +9,50 @@ import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import setupDatabase from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
-
-import adrouter from "./routes/ads.js"
-
-import createLeaseRoutes from './routes/leases.routes.js';
-
-
+import adrouter from "./routes/ads.js";
+import createLeaseRoutes from "./routes/leases.routes.js";
 import petsRouter from "./routes/pets.js";
 import appointmentsRouter from "./routes/appointments.js";
 import leadRouter from "./routes/leadRoutes.js";
 import propertyRouter from "./routes/propertyRoutes.js";
-
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
-import createBikeRoutes from './routes/bikes.routes.js';
-
-import taskRoutes from './routes/tasks.js';
-import userRoutes from './routes/users.js';
-import holidayRouter from './routes/holiday-app.js';
+import createBikeRoutes from "./routes/bikes.routes.js";
+import taskRoutes from "./routes/tasks.js";
+import userRoutes from "./routes/users.js";
+import holidayRouter from "./routes/holiday-app.js";
+import { handleGetUsers, handleGetUsersCount } from "./users/user.js";
+import groceryRouter from "./ai-endpoints/grocery_endpoints.js";
+import recipeRouter from "./ai-endpoints/recipe_endpoints.js";
+import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
+import rdb from "./ai-endpoints/rdb_connect.js";
+import tripRouter from "./routes/tripRoutes.js";
+import { getTrivia } from "./controllers/triviaController.js";
+import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
+import taskStatsRouter from "./routes/taskStats.js";
+import { getJokes } from "./utils/jokes.js";
+import triviaRouter from "./routes/triviaRoutes.js";
 
 const db = setupDatabase();
 const {
-    handleGetGear,
-    handlePostGear,
-    handleGetGearBookings,
-    handlePostGearBookings,
-    handleDeleteGear,
-    handleDeleteGearBookings,
-    handlePatchGear,
-    handlePatchGearBookings,
-    handleGetOneGear,
-    handleGetOneGearBooking,
-    handlePutGearBooking,
-    handlePutGear,
-    handleGetGearUsers,
-    handleGetOneGearUser,
-    handlePostGearUser,
-    handleDeleteGearUser,
-    handlePutGearUser,
-    handlePatchGearUser
-  } = createGearHandlers(db);
-
-//  alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-import groceryRouter from './ai-endpoints/grocery_endpoints.js';
-import recipeRouter  from './ai-endpoints/recipe_endpoints.js';
-import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
-import rdb from './ai-endpoints/rdb_connect.js';
-import { getUsers } from "./users/users.js";
+  handleGetGear,
+  handlePostGear,
+  handleGetGearBookings,
+  handlePostGearBookings,
+  handleDeleteGear,
+  handleDeleteGearBookings,
+  handlePatchGear,
+  handlePatchGearBookings,
+  handleGetOneGear,
+  handleGetOneGearBooking,
+  handlePutGearBooking,
+  handlePutGear,
+  handleGetGearUsers,
+  handleGetOneGearUser,
+  handlePostGearUser,
+  handleDeleteGearUser,
+  handlePutGearUser,
+  handlePatchGearUser,
+} = createGearHandlers(db);
 
 const app = express();
 app.use(express.json());
@@ -69,100 +62,73 @@ let corsOptions = {
 };
 app.use(cors(corsOptions));
 
+app.use("/api/bikes", createBikeRoutes(db));
+app.use("/api/leases", createLeaseRoutes(db));
+app.use("/api/leads", leadAnalyticsRouter(db));
 
-app.use('/api/bikes', createBikeRoutes(db));
-app.use('/api/leases', createLeaseRoutes(db));
-
-// alannah ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 groceryRouter(app, rdb);
 recipeRouter(app, rdb);
 fridgeRouter(app, rdb);
-
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
 
-app.get('/movies', async (req, res) => {
+app.get("/movies", async (req, res) => {
   handleGetMovies(db, req, res);
-})
+});
 
-app.post('/movies', async (req, res) => {
+app.post("/movies", async (req, res) => {
   handlePostMovies(db, req, res);
-})
+});
 
+app.get("/gear", handleGetGear);
+app.get("/gear/:id", handleGetOneGear);
+app.post("/gear", handlePostGear);
+app.delete("/gear/:id", handleDeleteGear);
+app.patch("/gear/:id", handlePatchGear);
+app.put("/gear/:id", handlePutGear);
 
+app.get("/gearBookings", handleGetGearBookings);
+app.get("/gearBookings/:id", handleGetOneGearBooking);
+app.post("/gearBookings", handlePostGearBookings);
+app.delete("/gearBookings/:id", handleDeleteGearBookings);
+app.patch("/gearBookings/:id", handlePatchGearBookings);
+app.put("/gearBookings/:id", handlePutGearBooking);
 
-app.get('/gear', handleGetGear);
-app.get('/gear/:id', handleGetOneGear);
-app.post('/gear', handlePostGear);
-app.delete('/gear/:id', handleDeleteGear);
-app.patch('/gear/:id',handlePatchGear);
-app.put('/gear/:id',handlePutGear);
+app.get("/gearUsers", handleGetGearUsers);
+app.get("/gearUsers/:id", handleGetOneGearUser);
+app.post("/gearUsers", handlePostGearUser);
+app.delete("/gearUsers/:id", handleDeleteGearUser);
+app.patch("/gearUsers/:id", handlePatchGearUser);
+app.put("/gearUsers/:id", handlePutGearUser);
 
-app.get('/gearBookings', handleGetGearBookings);
-app.get('/gearBookings/:id', handleGetOneGearBooking);
-app.post('/gearBookings', handlePostGearBookings);
-app.delete('/gearBookings/:id', handleDeleteGearBookings);
-app.patch('/gearBookings/:id',handlePatchGearBookings);
-app.put('/gearBookings/:id',handlePutGearBooking);
-
-app.get('/gearUsers', handleGetGearUsers);
-app.get('/gearUsers/:id', handleGetOneGearUser);
-app.post('/gearUsers', handlePostGearUser);
-app.delete('/gearUsers/:id', handleDeleteGearUser);
-app.patch('/gearUsers/:id',handlePatchGearUser);
-app.put('/gearUsers/:id',handlePutGearUser);
-
-
-// =====================================================================
-// Endpoints:
-// =====================================================================
-
-
-// =====================================================================
-// Route to confirm tea pot
 app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });
 
-app.get("/users", async (request, response) => {
-  getUsers(request, response);
-});
-
-app.get("/users/count", async (request, response) => {
-  const users = await userService.getUsers();
-  response.status(200).json({ count: users.length });
-});
-
-app.use("/api/tile-types", tileTypeRouter(db));
-app.use("/api/games", gameRouter(db));
-app.use("/api/boards", boardRouter(db));
-app.use("/api/factions", factionRouter(db));
+app.get("/users", (req, res) => handleGetUsers(db, req, res));
+app.get("/users/count", (req, res) => handleGetUsersCount(db, req, res));
 
 app.use("/api/pets", petsRouter(db));
 app.use("/api/appointments", appointmentsRouter(db));
 
-//Listings Endpoint
+app.use("/api/trips", tripRouter(db));
+
 app.get("/listings", (request, response) => {
   const listings = getListings();
   response.json(listings);
 });
 
 app.use("/api/leads", leadRouter);
-app.use("/api/properties", propertyRouter);
+app.use("/api/properties", propertyRouter(db));
 
-// =====================================================================
-// New endpoint from Stephen
 app.get("/api/status", (req, res) => {
   res.json({ status: "active", timestamp: new Date().toISOString() });
 });
 
-// =====================================================================
-// Endpoints from Lora
 app.use("/api", climbingRouter(db));
 app.use("/api", holidayRouter(db));
-// =====================================================================
 app.get("/api/fortune-cookie", (req, res) => {
   const fortunes = [
     "You will debug on the first try today... just kidding.",
@@ -183,8 +149,6 @@ app.get("/api/fortune-cookie", (req, res) => {
   });
 });
 
-// =====================================================================
-//Endpoint from Nico *
 app.use("/api", quotes);
 
 app.get("/api/trivia/categories", (req, res) => {
@@ -208,75 +172,13 @@ app.get("/api/trivia/categories", (req, res) => {
 
 // =====================================================================
 // New endpoint from Ike
-app.get("/api/trivia", async (req, res) => {
-  // Set initial status to 200
-  let status = 200;
-  let data = {}; // Empty data for JSON res
+app.get("/api/trivia", getTrivia);
+app.use("/api/trivia/activities", triviaRouter(db));
 
-  try {
-    // Get number of questions from query if exists
-    const { numberOfQuestion } = req.query;
-    // Parse query if invalid or non existent assume 10
-    const amount =
-      parseInt(numberOfQuestion) > 0 ? parseInt(numberOfQuestion) : 10;
-    // Create API string
-    const API = `https://opentdb.com/api.php?amount=${amount}`;
-
-    // fetch API data
-    const triviaResponse = await fetch(API);
-    // Parse to JSON
-    const triviaData = await triviaResponse.json();
-    // Check if status code from API is not success
-    if (triviaData.response_code != 0) {
-      // throw error with repsonse code
-      throw new Error(triviaData.response_code);
-    }
-    // Success
-    data.message = "Trivia Retrieved"; // SUCCESS Message
-    data.questions = triviaData.results; // Questions from response
-  } catch (error) {
-    // Check error message
-    // Response codes in the cases, default is unknown error
-    switch (error.message) {
-      case "1":
-        data.message = "No Results";
-        status = 500;
-        break;
-      case "2":
-        data.message = "Invalid Parameter";
-        status = 500;
-        break;
-      case "3":
-        data.message = "Token Not Found";
-        status = 412;
-        break;
-      case "4":
-        data.message = "No Session";
-        status = 412;
-        break;
-      case "5":
-        data.message = "Rate Limit";
-        status = 429;
-        res.set("Retry-After", "5");
-        break;
-      default:
-        data.message = "An Unknown Error Occured";
-        status = 500;
-        break;
-    }
-  }
-  // Return status with data object
-  return res.status(status).json(data);
-});
-
-// =====================================================================
-// New endpoint from Gilbert
 app.get("/api/hello", (req, res) => {
   res.json({ message: "Hello from summer endpoint" });
 });
 
-// =====================================================================
-//Spirit animal
 app.get("/api/spirit-animal", (req, res) => {
   const animals = [
     "otter",
@@ -299,8 +201,6 @@ app.get("/api/spirit-animal", (req, res) => {
   });
 });
 
-// =====================================================================
-// Endpoint Alannah
 app.get("/api/bighelp", (req, res) => {
   // Get selected category
   const { category } = req.query;
@@ -335,7 +235,6 @@ app.get("/api/bighelp", (req, res) => {
   });
 });
 
-// Stephen's Random Color Endpoint
 app.get("/api/color", (req, res) => {
   const colors = [
     "#FF6B35",
@@ -357,7 +256,6 @@ app.post("/api/color", (req, res) => {
   res.status(405).json({ error: "Method Not Allowed" });
 });
 
-//Topher new random mood endpoint
 app.get("/api/mood", (req, res) => {
   const moods = [
     "feeling like a caffeinated squirrel",
@@ -381,148 +279,89 @@ app.get("/api/mood", (req, res) => {
   });
 });
 
-// Book recommendation endpoint
 app.use("/api/books", booksRouter(db));
 app.use("/api/readers", readersRouter(db));
 app.use("/api/reviews", reviewsRouter(db));
 
-// Tucker Endpoint: Here are the Jokes!!
 app.get("/api/joke", (req, res) => {
-  const jokes = [
-    "Why do programmers prefer dark mode? Because light attracts bugs!",
-    "How many programmers does it take to change a light bulb? None, that's a hardware problem.",
-    "Why do Java developers wear glasses? Because they can't C#!",
-    "What's a programmer's favorite hangout place? Foo Bar.",
-    "Why did the programmer quit his job? He didn't get arrays.",
-    "How do you comfort a JavaScript bug? You console it.",
-    "Why do programmers hate nature? It has too many bugs.",
-    "What do you call a programmer from Finland? Nerdic.",
-    "Why did the developer go broke? Because he used up all his cache.",
-    "What's the object-oriented way to become wealthy? Inheritance.",
-  ];
+  try {
+    const jokes = getJokes();
+    
+    // Validate that jokes array is not empty
+    if (!jokes || jokes.length === 0) {
+      return res.status(500).json({
+        error: "Internal server error",
+        message: "No jokes available"
+      });
+    }
 
-  const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+    const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
 
-  res.json({
-    joke: randomJoke,
-    category: "programming",
-    timestamp: new Date().toISOString(),
-  });
+    res.json({
+      joke: randomJoke,
+      category: "programming",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    res.status(500).json({
+      error: "Internal server error",
+      message: "Failed to retrieve joke"
+    });
+  }
 });
-
-//topher endpoint for interface
-app.get("/api/offers", (req, res) => {
-  const offers = [
-    {
-      id: "1",
-      businessName: "Glow Skincare Studio",
-      service: "Facial Treatment",
-      description: "A 60-minute deep-cleansing facial to rejuvenate your skin.",
-      discount: 25,
-    },
-    {
-      id: "2",
-      businessName: "FitFlex Personal Training",
-      service: "1-on-1 Fitness Session",
-      description: "A personalized workout session with a certified trainer.",
-      discount: 30,
-    },
-    {
-      id: "3",
-      businessName: "Sparkle & Shine Auto",
-      service: "Full Car Detailing",
-      description:
-        "Interior and exterior cleaning to make your car look brand new.",
-      discount: 20,
-    },
-    {
-      id: "4",
-      businessName: "CodeTutor Academy",
-      service: "JavaScript Crash Course",
-      description: "Beginner-friendly coding class covering JS fundamentals.",
-      discount: 40,
-    },
-    {
-      id: "5",
-      businessName: "Happy Paws Grooming",
-      service: "Dog Grooming Package",
-      description:
-        "Bath, haircut, nail trim, and ear cleaning for your furry friend.",
-      discount: 15,
-    },
-    {
-      id: "6",
-      businessName: "Breathe Yoga Studio",
-      service: "Intro to Yoga - 5 Class Pack",
-      description:
-        "Relax, stretch, and build core strength with our beginners’ series.",
-      discount: 35,
-    },
-  ];
-  res.json(offers);
-});
-
 
 app.get("/api/shorts-weather", (req, res) => {
-  
   // get raw string & translate
-  const rawTemp = req.query.temp; 
+  const rawTemp = req.query.temp;
   const temperature = parseInt(rawTemp, 10);
 
   if (isNaN(temperature)) {
-    const recommendation = "NaN"
-    return res
-      .status(400)
-      .json({ 
-        temperature:rawTemp, 
-        recommendation
-      });
+    const recommendation = "NaN";
+    return res.status(400).json({
+      temperature: rawTemp,
+      recommendation,
+    });
   }
 
   let recommendation = "No shorts recommendation for this temperature.";
 
-  if ( temperature >= 90 ) {
-    recommendation = "Short everything! Sunscreen, shade, and an ice bath are definitely in order."
-  } else if ( temperature >= 75 && temperature < 90 ) {
-    recommendation = "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat."
-  } else if ( temperature >= 68 && temperature < 75 ) {
-    recommendation = "Maybe not shorts weather... Have you considered capris and a light jacket?"
-  } else if ( temperature >= 0 && temperature < 68 ) { 
-    recommendation = "You would be happiest with pants I think"
-  } else if ( temperature < 0 ) {
-    recommendation = "May I suggest the great indoors?"
+  if (temperature >= 90) {
+    recommendation =
+      "Short everything! Sunscreen, shade, and an ice bath are definitely in order.";
+  } else if (temperature >= 75 && temperature < 90) {
+    recommendation =
+      "It is definitely shorts weather! Short pants and short sleeves are recommended, as is a hat.";
+  } else if (temperature >= 68 && temperature < 75) {
+    recommendation =
+      "Maybe not shorts weather... Have you considered capris and a light jacket?";
+  } else if (temperature >= 0 && temperature < 68) {
+    recommendation = "You would be happiest with pants I think";
+  } else if (temperature < 0) {
+    recommendation = "May I suggest the great indoors?";
   }
-  
-  return res.status(200)
-  .json({
+
+  return res.status(200).json({
     temperature,
-    recommendation
-  })
+    recommendation,
+  });
 });
 
-
-//topherendpointforads
 app.use("/api", adrouter(db));
 
+app.use("/api/tasks", taskRoutes(db));
+app.use("/api/users", userRoutes(db));
 
-app.use('/api/tasks', taskRoutes(db));
-app.use('/api/users', userRoutes(db));
-
-app.get('/api/health', (req, res) => {
-    res.json({
-        message: 'TaskFlow API is running',
-        timestamp: new Date().toISOString(),
-        endpoints: {
-            tasks: '/api/tasks',
-            users: '/api/users'
-        }
-    });
+app.get("/api/health", (req, res) => {
+  res.json({
+    message: "TaskFlow API is running",
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      tasks: "/api/tasks",
+      users: "/api/users",
+    },
+  });
 });
 
-
-
-
-//topherendpointforads
-app.use("/api", adrouter(db));
+app.use("/api/task-stats", taskStatsRouter(db));
 
 export default app;

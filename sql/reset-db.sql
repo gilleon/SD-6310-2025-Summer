@@ -3,8 +3,8 @@ DROP TABLE IF EXISTS directors;
 DROP TABLE IF EXISTS movies;
 
 \i sql/alannah_tables/2/reset-2-db.sql
-\i sql/game-db/reset-game-db.sql
 \i sql/holiday-app/reset-holiday-db.sql
+\i sql/reset-trips-table.sql
 
 CREATE TABLE movies (id SERIAL PRIMARY KEY, title VARCHAR(100),release_year INT, genre VARCHAR(50));
 

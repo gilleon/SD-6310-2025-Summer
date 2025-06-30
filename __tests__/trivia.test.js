@@ -2,6 +2,7 @@ import app from '../app.js';
 import request from 'supertest';  
 import jest from 'jest-mock';
 
+
 let agent;
 let fetchSpy;
 
@@ -42,15 +43,14 @@ describe("Trivia API Tests", () => {
             expect(results.body.questions).toBeDefined();
             expect(results.body.questions.length).toBe(10);
             expect(results.body.message).toBe("Trivia Retrieved");
-            
+           
             expect(results.body.questions[0]).toEqual({
                 question: "Sample?",
                 correct_answer: "Yes",
                 incorrect_answers: ["No"]
             });
         });
-
-        it("Should return 429 Too Many Requests after repeated calls", async() => {
+it("Should return 429 Too Many Requests after repeated calls", async() => {
             fetchSpy.mockImplementationOnce(() =>
                 Promise.resolve({
                     json: () => Promise.resolve({

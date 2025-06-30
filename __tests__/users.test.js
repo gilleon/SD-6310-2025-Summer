@@ -22,7 +22,7 @@ describe("/api/users endpoints", () => {
       });
   });
 
-  test("old /users endpoint returns 404", () => {
-    return request(app).get("/users").expect(404);
+  test("legacy /users endpoint works for backward compatibility", () => {
+    return request(app).get("/users").expect(200);
   });
 });

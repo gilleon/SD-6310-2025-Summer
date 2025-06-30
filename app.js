@@ -29,7 +29,7 @@ import tripRouter from "./routes/tripRoutes.js";
 import { getTrivia } from "./controllers/triviaController.js";
 import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
 import taskStatsRouter from "./routes/taskStats.js";
-import { getJokes } from "./utils/jokes.js";
+import { getJokes, getValidCategories } from "./utils/jokes.js";
 import triviaRouter from "./routes/triviaRoutes.js";
 
 const db = setupDatabase();
@@ -266,21 +266,38 @@ app.use("/api/reviews", reviewsRouter(db));
 
 app.get("/api/joke", (req, res) => {
   try {
-    const jokes = getJokes();
+    const allJokes = getJokes();
+    const { category } = req.query;
     
     // Validate that jokes array is not empty
-    if (!jokes || jokes.length === 0) {
+    if (!allJokes || allJokes.length === 0) {
       return res.status(500).json({
         error: "Internal server error",
         message: "No jokes available"
       });
     }
 
-    const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+    let jokesToChooseFrom = allJokes;
+
+    // If category is provided, filter jokes
+    if (category) {
+      const validCategories = getValidCategories();
+      
+      if (!validCategories.includes(category)) {
+        return res.status(400).json({
+          error: "Invalid category",
+          message: `Valid categories are: ${validCategories.join(", ")}`
+        });
+      }
+
+      jokesToChooseFrom = allJokes.filter(joke => joke.category === category);
+    }
+
+    const randomJoke = jokesToChooseFrom[Math.floor(Math.random() * jokesToChooseFrom.length)];
 
     res.json({
-      joke: randomJoke,
-      category: "programming",
+      joke: randomJoke.joke,
+      category: randomJoke.category,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

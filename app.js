@@ -187,6 +187,25 @@ app.get("/api/fortune-cookie", (req, res) => {
 //Endpoint from Nico *
 app.use("/api", quotes);
 
+app.get("/api/trivia/categories", (req, res) => {
+    const categories = [
+        "General Knowledge",
+        "Entertainment: Books", 
+        "Entertainment: Film",
+        "Entertainment: Music",
+        "Science & Nature",
+        "Geography",
+        "History",
+        "Sports"
+    ];
+
+    res.status(200).json({
+        message: "Trivia categories retrieved successfully",
+        categories: categories,
+        count: categories.length
+    });
+});
+
 // =====================================================================
 // New endpoint from Ike
 app.get("/api/trivia", async (req, res) => {

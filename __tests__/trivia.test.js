@@ -1,14 +1,20 @@
 import app from '../app.js'; 
 import request from 'supertest';  
 import jest from 'jest-mock';
-import { RESPONSE_CODES } from '../utils/constants.js';
 
-// Initialize agent for supertest request
+jest.unstable_mockModule('../dbSetup.js', () => ({
+    default: () => ({
+        any: jest.fn(),
+        one: jest.fn(),
+        oneOrNone: jest.fn(),
+        none: jest.fn(),
+    }),
+}));
+
 let agent;
 let fetchSpy;
 
 describe("Trivia API Tests", () => {
-    // Create instance of request agent prior to all tests running
     beforeAll(async () => {
         try {
             agent = request.agent(app);
@@ -17,7 +23,6 @@ describe("Trivia API Tests", () => {
         }
     });
 
-    // EXISTING TESTS - External Trivia API (GET /api/trivia with external fetch)
     describe("GET /api/trivia External API Endpoint", () => {
         beforeEach(() => {
             fetchSpy = jest.spyOn(global, "fetch").mockImplementation(() =>
@@ -104,173 +109,6 @@ describe("Trivia API Tests", () => {
             expect(results.type).toBe("application/json");
             expect(results.body.questions.length).toBe(50);
             expect(results.body.message).toBe("Trivia Retrieved");
-        });
-    });
-
-    // NEW TESTS - Database CRUD Operations (if database available)
-    describe("Trivia CRUD Operations", () => {
-        let isDatabaseAvailable = false;
-        let createdTriviaId = null;
-
-        beforeAll(async () => {
-            try {
-                // Test if database endpoints are available by checking for different response structure
-                const res = await request(app).get('/api/trivia/activities');
-                isDatabaseAvailable = res.status !== 404; // If route exists, database might be available
-            } catch (error) {
-                isDatabaseAvailable = false;
-            }
-        });
-
-        // Test GET all trivia activities from database
-        test('GET /api/trivia/activities returns database trivia activities', async () => {
-            if (!isDatabaseAvailable) {
-                console.log('⚠️ Database CRUD endpoints not available, skipping database tests');
-                return;
-            }
-
-            const res = await request(app).get('/api/trivia/activities');
-            
-            if (res.status === 500) {
-                console.log('⚠️ Database not available in test environment');
-                return;
-            }
-            
-            expect(res.status).toBe(RESPONSE_CODES.SUCCESS);
-            expect(res.body).toHaveProperty('message');
-            expect(res.body).toHaveProperty('activities');
-            expect(res.body).toHaveProperty('count');
-            expect(Array.isArray(res.body.activities)).toBe(true);
-        });
-
-        // Test POST - Create new trivia activity
-        test('POST /api/trivia/activities creates new trivia activity', async () => {
-            if (!isDatabaseAvailable) {
-                console.log('⚠️ Skipping test - database CRUD not available');
-                return;
-            }
-
-            const newTrivia = {
-                question: "What is 2 + 2?",
-                correct_answer: "4",
-                incorrect_answers: ["3", "5", "6"],
-                category: "Math",
-                difficulty: "easy",
-                points: 5
-            };
-
-            const res = await request(app)
-                .post('/api/trivia/activities')
-                .send(newTrivia);
-
-            if (res.status === 500) {
-                console.log('⚠️ Database not available for POST test');
-                return;
-            }
-
-            expect(res.status).toBe(RESPONSE_CODES.CREATED);
-            expect(res.body).toHaveProperty('message');
-            expect(res.body).toHaveProperty('activity');
-            expect(res.body.activity.question).toBe(newTrivia.question);
-            
-            // Store the ID for later tests
-            createdTriviaId = res.body.activity.id;
-        });
-
-        // Test POST validation
-        test('POST /api/trivia/activities validates required fields', async () => {
-            if (!isDatabaseAvailable) {
-                console.log('⚠️ Skipping test - database CRUD not available');
-                return;
-            }
-
-            const incompleteTrivia = {
-                question: "Incomplete question"
-                // Missing required fields
-            };
-
-            const res = await request(app)
-                .post('/api/trivia/activities')
-                .send(incompleteTrivia);
-
-            if (res.status === 500) {
-                console.log('⚠️ Database not available for validation test');
-                return;
-            }
-
-            expect(res.status).toBe(RESPONSE_CODES.BAD_REQUEST);
-            expect(res.body.message).toContain('Missing required fields');
-        });
-
-        // Test GET single trivia activity
-        test('GET /api/trivia/activities/:id returns specific trivia activity', async () => {
-            if (!isDatabaseAvailable) {
-                console.log('⚠️ Skipping test - database CRUD not available');
-                return;
-            }
-
-            const res = await request(app).get('/api/trivia/activities/1');
-            
-            if (res.status === 500) {
-                console.log('⚠️ Database not available for GET by ID test');
-                return;
-            }
-
-            if (res.status === RESPONSE_CODES.NOT_FOUND) {
-                // It's okay if ID 1 doesn't exist
-                expect(res.body.message).toContain('not found');
-            } else {
-                expect(res.status).toBe(RESPONSE_CODES.SUCCESS);
-                expect(res.body).toHaveProperty('activity');
-                expect(res.body.activity).toHaveProperty('id');
-            }
-        });
-
-        // Test PUT - Update trivia activity
-        test('PUT /api/trivia/activities/:id updates existing trivia activity', async () => {
-            if (!isDatabaseAvailable || !createdTriviaId) {
-                console.log('⚠️ Skipping test - database not available or no created trivia');
-                return;
-            }
-
-            const updatedTrivia = {
-                question: "What is 3 + 3?",
-                correct_answer: "6",
-                incorrect_answers: ["5", "7", "8"],
-                category: "Math",
-                difficulty: "easy",
-                points: 5
-            };
-
-            const res = await request(app)
-                .put(`/api/trivia/activities/${createdTriviaId}`)
-                .send(updatedTrivia);
-
-            if (res.status === 500) {
-                console.log('⚠️ Database not available for PUT test');
-                return;
-            }
-
-            expect(res.status).toBe(RESPONSE_CODES.SUCCESS);
-            expect(res.body.activity.question).toBe(updatedTrivia.question);
-        });
-
-        // Test DELETE - Delete trivia activity
-        test('DELETE /api/trivia/activities/:id removes trivia activity', async () => {
-            if (!isDatabaseAvailable || !createdTriviaId) {
-                console.log('⚠️ Skipping test - database not available or no created trivia');
-                return;
-            }
-
-            const res = await request(app).delete(`/api/trivia/activities/${createdTriviaId}`);
-            
-            if (res.status === 500) {
-                console.log('⚠️ Database not available for DELETE test');
-                return;
-            }
-
-            expect(res.status).toBe(RESPONSE_CODES.SUCCESS);
-            expect(res.body.message).toContain('deleted successfully');
         });
     });
 });

@@ -1,4 +1,5 @@
-import handleGetListings from '../ads/adListingHandler';
+import { handleGetListings } from '../ads/adListingHandler';
+import jest from 'jest-mock';
 
 describe('handleGetListings', () => {
   let mockDb, mockReq, mockRes;
@@ -36,7 +37,7 @@ describe('handleGetListings', () => {
     await handleGetListings(mockDb, mockReq, mockRes);
 
     expect(mockDb.any).toHaveBeenCalledWith(
-      'SELECT * FROM ad_listings WHERE (description ILIKE $1 OR category ILIKE $1)',
+      'SELECT * FROM ad_listings WHERE (\n        description ILIKE $1\n        OR category ILIKE $1\n      )',
       ['%furniture%']
     );
     expect(mockRes.json).toHaveBeenCalledWith(mockListings);

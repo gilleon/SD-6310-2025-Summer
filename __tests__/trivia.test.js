@@ -2,12 +2,11 @@ import app from '../app.js';
 import request from 'supertest';  
 import jest from 'jest-mock';
 
-// Initialize agent for supertest request
+
 let agent;
 let fetchSpy;
 
 describe("Trivia API Tests", () => {
-    // Create instance of request agent prior to all tests running
     beforeAll(async () => {
         try {
             agent = request.agent(app);
@@ -16,7 +15,6 @@ describe("Trivia API Tests", () => {
         }
     });
 
-    // EXISTING TESTS - External Trivia API (GET /api/trivia with external fetch)
     describe("GET /api/trivia External API Endpoint", () => {
         beforeEach(() => {
             fetchSpy = jest.spyOn(global, "fetch").mockImplementation(() =>
@@ -45,16 +43,14 @@ describe("Trivia API Tests", () => {
             expect(results.body.questions).toBeDefined();
             expect(results.body.questions.length).toBe(10);
             expect(results.body.message).toBe("Trivia Retrieved");
-            
-            // Test specific expected values instead of just existence
+           
             expect(results.body.questions[0]).toEqual({
                 question: "Sample?",
                 correct_answer: "Yes",
                 incorrect_answers: ["No"]
             });
         });
-
-        it("Should return 429 Too Many Requests after repeated calls", async() => {
+it("Should return 429 Too Many Requests after repeated calls", async() => {
             fetchSpy.mockImplementationOnce(() =>
                 Promise.resolve({
                     json: () => Promise.resolve({
@@ -92,7 +88,6 @@ describe("Trivia API Tests", () => {
             expect(results.body.questions.length).toBe(numberOfQuestions);
             expect(results.body.message).toBe("Trivia Retrieved");
             
-            // Test expected values
             expect(results.body.questions.every(q => q.question === "Sample?")).toBe(true);
             expect(results.body.questions.every(q => q.correct_answer === "Yes")).toBe(true);
         });
@@ -116,8 +111,31 @@ describe("Trivia API Tests", () => {
             expect(results.body.questions.length).toBe(50);
             expect(results.body.message).toBe("Trivia Retrieved");
             
-            // Test expected maximum value
             expect(results.body.questions.length).toBeLessThanOrEqual(50);
+        });
+    });
+
+    describe("GET /api/trivia/categories (New Endpoint)", () => {
+        it("Should return list of trivia categories", async () => {
+            const results = await agent.get("/api/trivia/categories");
+            
+            expect(results.statusCode).toBe(200);
+            expect(results.body.message).toBe("Trivia categories retrieved successfully");
+            expect(results.body.count).toBe(8);
+            expect(Array.isArray(results.body.categories)).toBe(true);
+            
+            expect(results.body.categories[0]).toBe("General Knowledge");
+            expect(results.body.categories).toContain("Science & Nature");
+            expect(results.body.categories).toContain("Geography");
+            expect(results.body.categories.length).toBe(8);
+        });
+
+        it("Should return correct data types", async () => {
+            const results = await agent.get("/api/trivia/categories");
+            
+            expect(typeof results.body.count).toBe("number");
+            expect(typeof results.body.message).toBe("string");
+            expect(results.body.categories.every(cat => typeof cat === "string")).toBe(true);
         });
     });
 });

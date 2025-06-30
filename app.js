@@ -29,6 +29,7 @@ import tripRouter from "./routes/tripRoutes.js";
 import { getTrivia } from "./controllers/triviaController.js";
 import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
 import taskStatsRouter from "./routes/taskStats.js";
+import { getJokes } from "./utils/jokes.js";
 
 const db = setupDatabase();
 const {
@@ -262,26 +263,30 @@ app.use("/api/readers", readersRouter(db));
 app.use("/api/reviews", reviewsRouter(db));
 
 app.get("/api/joke", (req, res) => {
-  const jokes = [
-    "Why do programmers prefer dark mode? Because light attracts bugs!",
-    "How many programmers does it take to change a light bulb? None, that's a hardware problem.",
-    "Why do Java developers wear glasses? Because they can't C#!",
-    "What's a programmer's favorite hangout place? Foo Bar.",
-    "Why did the programmer quit his job? He didn't get arrays.",
-    "How do you comfort a JavaScript bug? You console it.",
-    "Why do programmers hate nature? It has too many bugs.",
-    "What do you call a programmer from Finland? Nerdic.",
-    "Why did the developer go broke? Because he used up all his cache.",
-    "What's the object-oriented way to become wealthy? Inheritance.",
-  ];
+  try {
+    const jokes = getJokes();
+    
+    // Validate that jokes array is not empty
+    if (!jokes || jokes.length === 0) {
+      return res.status(500).json({
+        error: "Internal server error",
+        message: "No jokes available"
+      });
+    }
 
-  const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
+    const randomJoke = jokes[Math.floor(Math.random() * jokes.length)];
 
-  res.json({
-    joke: randomJoke,
-    category: "programming",
-    timestamp: new Date().toISOString(),
-  });
+    res.json({
+      joke: randomJoke,
+      category: "programming",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    res.status(500).json({
+      error: "Internal server error",
+      message: "Failed to retrieve joke"
+    });
+  }
 });
 
 app.get("/api/shorts-weather", (req, res) => {

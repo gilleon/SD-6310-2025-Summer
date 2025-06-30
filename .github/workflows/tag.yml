@@ -50,8 +50,8 @@ jobs:
             COMMITS=$(git log ${LATEST_TAG}..HEAD --pretty=format:%s)
           fi
 
-          # Default bump is minor
-          BUMP="minor"
+          # Default bump is none
+          BUMP="none"
 
           # Check for BREAKING CHANGE, feat, fix
           if echo "$COMMITS" | grep -q "BREAKING CHANGE:"; then
@@ -60,6 +60,11 @@ jobs:
             BUMP="minor"
           elif echo "$COMMITS" | grep -q "^fix:"; then
             BUMP="patch"
+          fi
+
+          if [ "$BUMP" = "none" ]; then
+            echo "No version bump keywords found in commit messages. Skipping tag creation."
+            exit 0
           fi
 
           # Calculate new version

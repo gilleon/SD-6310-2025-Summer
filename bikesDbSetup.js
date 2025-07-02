@@ -13,15 +13,6 @@ const rawPassword = process.env.PASSWORD;
 const password = rawPassword ? String(rawPassword) : ""; // Force to string
 const host = process.env.HOST || "localhost";
 
-// Debug logging (remove after testing)
-console.log('Bikes DB Config:', {
-  host,
-  database: databaseName,
-  user: userName,
-  password: password ? "***SET***" : "***EMPTY***",
-  passwordType: typeof password
-});
-
 const connection = {
   host: host,
   port: 5432,

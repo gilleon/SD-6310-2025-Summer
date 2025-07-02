@@ -2,7 +2,6 @@
 // RESTful routes for lease operations
 
 import express from 'express';
-import bikesDb from '../bikesDbSetup.js'; // Use our isolated database connection
 import LeaseService from '../services/leases.service.js';
 import LeaseController from '../controllers/leases.controller.js';
 import {
@@ -14,10 +13,10 @@ import {
 } from '../validations/leases.validation.js';
 
 // Factory function to create routes
-function createLeaseRoutes() {
+function createLeaseRoutes(db) {
   const router = express.Router();
   
-  const leaseService = new LeaseService(bikesDb); // Use our isolated db
+  const leaseService = new LeaseService(db); // Use our isolated db
   const leaseController = new LeaseController(leaseService);
 
   // GET /api/leases - Get all leases with optional filtering

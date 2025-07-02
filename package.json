@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watchAll",
     "test-once": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "reset-local-db": "psql -h localhost -U postgres -d postgres -f ./sql/reset-db.sql"
+    "reset-local-db": "psql -h localhost -U postgres -d postgres -f ./sql/reset-db.sql",
+    "test:db-connection": "node scripts/check-db-connection.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

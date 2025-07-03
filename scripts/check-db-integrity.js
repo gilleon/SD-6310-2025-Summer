@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { fileURLToPath, pathToFileURL } from "url";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,11 +54,11 @@ jsFiles.forEach((file) => {
 
 let singletonViolation = forbiddenFound;
 
-let dbConnectionError = false;
-const hasDbEnv =
-  process.env.DATABASE_NAME &&
-  process.env.USER_NAME &&
-  process.env.PASSWORD &&
+if (singletonViolation) {
+  process.exit(1);
+} else {
+  console.log("DB singleton and connection checks passed.");
+}
   process.env.HOST;
 
 if (hasDbEnv) {

@@ -19,3 +19,6 @@ jobs:
 
       - name: Run DB connection check script
         run: node scripts/check-db-connection.js
+
+      - name: Check DB integrity (singleton and connection)
+        run: node scripts/check-db-integrity.js

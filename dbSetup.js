@@ -1,22 +1,22 @@
+import 'dotenv/config';
 import pgp from "pg-promise";
 
-const setupDatabase = () => {
-  const databaseName = process.env.DATABASE_NAME || "postgres";
-  const userName = process.env.USER_NAME || "postgres";
-  const password = process.env.PASSWORD || "";
-  const host = process.env.HOST || "localhost";
+const pgPromise = pgp();
 
-  const connection = {
-    host: host,
-    port: 5432,
-    database: databaseName,
-    user: userName,
-    password: password,
-    max: 30,
-  };
+const databaseName = process.env.DATABASE_NAME || "postgres";
+const userName = process.env.USER_NAME || "postgres";
+const password = process.env.PASSWORD;
+const host = process.env.HOST || "localhost";
 
-  const db = pgp()(connection);
-  return db;
+const connection = {
+  host: host,
+  port: 5432,
+  database: databaseName,
+  user: userName,
+  password: password,
+  max: 30,
 };
 
-export default setupDatabase;
+const db = pgPromise(connection);
+
+export default db;

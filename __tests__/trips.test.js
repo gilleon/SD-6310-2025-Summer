@@ -3,7 +3,7 @@ import request from 'supertest';
 import { RESPONSE_CODES } from '../utils/constants.js';
 
 jest.unstable_mockModule('../dbSetup.js', () => ({
-  default: () => ({
+  default: {
     any: jest.fn().mockResolvedValue([
       {
         id: 1,
@@ -17,7 +17,7 @@ jest.unstable_mockModule('../dbSetup.js', () => ({
     one: jest.fn(),
     none: jest.fn(),
     oneOrNone: jest.fn(),
-  }),
+  }
 }));
 
 const app = (await import('../app.js')).default;

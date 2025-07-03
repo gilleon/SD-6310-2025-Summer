@@ -10,10 +10,11 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watchAll",
     "test-once": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "reset-local-db": "psql -h localhost -U postgres -d postgres -f ./sql/reset-db.sql",
-    "test:db-connection": "node scripts/check-db-connection.js"
+    "test:db-integrity": "node scripts/check-db-integrity.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
+    "dotenv": "^17.0.1",
     "express": "^4.18.2",
     "pg-promise": "^11.13.0"
   },

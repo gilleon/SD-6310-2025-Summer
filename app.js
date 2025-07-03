@@ -7,7 +7,7 @@ import reviewsRouter from "./routes/book-journal/reviews.js";
 import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
-import setupDatabase from "./dbSetup.js";
+import db from "./dbSetup.js";
 import createGearHandlers from "./gear/gearHandler.js";
 import adrouter from "./routes/ads.js";
 import createLeaseRoutes from "./routes/leases.routes.js";
@@ -24,7 +24,6 @@ import { handleGetUsers, handleGetUsersCount } from "./users/user.js";
 import groceryRouter from "./ai-endpoints/grocery_endpoints.js";
 import recipeRouter from "./ai-endpoints/recipe_endpoints.js";
 import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
-import rdb from "./ai-endpoints/rdb_connect.js";
 import tripRouter from "./routes/tripRoutes.js";
 import { getTrivia } from "./controllers/triviaController.js";
 import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
@@ -32,7 +31,6 @@ import taskStatsRouter from "./routes/taskStats.js";
 import { getJokes, getValidCategories } from "./utils/jokes.js";
 import triviaRouter from "./routes/triviaRoutes.js";
 
-const db = setupDatabase();
 const {
   handleGetGear,
   handlePostGear,
@@ -66,9 +64,9 @@ app.use("/api/bikes", createBikeRoutes(db));
 app.use("/api/leases", createLeaseRoutes(db));
 app.use("/api/leads", leadAnalyticsRouter(db));
 
-groceryRouter(app, rdb);
-recipeRouter(app, rdb);
-fridgeRouter(app, rdb);
+groceryRouter(app, db);
+recipeRouter(app, db);
+fridgeRouter(app, db);
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");

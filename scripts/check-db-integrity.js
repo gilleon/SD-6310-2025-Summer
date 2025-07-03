@@ -59,30 +59,3 @@ if (singletonViolation) {
 } else {
   console.log("DB singleton and connection checks passed.");
 }
-  process.env.HOST;
-
-if (hasDbEnv) {
-  try {
-    const dbSetupUrl = pathToFileURL(path.join(ROOT, "dbSetup.js")).href;
-    const dbSetup = await import(dbSetupUrl);
-    const db = dbSetup.default;
-    await db.one("SELECT 1");
-    console.log("Database connection successful.");
-    if (db.$pdb && db.$pdb.$config && db.$pdb.$config.pgp) {
-      db.$pdb.$config.pgp.end();
-    } else if (db.$config && db.$config.pgp) {
-      db.$config.pgp.end();
-    }
-  } catch (err) {
-    console.error("Database connection failed:", err.message);
-    dbConnectionError = true;
-  }
-} else {
-  console.log("Skipping DB connection check: required environment variables are missing.");
-}
-
-if (singletonViolation || dbConnectionError) {
-  process.exit(1);
-} else {
-  console.log("DB singleton and connection checks passed.");
-}

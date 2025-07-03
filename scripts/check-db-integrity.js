@@ -6,7 +6,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const ROOT = path.resolve(__dirname, "..");
-const DB_SETUP = path.join(ROOT, "dbSetup.js");
 
 const allowedFiles = ["app.js", "dbSetup.js"];
 const forbiddenPatterns = [
@@ -40,7 +39,6 @@ let forbiddenFound = false;
 
 jsFiles.forEach((file) => {
   let content = fs.readFileSync(file, "utf8");
-  // Remove single-line and multi-line comments
   content = content
     .replace(/\/\/.*$/gm, "")
     .replace(/\/\*[\s\S]*?\*\//g, "");

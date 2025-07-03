@@ -1,4 +1,4 @@
-name: DB Connection Test
+name: DB Integrity Test
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
       - main
 
 jobs:
-  db-connection-test:
+  db-integrity-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -20,5 +20,5 @@ jobs:
         with:
           node-version: 20
 
-      - name: Check DB integrity (singleton and connection)
+      - name: Check DB integrity (singleton and forbidden connections)
         run: node scripts/check-db-integrity.js

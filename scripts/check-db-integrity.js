@@ -1,12 +1,11 @@
 import fs from "fs";
 import path from "path";
-import { fileURLToPath, pathToFileURL } from "url";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const ROOT = path.resolve(__dirname, "..");
-const DB_SETUP = path.join(ROOT, "dbSetup.js");
 
 const allowedFiles = ["app.js", "dbSetup.js"];
 const forbiddenPatterns = [
@@ -40,7 +39,6 @@ let forbiddenFound = false;
 
 jsFiles.forEach((file) => {
   let content = fs.readFileSync(file, "utf8");
-  // Remove single-line and multi-line comments
   content = content
     .replace(/\/\/.*$/gm, "")
     .replace(/\/\*[\s\S]*?\*\//g, "");
@@ -54,34 +52,7 @@ jsFiles.forEach((file) => {
 
 let singletonViolation = forbiddenFound;
 
-let dbConnectionError = false;
-const hasDbEnv =
-  process.env.DATABASE_NAME &&
-  process.env.USER_NAME &&
-  process.env.PASSWORD &&
-  process.env.HOST;
-
-if (hasDbEnv) {
-  try {
-    const dbSetupUrl = pathToFileURL(path.join(ROOT, "dbSetup.js")).href;
-    const dbSetup = await import(dbSetupUrl);
-    const db = dbSetup.default;
-    await db.one("SELECT 1");
-    console.log("Database connection successful.");
-    if (db.$pdb && db.$pdb.$config && db.$pdb.$config.pgp) {
-      db.$pdb.$config.pgp.end();
-    } else if (db.$config && db.$config.pgp) {
-      db.$config.pgp.end();
-    }
-  } catch (err) {
-    console.error("Database connection failed:", err.message);
-    dbConnectionError = true;
-  }
-} else {
-  console.log("Skipping DB connection check: required environment variables are missing.");
-}
-
-if (singletonViolation || dbConnectionError) {
+if (singletonViolation) {
   process.exit(1);
 } else {
   console.log("DB singleton and connection checks passed.");

@@ -12,13 +12,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install dependencies
+        run: npm ci
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Run DB connection check script
-        run: node scripts/check-db-connection.js
 
       - name: Check DB integrity (singleton and connection)
         run: node scripts/check-db-integrity.js

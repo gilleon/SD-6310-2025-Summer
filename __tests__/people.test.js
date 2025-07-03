@@ -19,12 +19,12 @@ const mockAny = jest.fn().mockResolvedValue([
 ]);
 
 jest.unstable_mockModule('../dbSetup.js', () => ({
-  default: jest.fn(() => ({
+  default: {
     any: mockAny,
     one: jest.fn(),
     none: jest.fn(),
     oneOrNone: jest.fn(),
-  }))
+  }
 }));
 
 const app = (await import('../app.js')).default;

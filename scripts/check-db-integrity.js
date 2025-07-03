@@ -2,15 +2,12 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 
-// --- Singleton check (from check-db-singleton.js) ---
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const ROOT = path.resolve(__dirname, "..");
 const DB_SETUP = path.join(ROOT, "dbSetup.js");
 
-// Additional forbidden patterns and allowed files
 const allowedFiles = ["app.js", "dbSetup.js"];
 const forbiddenPatterns = [
   /setupDatabase\s*\(/,
@@ -57,25 +54,31 @@ jsFiles.forEach((file) => {
 
 let singletonViolation = forbiddenFound;
 
-// --- DB connection check (inline or import your logic here) ---
-// Example: try to connect to the DB using dbSetup.js
 let dbConnectionError = false;
-try {
-  const dbSetupUrl = pathToFileURL(path.join(ROOT, "dbSetup.js")).href;
-  const dbSetup = await import(dbSetupUrl);
-  const db = dbSetup.default;
-  // Try a simple query to test the connection
-  await db.one("SELECT 1");
-  console.log("Database connection successful.");
-  // Close the pg-promise connection pool if possible
-  if (db.$pdb && db.$pdb.$config && db.$pdb.$config.pgp) {
-    db.$pdb.$config.pgp.end();
-  } else if (db.$config && db.$config.pgp) {
-    db.$config.pgp.end();
+const hasDbEnv =
+  process.env.DATABASE_NAME &&
+  process.env.USER_NAME &&
+  process.env.PASSWORD &&
+  process.env.HOST;
+
+if (hasDbEnv) {
+  try {
+    const dbSetupUrl = pathToFileURL(path.join(ROOT, "dbSetup.js")).href;
+    const dbSetup = await import(dbSetupUrl);
+    const db = dbSetup.default;
+    await db.one("SELECT 1");
+    console.log("Database connection successful.");
+    if (db.$pdb && db.$pdb.$config && db.$pdb.$config.pgp) {
+      db.$pdb.$config.pgp.end();
+    } else if (db.$config && db.$config.pgp) {
+      db.$config.pgp.end();
+    }
+  } catch (err) {
+    console.error("Database connection failed:", err.message);
+    dbConnectionError = true;
   }
-} catch (err) {
-  console.error("Database connection failed:", err.message);
-  dbConnectionError = true;
+} else {
+  console.log("Skipping DB connection check: required environment variables are missing.");
 }
 
 if (singletonViolation || dbConnectionError) {

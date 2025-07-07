@@ -1,0 +1,118 @@
+name: Label PR from Commit Message (with label creation)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code with full history
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Get latest commit message
+        id: get_commit
+        run: |
+          COMMIT_SHA=${{ github.event.pull_request.head.sha }}
+          COMMIT_MESSAGE=$(git log -1 --format=%B "$COMMIT_SHA")
+
+          echo "message<<EOF" >> $GITHUB_OUTPUT
+          echo "$COMMIT_MESSAGE" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Determine label from commit message
+        id: set_label
+        shell: bash
+        run: |
+          COMMIT="${{ steps.get_commit.outputs.message }}"
+          COMMIT_LC=$(echo "$COMMIT" | tr '[:upper:]' '[:lower:]')
+          LABEL=""
+
+          if [[ "$COMMIT_LC" =~ ^breaking[[:space:]]change: ]]; then
+            LABEL="major"
+          elif [[ "$COMMIT_LC" =~ ^feat: ]]; then
+            LABEL="minor"
+          elif [[ "$COMMIT_LC" =~ ^fix: ]]; then
+            LABEL="patch"
+          else
+            LABEL="minor"
+          fi
+
+          echo "label=$LABEL" >> $GITHUB_OUTPUT
+
+      - name: Ensure label exists (create if needed)
+        if: github.event.pull_request.head.repo.full_name == github.repository && steps.set_label.outputs.label != ''
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const label = '${{ steps.set_label.outputs.label }}';
+            const colorMap = {
+              major: 'bb2124',
+              minor: 'f0ad4e',
+              patch: '5bc0de'
+            };
+
+            try {
+              await github.rest.issues.getLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: label
+              });
+              console.log(`Label '${label}' already exists.`);
+            } catch (error) {
+              if (error.status === 404) {
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label,
+                  color: colorMap[label] || 'ededed',
+                  description: `Auto-created label for ${label}`
+                });
+                console.log(`Created label '${label}'`);
+              } else {
+                throw error;
+              }
+            }
+            
+      - name: Remove existing version labels (major/minor/patch)
+        if: steps.set_label.outputs.label != ''
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue_number = context.payload.pull_request.number;
+            const existingLabels = (await github.rest.issues.listLabelsOnIssue({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number
+            })).data.map(l => l.name);
+
+            const versionLabels = ['major', 'minor', 'patch'];
+            for (const label of versionLabels) {
+              if (existingLabels.includes(label)) {
+                await github.rest.issues.removeLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number,
+                  name: label
+                });
+                console.log(`Removed label '${label}' from PR #${issue_number}`);
+              }
+            }
+        
+      - name: Add label to PR
+        if: steps.set_label.outputs.label != ''
+        uses: actions-ecosystem/action-add-labels@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          labels: ${{ steps.set_label.outputs.label }}

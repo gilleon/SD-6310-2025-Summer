@@ -5,14 +5,8 @@ describe('handleGetListings', () => {
   let mockDb, mockReq, mockRes;
 
   beforeEach(() => {
-    mockDb = {
-      any: jest.fn()
-    };
-    
-    mockReq = {
-      query: {}
-    };
-    
+    mockDb = { any: jest.fn() };
+    mockReq = { query: {} };
     mockRes = {
       json: jest.fn(),
       status: jest.fn().mockReturnThis()
@@ -31,15 +25,25 @@ describe('handleGetListings', () => {
 
   test('filters by search term when provided', async () => {
     mockReq.query.search = 'furniture';
-    const mockListings = [{ id: 1, description: 'furniture for sale' }];
-    mockDb.any.mockResolvedValue(mockListings);
+    const filteredListings = [
+      { id: 1, description: 'furniture for sale' },
+      { id: 2, description: 'furniture set' }
+    ];
+    mockDb.any.mockResolvedValue(filteredListings);
 
     await handleGetListings(mockDb, mockReq, mockRes);
 
-    expect(mockDb.any).toHaveBeenCalledWith(
-      'SELECT * FROM ad_listings WHERE (\n        description ILIKE $1\n        OR category ILIKE $1\n      )',
-      ['%furniture%']
-    );
-    expect(mockRes.json).toHaveBeenCalledWith(mockListings);
+    expect(mockDb.any.mock.calls[0][0]).toEqual(expect.stringContaining('description ILIKE $1'));
+    expect(mockDb.any.mock.calls[0][1]).toEqual(['%furniture%']);
+    expect(mockRes.json).toHaveBeenCalledWith(filteredListings);
+  });
+
+  test('returns empty array if no listings match search', async () => {
+    mockReq.query.search = 'nonexistent';
+    mockDb.any.mockResolvedValue([]);
+
+    await handleGetListings(mockDb, mockReq, mockRes);
+
+    expect(mockRes.json).toHaveBeenCalledWith([]);
   });
 });

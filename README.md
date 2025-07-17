@@ -11,3 +11,11 @@
 
 - **Patch update**  
   Include `fix:` in the commit message.
+
+
+
+### .env example for local development
+- DATABASE_NAME=your_database_name
+- USER_NAME=your_db_username
+- PASSWORD=your_db_password (required, no default in dbSetup.js)
+- HOST=localhost

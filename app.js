@@ -30,6 +30,7 @@ import leadAnalyticsRouter from "./routes/leadAnalyticsRoutes.js";
 import taskStatsRouter from "./routes/taskStats.js";
 import { getJokes, getValidCategories } from "./utils/jokes.js";
 import triviaRouter from "./routes/triviaRoutes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 const {
   handleGetGear,
@@ -378,5 +379,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/task-stats", taskStatsRouter(db));
+
+app.use(errorHandler);
 
 export default app;

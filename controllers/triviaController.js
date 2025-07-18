@@ -83,4 +83,8 @@ const getTrivia = async (req, res) => {
     return res.status(status).json(data);
 };
 
-export { getTrivia };
+export { 
+    getTrivia, 
+    TriviaGateway, 
+    validateQuestionAmount 
+};

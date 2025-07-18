@@ -2,6 +2,11 @@ import app from '../app.js';
 import request from 'supertest';  
 import jest from 'jest-mock';
 
+import { 
+    validateQuestionAmount, 
+    TriviaGateway, 
+} from '../controllers/triviaController.js';
+
 
 let agent;
 let fetchSpy;
@@ -50,7 +55,7 @@ describe("Trivia API Tests", () => {
                 incorrect_answers: ["No"]
             });
         });
-it("Should return 429 Too Many Requests after repeated calls", async() => {
+        it("Should return 429 Too Many Requests after repeated calls", async() => {
             fetchSpy.mockImplementationOnce(() =>
                 Promise.resolve({
                     json: () => Promise.resolve({
@@ -136,6 +141,53 @@ it("Should return 429 Too Many Requests after repeated calls", async() => {
             expect(typeof results.body.count).toBe("number");
             expect(typeof results.body.message).toBe("string");
             expect(results.body.categories.every(cat => typeof cat === "string")).toBe(true);
+        });
+    });
+    describe("Refactored Component Tests", () => {
+        describe("validateQuestionAmount function", () => {
+            it("Should return valid numbers as-is", () => {
+                expect(validateQuestionAmount("5")).toBe(5);
+                expect(validateQuestionAmount("20")).toBe(20);
+                expect(validateQuestionAmount("1")).toBe(1);
+            });
+
+            it("Should default to 10 for invalid inputs", () => {
+                expect(validateQuestionAmount("abc")).toBe(10);
+                expect(validateQuestionAmount("-5")).toBe(10);
+                expect(validateQuestionAmount("0")).toBe(10);
+                expect(validateQuestionAmount(null)).toBe(10);
+                expect(validateQuestionAmount(undefined)).toBe(10);
+            });
+        });
+
+        describe("TriviaGateway", () => {
+            it("Should correctly identify API errors", () => {
+                expect(TriviaGateway.hasError({ response_code: 0 })).toBe(false);
+                expect(TriviaGateway.hasError({ response_code: 1 })).toBe(true);
+                expect(TriviaGateway.hasError({ response_code: 5 })).toBe(true);
+            });
+
+            it("Should translate error codes correctly", () => {
+                const result = TriviaGateway.translateError("5");
+                expect(result.message).toBe("Rate Limit");
+                expect(result.status).toBe(429);
+
+                const unknownResult = TriviaGateway.translateError("999");
+                expect(unknownResult.message).toBe("An Unknown Error Occured");
+                expect(unknownResult.status).toBe(500);
+            });
+
+            it("Should format success response correctly", () => {
+                const mockData = {
+                    results: [
+                        { question: "Test?", correct_answer: "Yes", incorrect_answers: ["No"] }
+                    ]
+                };
+                
+                const result = TriviaGateway.formatSuccessResponse(mockData);
+                expect(result.message).toBe("Trivia Retrieved");
+                expect(result.questions).toEqual(mockData.results);
+            });
         });
     });
 });

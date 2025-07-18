@@ -30,6 +30,19 @@ const TriviaGateway = {
             default:
                 return { message: "An Unknown Error Occured", status: 500 };
         }
+    },
+    formatErrorResponse: (errorCode) => {
+        const errorInfo = TriviaGateway.translateError(errorCode);
+        return {
+            message: errorInfo.message,
+            status: errorInfo.status
+        };
+    },
+    formatSuccessResponse: (triviaData) => {
+        return {
+            message: "Trivia Retrieved",
+            questions: triviaData.results
+        };
     }
 };
 
@@ -52,14 +65,13 @@ const getTrivia = async (req, res) => {
         throw new Error(triviaData.response_code);
     }
 
-    // Success
-    data.message = "Trivia Retrieved"; // SUCCESS Message
-    data.questions = triviaData.results; // Questions from response
+    data = TriviaGateway.formatSuccessResponse(triviaData);
+
   } catch (error) {
-    const errorInfo = TriviaGateway.translateError(error.message);
-    data.message = errorInfo.message;
-    status = errorInfo.status;
-    if (errorInfo.status === 429) {
+    const errorResponse = TriviaGateway.formatErrorResponse(error.message);
+    data.message = errorResponse.message;
+    status = errorResponse.status;
+    if (errorResponse.status === 429) {
         res.set("Retry-After", "5");
     }
   }

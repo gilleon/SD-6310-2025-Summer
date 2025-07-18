@@ -14,6 +14,7 @@ describe("tripController", () => {
   beforeEach(() => {
     db = {
       any: jest.fn(),
+      one: jest.fn(),
       oneOrNone: jest.fn(),
     }
     controller = tripController(db)
@@ -23,9 +24,9 @@ describe("tripController", () => {
   describe("createTrip", () => {
     it("should create a trip and return 201", async () => {
       req = { body: { name: "Trip1", destination: "Paris", start_date: "2024-07-01", end_date: "2024-07-10" } }
-      db.any.mockResolvedValue([{ id: 1, ...req.body }])
+      db.one.mockResolvedValue({ id: 1, ...req.body })
       await controller.createTrip(req, res)
-      expect(db.any).toHaveBeenCalled()
+      expect(db.one).toHaveBeenCalled()
       expect(res.status).toHaveBeenCalledWith(201)
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: "Trip created successfully" }))
     })
@@ -39,7 +40,7 @@ describe("tripController", () => {
 
     it("should handle db errors", async () => {
       req = { body: { name: "Trip1", destination: "Paris", start_date: "2024-07-01", end_date: "2024-07-10" } }
-      db.any.mockRejectedValue(new Error("DB error"))
+      db.one.mockRejectedValue(new Error("DB error"))
       await controller.createTrip(req, res)
       expect(res.status).toHaveBeenCalledWith(500)
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: "Error creating trip" }))
@@ -67,14 +68,14 @@ describe("tripController", () => {
   describe("updateTrip", () => {
     it("should update a trip and return success", async () => {
       req = { params: { id: 1 }, body: { name: "Trip1", destination: "Paris", start_date: "2024-07-01", end_date: "2024-07-10" } }
-      db.any.mockResolvedValue([{ id: 1, ...req.body }])
+      db.oneOrNone.mockResolvedValue({ id: 1, ...req.body })
       await controller.updateTrip(req, res)
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("updated successfully") }))
     })
 
     it("should return 404 if trip not found", async () => {
       req = { params: { id: 1 }, body: { name: "Trip1", destination: "Paris", start_date: "2024-07-01", end_date: "2024-07-10" } }
-      db.any.mockResolvedValue([undefined])
+      db.oneOrNone.mockResolvedValue(null)
       await controller.updateTrip(req, res)
       expect(res.status).toHaveBeenCalledWith(404)
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("not found") }))
@@ -89,7 +90,7 @@ describe("tripController", () => {
 
     it("should handle db errors", async () => {
       req = { params: { id: 1 }, body: { name: "Trip1", destination: "Paris", start_date: "2024-07-01", end_date: "2024-07-10" } }
-      db.any.mockRejectedValue(new Error("DB error"))
+      db.oneOrNone.mockRejectedValue(new Error("DB error"))
       await controller.updateTrip(req, res)
       expect(res.status).toHaveBeenCalledWith(500)
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ message: "Error updating trip" }))

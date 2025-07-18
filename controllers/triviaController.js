@@ -46,36 +46,41 @@ const TriviaGateway = {
     }
 };
 
+const TriviaService = {
+    async getQuestions(requestedAmount) {
+        const amount = validateQuestionAmount(requestedAmount);
+        const rawData = await TriviaConnection.fetchData(amount);
+        
+        if (TriviaGateway.hasError(rawData)) {
+            throw new Error(rawData.response_code);
+        }
+        
+        return TriviaGateway.formatSuccessResponse(rawData);
+    }
+};
+
 const validateQuestionAmount = (numberOfQuestion) => {
     const parsed = parseInt(numberOfQuestion);
     return parsed > 0 ? parsed : 10;
 };
 
 const getTrivia = async (req, res) => {
-  let status = 200;
-  let data = {};
+    let status = 200;
+    let data = {};
 
-  try {
-    const { numberOfQuestion } = req.query;
-    const amount = validateQuestionAmount(numberOfQuestion);
-
-    const triviaData = await TriviaConnection.fetchData(amount);
+    try {
+        const { numberOfQuestion } = req.query;
+        data = await TriviaService.getQuestions(numberOfQuestion);
+    } catch (error) {
+        const errorResponse = TriviaGateway.formatErrorResponse(error.message);
+        data.message = errorResponse.message;
+        status = errorResponse.status;
+        if (errorResponse.status === 429) {
+            res.set("Retry-After", "5");
+        }
+    }
     
-    if (TriviaGateway.hasError(triviaData)) {
-        throw new Error(triviaData.response_code);
-    }
-
-    data = TriviaGateway.formatSuccessResponse(triviaData);
-
-  } catch (error) {
-    const errorResponse = TriviaGateway.formatErrorResponse(error.message);
-    data.message = errorResponse.message;
-    status = errorResponse.status;
-    if (errorResponse.status === 429) {
-        res.set("Retry-After", "5");
-    }
-  }
-  return res.status(status).json(data);
-}
+    return res.status(status).json(data);
+};
 
 export { getTrivia };

@@ -1,3 +1,13 @@
+const buildTriviaURL = (amount) => {
+    return `https://opentdb.com/api.php?amount=${amount}`;
+};
+
+const fetchTriviaData = async (amount) => {
+    const url = buildTriviaURL(amount);
+    const response = await fetch(url);
+    return await response.json();
+};
+
 const getTrivia = async (req, res) => {
     // Set initial status to 200
   let status = 200;
@@ -10,12 +20,11 @@ const getTrivia = async (req, res) => {
     const amount =
       parseInt(numberOfQuestion) > 0 ? parseInt(numberOfQuestion) : 10;
     // Create API string
-    const API = `https://opentdb.com/api.php?amount=${amount}`;
+    const API = buildTriviaURL(amount);
 
     // fetch API data
-    const triviaResponse = await fetch(API);
-    // Parse to JSON
-    const triviaData = await triviaResponse.json();
+    const triviaData = await fetchTriviaData(amount);
+    
     // Check if status code from API is not success
     if (triviaData.response_code != 0) {
       // throw error with repsonse code

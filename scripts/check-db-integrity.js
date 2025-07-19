@@ -1,13 +1,17 @@
-import fs from "fs";
+import fs from "fs"; 
 import path from "path";
 import { fileURLToPath } from "url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const getRootOfProject = () => {
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
+  return path.resolve(__dirname, "..");
+};
 
-const ROOT = path.resolve(__dirname, "..");
+const ProjectRoot = getRootOfProject();
 
 const allowedFiles = ["app.js", "dbSetup.js"];
+
 const forbiddenPatterns = [
   /setupDatabase\s*\(/,
   /new\s+Database\s*\(/,
@@ -15,7 +19,12 @@ const forbiddenPatterns = [
   /pgp\(/,
   /require\(['"]pg-promise['"]\)/,
 ];
+
 const excludedDirs = ["node_modules", "scripts", "test"];
+
+const fileIsNotInExcludedDirs = !excludedDirs.includes(file);
+
+const fileIsExplicitlyAllowed = (file.endsWith(".js") && allowedFiles.includes(file));
 
 function getAllJsFiles(dir, fileList = []) {
   const files = fs.readdirSync(dir);
@@ -23,19 +32,21 @@ function getAllJsFiles(dir, fileList = []) {
     const fullPath = path.join(dir, file);
     const stat = fs.statSync(fullPath);
     if (stat.isDirectory()) {
-      if (!excludedDirs.includes(file)) {
+
+      if (fileIsNotInExcludedDirs) {
         getAllJsFiles(fullPath, fileList);
       }
-    } else if (file.endsWith(".js") && !allowedFiles.includes(file)) {
+
+    } else if (fileIsExplicitlyAllowed) {
       fileList.push(fullPath);
     }
   });
   return fileList;
 }
 
-const jsFiles = getAllJsFiles(ROOT);
-
 let forbiddenFound = false;
+
+const jsFiles = getAllJsFiles(ProjectRoot);
 
 jsFiles.forEach((file) => {
   let content = fs.readFileSync(file, "utf8");

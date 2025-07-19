@@ -1,54 +1,69 @@
-const handleGetGiftIdeas = async (db, req, res) => {
-  let status = 200;
-  const data = {};
-  
-  try {
-    const { person_id, event_id, status: giftStatus } = req.query;
-    
-    let query = `
+class GiftIdea {
+  constructor(data) { this.data = data; }
+  toJSON() { return this.data; }
+}
+
+class DatabaseConnector {
+  constructor(database) { this.database = database; }
+  async executeQuery(query, parameters) { return await this.database.any(query, parameters); }
+}
+
+class GiftIdeasGateway {
+  constructor(connector) { this.connector = connector; }
+
+  async findGiftIdeas(filters) {
+    const { query, parameters } = this._buildQuery(filters);
+    const rows = await this.connector.executeQuery(query, parameters);
+    return rows.map(row => new GiftIdea(row));
+  }
+
+  _buildQuery(filters) {
+    const baseQuery = `
       SELECT gi.*, p.name as person_name, e.name as event_name 
       FROM gift_ideas gi
       JOIN people p ON gi.person_id = p.id
       LEFT JOIN events e ON gi.event_id = e.id
     `;
+    
     const conditions = [];
-    const values = [];
-    let paramIndex = 1;
+    const parameters = [];
     
-    if (person_id) {
-      conditions.push(`gi.person_id = $${paramIndex}`);
-      values.push(person_id);
-      paramIndex++;
+    if (filters.personId) {
+      conditions.push(`gi.person_id = $${conditions.length + 1}`);
+      parameters.push(filters.personId);
+    }
+    if (filters.eventId) {
+      conditions.push(`gi.event_id = $${conditions.length + 1}`);
+      parameters.push(filters.eventId);
+    }
+    if (filters.status) {
+      conditions.push(`gi.status = $${conditions.length + 1}`);
+      parameters.push(filters.status);
     }
     
-    if (event_id) {
-      conditions.push(`gi.event_id = $${paramIndex}`);
-      values.push(event_id);
-      paramIndex++;
-    }
+    const whereClause = conditions.length > 0 ? ` WHERE ${conditions.join(' AND ')}` : '';
+    return { query: baseQuery + whereClause + ' ORDER BY gi.id', parameters };
+  }
+}
+
+const handleGetGiftIdeas = async (database, request, response) => {
+  try {
+    const { person_id, event_id, status } = request.query;
+    const connector = new DatabaseConnector(database);
+    const gateway = new GiftIdeasGateway(connector);
+    const filters = { personId: person_id, eventId: event_id, status };
+    const giftIdeas = await gateway.findGiftIdeas(filters);
     
-    if (giftStatus) {
-      conditions.push(`gi.status = $${paramIndex}`);
-      values.push(giftStatus);
-      paramIndex++;
-    }
-    
-    if (conditions.length > 0) {
-      query += ' WHERE ' + conditions.join(' AND ');
-    }
-    
-    query += ' ORDER BY gi.id';
-    
-    const giftIdeas = await db.any(query, values);
-    data.message = "Gift ideas retrieved successfully";
-    data.gift_ideas = giftIdeas;
+    response.status(200).json({
+      message: "Gift ideas retrieved successfully",
+      gift_ideas: giftIdeas.map(idea => idea.toJSON())
+    });
   } catch (error) {
     console.error("Error retrieving gift ideas:", error);
-    status = 500;
-    data.message = "An unexpected error occurred while retrieving gift ideas";
+    response.status(500).json({
+      message: "An unexpected error occurred while retrieving gift ideas"
+    });
   }
-  
-  res.status(status).json(data);
 };
 
 const handleGetGiftIdea = async (db, req, res) => {

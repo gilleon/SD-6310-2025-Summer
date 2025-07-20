@@ -8,10 +8,17 @@ const getRootOfProject = () => {
   return path.resolve(__dirname, "..");
 };
 
-const ProjectRoot = getRootOfProject();
+const projectRoot = getRootOfProject();
 
-const allowedFiles = ["app.js", "dbSetup.js"];
-
+const allowedFiles = [
+  "app.js", 
+  "dbSetup.js"
+];
+const excludedDirs = [
+  "node_modules", 
+  "scripts", 
+  "test"
+];
 const forbiddenPatterns = [
   /setupDatabase\s*\(/,
   /new\s+Database\s*\(/,
@@ -20,50 +27,54 @@ const forbiddenPatterns = [
   /require\(['"]pg-promise['"]\)/,
 ];
 
-const excludedDirs = ["node_modules", "scripts", "test"];
+const isExcludedDir = dirName => excludedDirs.includes(dirName);
+const isAcceptedDir = dirName => !isExcludedDir(dirName);
+const isCandidateJsFile = fileName =>
+  fileName.endsWith(".js") && !allowedFiles.includes(fileName);
 
-const fileIsNotInExcludedDirs = !excludedDirs.includes(file);
-
-const fileIsExplicitlyAllowed = (file.endsWith(".js") && allowedFiles.includes(file));
 
 function getAllJsFiles(dir, fileList = []) {
-  const files = fs.readdirSync(dir);
-  files.forEach((file) => {
-    const fullPath = path.join(dir, file);
-    const stat = fs.statSync(fullPath);
-    if (stat.isDirectory()) {
+  for (const dirPath of fs.readdirSync(dir, { withFileTypes: true })) {
+    const { name } = dirPath;
+    const fullPath = path.join(dir, dirPath.name);
 
-      if (fileIsNotInExcludedDirs) {
+    if (dirPath.isDirectory()) {
+
+      if (isAcceptedDir(name)) {
         getAllJsFiles(fullPath, fileList);
       }
 
-    } else if (fileIsExplicitlyAllowed) {
+      continue;
+    }
+
+    if (isCandidateJsFile(name)) {
       fileList.push(fullPath);
     }
-  });
+  }
+
   return fileList;
 }
 
-let forbiddenFound = false;
-
-const jsFiles = getAllJsFiles(ProjectRoot);
-
-jsFiles.forEach((file) => {
-  let content = fs.readFileSync(file, "utf8");
-  content = content
+function hasForbiddenPattern(filePath) {
+  const content = fs
+    .readFileSync(filePath, "utf8")
     .replace(/\/\/.*$/gm, "")
     .replace(/\/\*[\s\S]*?\*\//g, "");
-  forbiddenPatterns.forEach((pattern) => {
-    if (pattern.test(content)) {
-      console.error(`Forbidden DB connection found in: ${file}`);
-      forbiddenFound = true;
-    }
-  });
-});
 
-let singletonViolation = forbiddenFound;
+  return forbiddenPatterns.some(pattern => pattern.test(content)); 
+}
 
-if (singletonViolation) {
+const jsFiles = getAllJsFiles(projectRoot);
+let forbiddenFound = false;
+
+for (const file of jsFiles) {
+  if(hasForbiddenPattern(file)) {
+    console.error(`Forbidden DB connection in ${file}`);
+    forbiddenFound = true;
+  }
+}
+
+if (forbiddenFound) {
   process.exit(1);
 } else {
   console.log("DB singleton and connection checks passed.");

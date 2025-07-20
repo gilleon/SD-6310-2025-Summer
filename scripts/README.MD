@@ -66,7 +66,7 @@
 | •                                                         | •                                               |  61   |
 | let **singletonViolation** = forbiddenFound;              | Check true or false.                            |  62   |
 | •                                                         | _if (TRUE):_                                    |  63   |
-| if(singetonViolation) {                                   | exits with code 1, signaling failure to CI      |  64   |
+| if(singletonViolation) {                                  | exits with code 1, signaling failure to CI      |  64   |
 | ---- process.exit(1);                                     | pipelines or npm scripts.                       |  65   |
 | } else {                                                  | _if (FALSE):_                                   |  66   |
 | ---- console.log("DB singleton and connection             | prints a success message and exits with code 0. |  67   |

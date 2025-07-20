@@ -22,3 +22,15 @@ jobs:
 
       - name: Check DB integrity (singleton and forbidden connections)
         run: node scripts/check-db-integrity.js
+
+      - name: Create a temp file with forbidden DB call
+        run: echo "FORBIDDEN_DB_CALL" > scripts/tmp-forbidden.js
+
+      - name: Ensure script fails on forbidden pattern
+        run: |
+          if node __tests__/check-db-integrity.js; then
+            echo "🛑 Expected failure, but script passed."
+            exit 1
+          else
+            echo "Forbidden pattern correctly detected."
+          fi

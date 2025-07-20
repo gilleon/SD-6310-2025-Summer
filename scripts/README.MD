@@ -168,7 +168,7 @@ Ensures architectural consistency by preventing scattered database connections.
 | ---- }                                                                     |     ✅      | •                                     |  75   |
 | }                                                                          |     ✅      | •                                     |  76   |
 | •                                                                          |      •      | •                                     |  77   |
-| **if (forbiddenFound)** {                                                  |     ✅      | updated "singetonViolation"           |  78   |
+| **if (forbiddenFound)** {                                                  |     ✅      | updated "singletonViolation"          |  78   |
 | ---- process.exit(1);                                                      |     ❌      | to "forbiddenFound".                  |  79   |
 | } else {                                                                   |     ❌      | •                                     |  80   |
 | ---- console.log("DB singleton and connection checks passed.");            |     ❌      | •                                     |  81   |

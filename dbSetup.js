@@ -20,3 +20,4 @@ const connection = {
 const db = pgPromise(connection);
 
 export default db;
+ 

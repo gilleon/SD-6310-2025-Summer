@@ -89,87 +89,87 @@ Ensures architectural consistency by preventing scattered database connections.
 
 ### Refactor check-db-integrity.js Notes
 
-| OG Code:                                                                   | Refactored? | Action:                          | Line: |
-| :------------------------------------------------------------------------- | :---------: | :------------------------------- | :---: |
-| **import** fs from "fs";                                                   |     ❌      | Import statements                |   1   |
-| **import** path from "path";                                               |     ❌      | Change unnecessary               |   2   |
-| **import** { fileURLToPath } from "url";                                   |     ❌      | •                                |   3   |
-| •                                                                          |      •      | •                                |   4   |
-| const **getRootOfProject** = () => {                                       |     ✅      | Gets the root of the project.    |   5   |
-| ---- const \_\_filename = fileURLToPath(import.meta.url);                  |     ✅      | Combines the results of 3        |   6   |
-| ---- const **dirname = path.dirname(**filename);                           |     ✅      | variables into one function      |   7   |
-| ---- return path.resolve(\_\_dirname, "..");                               |     ✅      | with a clear name.               |   8   |
-| };                                                                         |     ✅      | •                                |   9   |
-| •                                                                          |      •      | •                                |  10   |
-| const **projectRoot** = getRootOfProject();                                |     ✅      | Returns the root of the project. |  11   |
-| •                                                                          |      •      | •                                |  12   |
-| const **allowedFiles** = [                                                 |     ❌      | •                                |  13   |
-| ---- "app.js",                                                             |     ❌      | •                                |  14   |
-| ---- "dbSetup.js"                                                          |     ❌      | •                                |  15   |
-| ];                                                                         |     ❌      | •                                |  16   |
-| •                                                                          |      •      | •                                |  17   |
-| const **excludedDirs** = [                                                 |     ❌      | •                                |  18   |
-| ---- "node_modules",                                                       |     ❌      | •                                |  19   |
-| ---- "scripts",                                                            |     ❌      | •                                |  20   |
-| ---- "test"                                                                |     ❌      | •                                |  21   |
-| ];                                                                         |     ❌      | •                                |  22   |
-| •                                                                          |      •      | •                                |  23   |
-| const **forbiddenPatterns** = [                                            |     ❌      | •                                |  24   |
-| ---- /setupDatabase\s\*\(/,                                                |     ❌      | •                                |  25   |
-| ---- /new\s+Database\s\*\(/,                                               |     ❌      | •                                |  26   |
-| ---- /pg-promise/,                                                         |     ❌      | •                                |  27   |
-| ---- /pgp\(/,                                                              |     ❌      | •                                |  28   |
-| ---- /require\(['"]pg-promise['"]\)/,                                      |     ❌      | •                                |  29   |
-| ];                                                                         |     ❌      | •                                |  30   |
-| •                                                                          |      •      | •                                |  31   |
-| const **isExcludedDir** = dirName => excludedDirs.includes(dirName);       |     ✅      | For fluidity of reading          |  32   |
-| const **isAcceptedDir** = dirName => !isExcludedDir(dirName);              |     ✅      | Extracted from OG Code           |  33   |
-| const **isCandidateJsFile** = fileName =>                                  |     ✅      | "getAllJsFiles" and turned into  |  34   |
-| - fileName.endsWith(".js") && !allowedFiles.includes(fileName);            |     ✅      | Short, independent functions     |  35   |
-| •                                                                          |      •      | •                                |  36   |
-| function **getAllJsFiles**(dir, fileList = []) {                           |     ❌      | Altered for fluidity of reading. |  37   |
-| ---- for (const dirPath of fs.readdirSync(dir, { withFileTypes: true })) { |     ✅      |                                  |  38   |
-| -------- const { name } = dirPath;                                         |     ✅      |                                  |  39   |
-| -------- const fullPath = path.join(dir, dirPath.name);                    |     ✅      |                                  |  40   |
-| •                                                                          |      •      | •                                |  41   |
-| -------- if (dirPath.isDirectory()) {                                      |     ✅      |                                  |  42   |
-| •                                                                          |      •      | •                                |  43   |
-| ------------ if (isAcceptedDir(name)) {                                    |     ✅      |                                  |  44   |
-| ---------------- getAllJsFiles(fullPath, fileList);                        |     ✅      |                                  |  45   |
-| ------------ }                                                             |     ✅      |                                  |  46   |
-| •                                                                          |      •      | •                                |  47   |
-| ------------ continue;                                                     |     ✅      |                                  |  48   |
-| -------- }                                                                 |     ✅      |                                  |  49   |
-| •                                                                          |      •      | •                                |  50   |
-| -------- if (isCandidateJsFile(name)) {                                    |     ✅      |                                  |  51   |
-| ------------ fileList.push(fullPath);                                      |     ✅      |                                  |  52   |
-| -------- }                                                                 |     ✅      |                                  |  53   |
-| ----}                                                                      |     ✅      |                                  |  54   |
-| •                                                                          |      •      | •                                |  55   |
-| ---- return fileList;                                                      |     ✅      |                                  |  56   |
-| }                                                                          |     ✅      |                                  |  57   |
-| •                                                                          |      •      | •                                |  58   |
-| function **hasForbiddenPattern**(filePath) {                               |     ✅      |                                  |  59   |
-| ---- const content = fs                                                    |     ✅      |                                  |  60   |
-| -------- .readFileSync(filePath, "utf8")                                   |     ✅      |                                  |  61   |
-| -------- .replace(/\/\/.\*$/gm, "")                                        |     ✅      |                                  |  62   |
-| -------- .replace(/\/\*[\s\S]\*?\*\//g, "");                               |     ✅      |                                  |  63   |
-| •                                                                          |      •      | •                                |  64   |
-| ---- return forbiddenPatterns.some(pattern => pattern.test(content));      |     ✅      |                                  |  65   |
-| }                                                                          |     ✅      |                                  |  66   |
-| •                                                                          |      •      | •                                |  67   |
-| const **jsFiles** = getAllJsFiles(projectRoot);                            |     ✅      |                                  |  68   |
-| let **forbiddenFound** = false;                                            |     ✅      |                                  |  69   |
-| •                                                                          |      •      | •                                |  70   |
-| **for (const file of jsFiles)** {                                          |     ✅      |                                  |  71   |
-| ---- if(hasForbiddenPattern(file)) {                                       |     ✅      |                                  |  72   |
-| -------- console.error(`Forbidden DB connection in ${file}`);              |     ✅      |                                  |  73   |
-| -------- forbiddenFound = true;                                            |     ✅      |                                  |  74   |
-| ---- }                                                                     |     ✅      |                                  |  75   |
-| }                                                                          |     ✅      |                                  |  76   |
-| •                                                                          |      •      | •                                |  77   |
-| **if (forbiddenFound)** {                                                  |     ✅      | •                                |  78   |
-| ---- process.exit(1);                                                      |     ❌      | •                                |  79   |
-| } else {                                                                   |     ❌      | •                                |  80   |
-| ---- console.log("DB singleton and connection checks passed.");            |     ❌      | •                                |  81   |
-| }                                                                          |     ❌      | •                                |  82   |
+| OG Code:                                                                   | Refactored? | Action:                               | Line: |
+| :------------------------------------------------------------------------- | :---------: | :------------------------------------ | :---: |
+| **import** fs from "fs";                                                   |     ❌      | Import statements                     |   1   |
+| **import** path from "path";                                               |     ❌      | Change unnecessary                    |   2   |
+| **import** { fileURLToPath } from "url";                                   |     ❌      | •                                     |   3   |
+| •                                                                          |      •      | •                                     |   4   |
+| const **getRootOfProject** = () => {                                       |     ✅      | Gets the root of the project.         |   5   |
+| ---- const \_\_filename = fileURLToPath(import.meta.url);                  |     ✅      | Combines the results of 3             |   6   |
+| ---- const **dirname = path.dirname(**filename);                           |     ✅      | variables into one function           |   7   |
+| ---- return path.resolve(\_\_dirname, "..");                               |     ✅      | with a clear name.                    |   8   |
+| };                                                                         |     ✅      | •                                     |   9   |
+| •                                                                          |      •      | •                                     |  10   |
+| const **projectRoot** = getRootOfProject();                                |     ✅      | Returns the root of the project.      |  11   |
+| •                                                                          |      •      | •                                     |  12   |
+| const **allowedFiles** = [                                                 |     ❌      | •                                     |  13   |
+| ---- "app.js",                                                             |     ❌      | •                                     |  14   |
+| ---- "dbSetup.js"                                                          |     ❌      | •                                     |  15   |
+| ];                                                                         |     ❌      | •                                     |  16   |
+| •                                                                          |      •      | •                                     |  17   |
+| const **excludedDirs** = [                                                 |     ❌      | •                                     |  18   |
+| ---- "node_modules",                                                       |     ❌      | •                                     |  19   |
+| ---- "scripts",                                                            |     ❌      | •                                     |  20   |
+| ---- "test"                                                                |     ❌      | •                                     |  21   |
+| ];                                                                         |     ❌      | •                                     |  22   |
+| •                                                                          |      •      | •                                     |  23   |
+| const **forbiddenPatterns** = [                                            |     ❌      | •                                     |  24   |
+| ---- /setupDatabase\s\*\(/,                                                |     ❌      | •                                     |  25   |
+| ---- /new\s+Database\s\*\(/,                                               |     ❌      | •                                     |  26   |
+| ---- /pg-promise/,                                                         |     ❌      | •                                     |  27   |
+| ---- /pgp\(/,                                                              |     ❌      | •                                     |  28   |
+| ---- /require\(['"]pg-promise['"]\)/,                                      |     ❌      | •                                     |  29   |
+| ];                                                                         |     ❌      | •                                     |  30   |
+| •                                                                          |      •      | •                                     |  31   |
+| const **isExcludedDir** = dirName => excludedDirs.includes(dirName);       |     ✅      | For fluidity of reading               |  32   |
+| const **isAcceptedDir** = dirName => !isExcludedDir(dirName);              |     ✅      | Extracted from the OG Code,           |  33   |
+| const **isCandidateJsFile** = fileName =>                                  |     ✅      | "getAllJsFiles", and turned into      |  34   |
+| - fileName.endsWith(".js") && !allowedFiles.includes(fileName);            |     ✅      | short, independent functions          |  35   |
+| •                                                                          |      •      | •                                     |  36   |
+| function **getAllJsFiles**(dir, fileList = []) {                           |     ❌      | Altered for fluidity of reading.      |  37   |
+| ---- for (const dirPath of fs.readdirSync(dir, { withFileTypes: true })) { |     ✅      | •                                     |  38   |
+| -------- const { name } = dirPath;                                         |     ✅      | Get the directory path                |  39   |
+| -------- const fullPath = path.join(dir, dirPath.name);                    |     ✅      | •                                     |  40   |
+| •                                                                          |      •      | •                                     |  41   |
+| -------- if (dirPath.isDirectory()) {                                      |     ✅      | if the directory is a folder...       |  42   |
+| •                                                                          |      •      | •                                     |  43   |
+| ------------ if (isAcceptedDir(name)) {                                    |     ✅      | and not excluded...                   |  44   |
+| ---------------- getAllJsFiles(fullPath, fileList);                        |     ✅      | recursively retrieve the files        |  45   |
+| ------------ }                                                             |     ✅      | and check for forbidden content.      |  46   |
+| •                                                                          |      •      | •                                     |  47   |
+| ------------ continue;                                                     |     ✅      | otherwise, move on                    |  48   |
+| -------- }                                                                 |     ✅      | without adding to fileList            |  49   |
+| •                                                                          |      •      | •                                     |  50   |
+| -------- if (isCandidateJsFile(name)) {                                    |     ✅      | if file qualifies (".js" & allowed)   |  51   |
+| ------------ fileList.push(fullPath);                                      |     ✅      | add path to fileList.                 |  52   |
+| -------- }                                                                 |     ✅      | •                                     |  53   |
+| ----}                                                                      |     ✅      | •                                     |  54   |
+| •                                                                          |      •      | •                                     |  55   |
+| ---- return fileList;                                                      |     ❌      | •                                     |  56   |
+| }                                                                          |     ❌      | •                                     |  57   |
+| •                                                                          |      •      | •                                     |  58   |
+| function **hasForbiddenPattern**(filePath) {                               |     ✅      | Split jsFiles.forEach...              |  59   |
+| ---- const content = fs                                                    |     ✅      | into an easily understood function    |  60   |
+| -------- .readFileSync(filePath, "utf8")                                   |     ✅      | putting the job description           |  61   |
+| -------- .replace(/\/\/.\*$/gm, "")                                        |     ✅      | at the top.                           |  62   |
+| -------- .replace(/\/\*[\s\S]\*?\*\//g, "");                               |     ✅      | same comment stripping,               |  63   |
+| •                                                                          |      •      | •                                     |  64   |
+| ---- return forbiddenPatterns.some(pattern => pattern.test(content));      |     ✅      | same test,                            |  65   |
+| }                                                                          |     ✅      | bundled up for fluidity of reading.   |  66   |
+| •                                                                          |      •      | •                                     |  67   |
+| const **jsFiles** = getAllJsFiles(projectRoot);                            |     ✅      | Updated "ROOT" to "projectRoot"       |  68   |
+| let **forbiddenFound** = false;                                            |     ✅      | Single occurance rather than two.     |  69   |
+| •                                                                          |      •      | •                                     |  70   |
+| **for (const file of jsFiles)** {                                          |     ✅      | Checks the results of jsFiles for     |  71   |
+| ---- if(hasForbiddenPattern(file)) {                                       |     ✅      | forbidden patterns, logs any files    |  72   |
+| -------- console.error(`Forbidden DB connection in ${file}`);              |     ✅      | that don't clear the checks           |  73   |
+| -------- forbiddenFound = true;                                            |     ✅      | and updates forbiddenFound if needed. |  74   |
+| ---- }                                                                     |     ✅      | •                                     |  75   |
+| }                                                                          |     ✅      | •                                     |  76   |
+| •                                                                          |      •      | •                                     |  77   |
+| **if (forbiddenFound)** {                                                  |     ✅      | updated "singetonViolation"           |  78   |
+| ---- process.exit(1);                                                      |     ❌      | to "forbiddenFound".                  |  79   |
+| } else {                                                                   |     ❌      | •                                     |  80   |
+| ---- console.log("DB singleton and connection checks passed.");            |     ❌      | •                                     |  81   |
+| }                                                                          |     ❌      | •                                     |  82   |

@@ -31,6 +31,7 @@ import taskStatsRouter from "./routes/taskStats.js";
 import { getJokes, getValidCategories } from "./utils/jokes.js";
 import triviaRouter from "./routes/triviaRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import bigHelp from "./big-help.js";
 
 const {
   handleGetGear,
@@ -151,22 +152,22 @@ app.get("/api/fortune-cookie", (req, res) => {
 app.use("/api", quotes);
 
 app.get("/api/trivia/categories", (req, res) => {
-    const categories = [
-        "General Knowledge",
-        "Entertainment: Books", 
-        "Entertainment: Film",
-        "Entertainment: Music",
-        "Science & Nature",
-        "Geography",
-        "History",
-        "Sports"
-    ];
+  const categories = [
+    "General Knowledge",
+    "Entertainment: Books",
+    "Entertainment: Film",
+    "Entertainment: Music",
+    "Science & Nature",
+    "Geography",
+    "History",
+    "Sports",
+  ];
 
-    res.status(200).json({
-        message: "Trivia categories retrieved successfully",
-        categories: categories,
-        count: categories.length
-    });
+  res.status(200).json({
+    message: "Trivia categories retrieved successfully",
+    categories: categories,
+    count: categories.length,
+  });
 });
 
 // =====================================================================
@@ -200,39 +201,7 @@ app.get("/api/spirit-animal", (req, res) => {
   });
 });
 
-app.get("/api/bighelp", (req, res) => {
-  // Get selected category
-  const { category } = req.query;
-
-  let selectedCategory;
-
-  if (category && categories[category]) {
-    selectedCategory = categories[category];
-  } else {
-    // Random category
-    const allCategories = Object.values(categories);
-    selectedCategory =
-      allCategories[Math.floor(Math.random() * allCategories.length)];
-  }
-
-  const help =
-    selectedCategory[Math.floor(Math.random() * selectedCategory.length)];
-
-  const exitMessages = [
-    "The orb has spoken.",
-    "May the bugs be ever in your favor.",
-    "That’s what the vibes say, anyway.",
-    "Response generated. Interpret wisely.",
-    "Caution: emotional side effects may apply.",
-  ];
-
-  const message = exitMessages[Math.floor(Math.random() * exitMessages.length)];
-
-  res.json({
-    response: help,
-    message,
-  });
-});
+bigHelp(app);
 
 app.get("/api/color", (req, res) => {
   const colors = [
@@ -286,12 +255,12 @@ app.get("/api/joke", (req, res) => {
   try {
     const allJokes = getJokes();
     const { category } = req.query;
-    
+
     // Validate that jokes array is not empty
     if (!allJokes || allJokes.length === 0) {
       return res.status(500).json({
         error: "Internal server error",
-        message: "No jokes available"
+        message: "No jokes available",
       });
     }
 
@@ -300,18 +269,19 @@ app.get("/api/joke", (req, res) => {
     // If category is provided, filter jokes
     if (category) {
       const validCategories = getValidCategories();
-      
+
       if (!validCategories.includes(category)) {
         return res.status(400).json({
           error: "Invalid category",
-          message: `Valid categories are: ${validCategories.join(", ")}`
+          message: `Valid categories are: ${validCategories.join(", ")}`,
         });
       }
 
-      jokesToChooseFrom = allJokes.filter(joke => joke.category === category);
+      jokesToChooseFrom = allJokes.filter((joke) => joke.category === category);
     }
 
-    const randomJoke = jokesToChooseFrom[Math.floor(Math.random() * jokesToChooseFrom.length)];
+    const randomJoke =
+      jokesToChooseFrom[Math.floor(Math.random() * jokesToChooseFrom.length)];
 
     res.json({
       joke: randomJoke.joke,
@@ -321,7 +291,7 @@ app.get("/api/joke", (req, res) => {
   } catch (error) {
     res.status(500).json({
       error: "Internal server error",
-      message: "Failed to retrieve joke"
+      message: "Failed to retrieve joke",
     });
   }
 });

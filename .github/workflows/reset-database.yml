@@ -1,0 +1,48 @@
+name: Reset Database on SQL Changes
+
+on:
+  push:
+    paths:
+      - '**/*.sql'
+    branches:
+      - main
+      - develop
+  pull_request:
+    paths:
+      - '**/*.sql'
+    branches:
+      - main
+
+jobs:
+  reset-database:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Install PostgreSQL client
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y postgresql-client
+        
+    - name: Reset Database
+      env:
+        PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+        DB_HOST: dpg-d1ta9vs9c44c73dmi51g-a.oregon-postgres.render.com
+        DB_USER: braydenc
+        DB_NAME: summer_gcvi
+      run: |
+        echo "Running database reset..."
+        psql -h $DB_HOST -U $DB_USER -d $DB_NAME -f reset-db.sql
+        echo "Database reset completed successfully!"
+        
+    - name: Verify Database Connection
+      env:
+        PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+        DB_HOST: dpg-d1ta9vs9c44c73dmi51g-a.oregon-postgres.render.com
+        DB_USER: braydenc
+        DB_NAME: summer_gcvi
+      run: |
+        echo "Verifying database connection..."
+        psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "SELECT 'Database connection successful!' as status;"

@@ -27,16 +27,16 @@ export default function bigHelp(app) {
 
     res.json({
       response: help,
-      exitMessage,
+      message: exitMessage,
     });
   });
 
-  // Serve the bighelp.js file
-  app.get("/bighelp.js", (req, res) => {
-    const filePath = path.join(process.cwd(), "bighelp.js");
+  // Serve the big-help.js file
+  app.get("/big-help.js", (req, res) => {
+    const filePath = path.join(process.cwd(), "big-help.js");
     fs.readFile(filePath, "utf8", (err, data) => {
       if (err) {
-        console.error("Error reading bighelp.js:", err);
+        console.error("Error reading big-help.js:", err);
         res.status(500).send("Internal Server Error");
       } else {
         res.type("application/javascript").send(data);
@@ -44,6 +44,5 @@ export default function bigHelp(app) {
     });
   });
 }
-export { message };
 
 // http://localhost:3000/api/bighelp

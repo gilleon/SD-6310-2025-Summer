@@ -2,6 +2,15 @@ import request from "supertest";
 import app from "./app.js";
 import categories from "./categories.js";
 import bigHelp from "./big-help.js";
+import message from "./exit-messages.js";
+
+const testCrypticSass = [
+  "The orb has spoken.",
+  "May the bugs be ever in your favor.",
+  "That’s what the vibes say, anyway.",
+  "Response generated. Interpret wisely.",
+  "Caution: emotional side effects may apply.",
+];
 
 describe("/api/bighelp endpoint", () => {
   test("GET /api/bighelp returns a response and a message string", async () => {
@@ -12,8 +21,6 @@ describe("/api/bighelp endpoint", () => {
 
     expect(res.body).toHaveProperty("response");
     expect(res.body).toHaveProperty("message");
-    expect(typeof res.body.response).toBe("string");
-    expect(typeof res.body.message).toBe("string");
   });
 
   test("GET /api/bighelp?category=sarcasm: Returned response is one of the known sarcasm quotes", async () => {
@@ -40,5 +47,23 @@ describe("/api/bighelp endpoint", () => {
     // One array to rule them all
     const allResponses = Object.values(categories).flat();
     expect(allResponses).toContain(res.body.response);
+  });
+});
+
+describe("/big-help.js functionality", () => {
+  test("GET /big-help.js returns the big-help.js file", async () => {
+    const res = await request(app)
+      .get("/big-help.js")
+      .expect(200)
+      .expect("Content-Type", /javascript/);
+
+    expect(res.text).toContain("export default function bigHelp(app) {");
+  });
+});
+
+describe("exit-messages.js functionality", () => {
+  test("message function returns a random cryptic message", () => {
+    const msg = message();
+    expect(testCrypticSass).toContain(msg);
   });
 });

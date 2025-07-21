@@ -14,8 +14,12 @@ RUN npm install
 COPY . .
 
 # Accept build argument and pass it as environment variable
-ARG APP_ENV=production
-ENV APP_ENV=$APP_ENV
+ARG DATABASE_NAME=postgres
+ENV DATABASE_NAME=$DATABASE_NAME
+ARG USER_NAME=postgres
+ENV USER_NAME=$USER_NAME
+ARG PASSWORD
+ENV PASSWORD=$PASSWORD
 
 # Set default port (can be overridden)
 ENV PORT=5000

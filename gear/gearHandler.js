@@ -606,8 +606,8 @@ class GearService {
     }
 
     if (updates.pricePerDay !== undefined && isNaN(updates.pricePerDay)) {
-      throw new ValidationError(['Price per day must be a number']);
-    }
+    throw new ValidationError(['price_per_day must be a number']);
+  }
 
     return await this.gearGateway.updatePartial(id, updates);
   }
@@ -1046,6 +1046,11 @@ const createGearHandlers = (db) => {
     console.error('Gear operation failed:', error);
     
     if (error instanceof ValidationError) {
+      if (error.errors.length === 1) {
+        return res.status(error.statusCode).json({ 
+          error: error.errors[0] 
+        });
+      }
       return res.status(error.statusCode).json({ 
         error: 'Validation failed', 
         details: error.errors 

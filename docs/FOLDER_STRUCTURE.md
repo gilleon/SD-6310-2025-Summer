@@ -88,7 +88,6 @@ grocery-list/
 ## 5. README Naming and Placement
 
 - **Top-Level**: `README.md` (uppercase) with repo overview.
-- **All other folders**: also use `README.md` to document that folder specifically.
-- Avoid special characters or variations (`ReadMe.md`, etc.).
+- **All other folders**: also use `[DOCUMENT_NAME].md` to document that folder specifically.
 
 ---

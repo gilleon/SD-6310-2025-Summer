@@ -78,4 +78,4 @@ Overview:
 | │..│ └─ fizz-buzz.test.js | ← test file (reflect module + .test.js)  |
 | \|                        |                                          |
 | \|                        |                                          |
-| \|....                    | and so on.                               |
+| \|....                    | and so on...                             |

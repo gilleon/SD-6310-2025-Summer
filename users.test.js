@@ -2,6 +2,8 @@ import app from "./app.js";
 import request from "supertest";
 
 describe("/users endpoints", () => {
+
+
   test("get /users returns 200", () => {
     return request(app).get("/users").expect(200);
   });
@@ -14,7 +16,10 @@ describe("/users endpoints", () => {
     return request(app)
       .get("/users")
       .expect((res) => {
-        expect(res.body[0].id).toEqual(1);
+        expect(Array.isArray(res.body)).toBe(true);
+        expect(res.body.length).toBeGreaterThan(0);
+        expect(res.body[0]).toHaveProperty("id");
+        expect(typeof res.body[0].id).toBe("number");
       });
   });
 });

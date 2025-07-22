@@ -6,8 +6,12 @@ DROP TABLE IF EXISTS movies;
 \i sql/holiday-app/reset-holiday-db.sql
 \i sql/reset-trips-table.sql
 
-CREATE TABLE movies (id SERIAL PRIMARY KEY, title VARCHAR(100),release_year INT, genre VARCHAR(50));
-
+CREATE TABLE movies (
+    id SERIAL PRIMARY KEY, 
+    title VARCHAR(100),
+    release_year INT, 
+    genre VARCHAR(50)
+);
 
 INSERT INTO movies (title, release_year, genre)
 VALUES ('Inception', 2010, 'Science Fiction'),
@@ -18,14 +22,14 @@ VALUES ('Inception', 2010, 'Science Fiction'),
        ('My AI Generated Movie', 2025, 'Who Knows?'),
        ('Milo and Otis', 1986, 'Adventure');
 
-
-CREATE TABLE directors (id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
+CREATE TABLE directors (
+    id SERIAL PRIMARY KEY,
+    director_name VARCHAR(100),
     movie_id INT,
-    FOREIGN KEY (movie_id) REFERENCES movies(id));
+    FOREIGN KEY (movie_id) REFERENCES movies(id)
+);
 
-
-INSERT INTO directors (name, movie_id)
+INSERT INTO directors (director_name, movie_id)
 VALUES ('Christopher Nolan', 1),
        ('Francis Ford Coppola', 2),
        ('Quentin Tarantino', 3),
@@ -33,18 +37,17 @@ VALUES ('Christopher Nolan', 1),
        ('Lilly Wachowski', 5),
        ('Lana Wachowski', 5);
 
-
-INSERT INTO directors (name)
+INSERT INTO directors (director_name)
 VALUES ('Brayden Connole');
 
-
-CREATE TABLE actors (id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
+CREATE TABLE actors (
+    id SERIAL PRIMARY KEY,
+    actor_name VARCHAR(100),
     movie_id INT,
-    FOREIGN KEY (movie_id) REFERENCES movies(id));
+    FOREIGN KEY (movie_id) REFERENCES movies(id)
+);
 
-
-INSERT INTO actors (name, movie_id)
+INSERT INTO actors (actor_name, movie_id)
 VALUES ('Leonardo DiCaprio', 1),
        ('Joseph Gordon-Levitt', 1),
        ('Ellen Page', 1),
@@ -55,57 +58,57 @@ VALUES ('Leonardo DiCaprio', 1),
        ('Tim Robbins', 4),
        ('Keanu Reeves', 5);
 
-
-INSERT INTO actors (name)
+INSERT INTO actors (actor_name)
 VALUES ('Brayden Connole');
 
-
-DROP TABLE IF EXISTS gearBookings;
+DROP TABLE IF EXISTS gear_bookings;
 DROP TABLE IF EXISTS gear;
-DROP TABLE IF EXISTS gearUsers;
+DROP TABLE IF EXISTS gear_users;
 
-
-CREATE TABLE gearUsers (
+CREATE TABLE gear_users (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL
+    user_name VARCHAR(100) NOT NULL,
+    email VARCHAR(320) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
-
 
 CREATE TABLE gear (
     id SERIAL PRIMARY KEY,
     owner_id INT NOT NULL,
     title VARCHAR(150) NOT NULL,
     description TEXT,
-    price_per_day NUMERIC(8, 2) NOT NULL,
+    price_per_day DECIMAL(10,2) NOT NULL,
     city VARCHAR(100) NOT NULL,
     state CHAR(2) NOT NULL,
     zip VARCHAR(10) NOT NULL,
-    FOREIGN KEY (owner_id) REFERENCES gearUsers(id) ON DELETE CASCADE
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES gear_users(id) ON DELETE CASCADE
 );
 
-
-CREATE TABLE gearBookings (
+CREATE TABLE gear_bookings (
     id SERIAL PRIMARY KEY,
     gear_id INT NOT NULL,
     renter_id INT NOT NULL,
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
-    status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'confirmed', 'cancelled')),
+    status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'confirmed', 'active', 'completed', 'cancelled')),
+    total_cost DECIMAL(10,2) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (gear_id) REFERENCES gear(id) ON DELETE CASCADE,
-    FOREIGN KEY (renter_id) REFERENCES gearUsers(id) ON DELETE CASCADE,
+    FOREIGN KEY (renter_id) REFERENCES gear_users(id) ON DELETE CASCADE,
     CHECK (end_date >= start_date)
 );
 
-
-
-INSERT INTO gearUsers (name, email)
+INSERT INTO gear_users (user_name, email)
 VALUES ('Alice Johnson', 'alice@example.com'),
        ('Bob Smith', 'bob@example.com'),
        ('Carol Lee', 'carol@example.com'),
        ('David Park', 'david@example.com'),
        ('Eva Brown', 'eva@example.com');
-
 
 INSERT INTO gear (owner_id, title, description, price_per_day, city, state, zip)
 VALUES (1, 'Mountain Bike', 'A durable mountain bike perfect for trails.', 25.00, 'Denver', 'CO', '80202'),
@@ -129,51 +132,50 @@ VALUES (1, 'Mountain Bike', 'A durable mountain bike perfect for trails.', 25.00
        (5, 'Wet Suit', '3mm wetsuit for water sports.', 30.00, 'Seattle', 'WA', '98101'),
        (1, 'Portable Solar Charger', 'Charge devices on the go.', 15.00, 'Denver', 'CO', '80202');
 
+INSERT INTO gear_bookings (gear_id, renter_id, start_date, end_date, status, total_cost)
+VALUES (1, 3, '2025-06-01', '2025-06-05', 'confirmed', 100.00),
+       (2, 5, '2025-06-10', '2025-06-12', 'pending', 80.00),
+       (3, 4, '2025-07-01', '2025-07-07', 'confirmed', 210.00),
+       (4, 2, '2025-06-15', '2025-06-20', 'cancelled', 175.00),
+       (5, 1, '2025-06-18', '2025-06-19', 'confirmed', 20.00),
+       (6, 3, '2025-06-21', '2025-06-22', 'confirmed', 30.00),
+       (7, 3, '2025-06-23', '2025-06-24', 'pending', 15.00),
+       (8, 5, '2025-07-03', '2025-07-05', 'confirmed', 54.00),
+       (9, 2, '2025-06-30', '2025-07-02', 'confirmed', 66.00),
+       (10, 4, '2025-06-10', '2025-06-13', 'confirmed', 112.00),
+       (11, 1, '2025-07-01', '2025-07-03', 'confirmed', 105.00),
+       (12, 2, '2025-07-04', '2025-07-06', 'cancelled', 75.00),
+       (13, 5, '2025-07-07', '2025-07-08', 'confirmed', 10.00),
+       (14, 1, '2025-06-25', '2025-06-26', 'confirmed', 27.00),
+       (15, 4, '2025-06-15', '2025-06-17', 'confirmed', 36.00),
+       (16, 3, '2025-07-10', '2025-07-12', 'pending', 30.00),
+       (17, 5, '2025-07-14', '2025-07-15', 'confirmed', 20.00),
+       (18, 2, '2025-07-16', '2025-07-18', 'confirmed', 66.00),
+       (19, 1, '2025-07-20', '2025-07-22', 'confirmed', 90.00),
+       (20, 3, '2025-07-23', '2025-07-25', 'confirmed', 45.00);
 
-INSERT INTO gearBookings (gear_id, renter_id, start_date, end_date, status)
-VALUES (1, 3, '2025-06-01', '2025-06-05', 'confirmed'),
-(2, 5, '2025-06-10', '2025-06-12', 'pending'),
-(3, 4, '2025-07-01', '2025-07-07', 'confirmed'),
-(4, 2, '2025-06-15', '2025-06-20', 'cancelled'),
-(5, 1, '2025-06-18', '2025-06-19', 'confirmed'),
-(6, 3, '2025-06-21', '2025-06-22', 'confirmed'),
-(7, 3, '2025-06-23', '2025-06-24', 'pending'),
-(8, 5, '2025-07-03', '2025-07-05', 'confirmed'),
-(9, 2, '2025-06-30', '2025-07-02', 'confirmed'),
-(10, 4, '2025-06-10', '2025-06-13', 'confirmed'),
-(11, 1, '2025-07-01', '2025-07-03', 'confirmed'),
-(12, 2, '2025-07-04', '2025-07-06', 'cancelled'),
-(13, 5, '2025-07-07', '2025-07-08', 'confirmed'),
-(14, 1, '2025-06-25', '2025-06-26', 'confirmed'),
-(15, 4, '2025-06-15', '2025-06-17', 'confirmed'),
-(16, 3, '2025-07-10', '2025-07-12', 'pending'),
-(17, 5, '2025-07-14', '2025-07-15', 'confirmed'),
-(18, 2, '2025-07-16', '2025-07-18', 'confirmed'),
-(19, 1, '2025-07-20', '2025-07-22', 'confirmed'),
-(20, 3, '2025-07-23', '2025-07-25', 'confirmed');
-
--- Drop tables if they exist
 DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS books;
 DROP TABLE IF EXISTS readers;
 
--- Create readers table
 CREATE TABLE readers (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL
+    reader_name VARCHAR(100) NOT NULL,
+    email VARCHAR(320) UNIQUE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create books table
 CREATE TABLE books (
     id SERIAL PRIMARY KEY,
     title VARCHAR(150) NOT NULL,
     author VARCHAR(100) NOT NULL,
     published_year INT NOT NULL,
-    genre VARCHAR(50) NOT NULL
+    genre VARCHAR(50) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create reviews table
 CREATE TABLE reviews (
     id SERIAL PRIMARY KEY,
     book_id INT NOT NULL,
@@ -183,24 +185,20 @@ CREATE TABLE reviews (
     comment TEXT,
     reading_status VARCHAR(50),
     emoji TEXT,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (book_id, reader_id),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (reader_id, book_id),
     FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
     FOREIGN KEY (reader_id) REFERENCES readers(id) ON DELETE CASCADE
 );
 
-ALTER TABLE reviews DROP CONSTRAINT reviews_book_id_reader_id_key;
-ALTER TABLE reviews ADD CONSTRAINT unique_reader_book UNIQUE (reader_id, book_id);
-
--- Insert sample data into readers table
-INSERT INTO readers (name, email) VALUES
+INSERT INTO readers (reader_name, email) VALUES
 ('alice', 'alice@example.com'),
 ('bob', 'bob@example.com'),
 ('carla', 'carla@example.com'),
 ('dave', 'dave@example.com'),
 ('ellen', 'ellen@example.com');
 
--- Insert sample data into books table
 INSERT INTO books (title, author, published_year, genre) VALUES
 ('The Great Gatsby', 'F. Scott Fitzgerald', 1925, 'Fiction'),
 ('To Kill a Mockingbird', 'Harper Lee', 1960, 'Fiction'),
@@ -208,7 +206,6 @@ INSERT INTO books (title, author, published_year, genre) VALUES
 ('Pride and Prejudice', 'Jane Austen', 1813, 'Romance'),
 ('The Catcher in the Rye', 'J.D. Salinger', 1951, 'Fiction');
 
--- Insert sample data into reviews table
 INSERT INTO reviews (book_id, reader_id, review_date, rating, comment, reading_status, emoji) VALUES
 (1, 1, '2025-05-01', 5, 'A timeless classic!', 'finished', '👍'),
 (2, 2, '2025-05-02', 4, 'A powerful story about justice.', 'reading', '📖'),
@@ -221,20 +218,6 @@ INSERT INTO reviews (book_id, reader_id, review_date, rating, comment, reading_s
 (4, 5, '2025-05-09', 3, 'Not my favorite Austen novel.', 'reading', '😕'),
 (5, 4, '2025-05-10', 4, 'Salinger captures teenage angst perfectly.', 'finished', '😎');
 
-INSERT INTO actors (name, movie_id) VALUES
-('Leonardo DiCaprio', 1),
-('Joseph Gordon-Levitt', 1),
-('Ellen Page', 1),
-('Marlon Brando', 2),
-('Al Pacino', 2),
-('James Caan', 2),
-('John Travolta', 3),
-('Tim Robbins', 4),
-('Keanu Reeves', 5);
-
-INSERT INTO actors (name) VALUES
-('Brayden Connole');
-
 DROP TABLE IF EXISTS appointments; 
 DROP TABLE IF EXISTS pets; 
 DROP TABLE IF EXISTS vets; 
@@ -243,28 +226,28 @@ CREATE TABLE pets (
     id SERIAL PRIMARY KEY,
     pet_name VARCHAR(100) NOT NULL,
     pet_date_of_birth DATE,
-    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE vets (
     id SERIAL PRIMARY KEY,
     vet_name VARCHAR(100),
     vet_phone VARCHAR(20),
-    vet_email VARCHAR(100) UNIQUE,
-    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    vet_email VARCHAR(320) UNIQUE,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE appointments (
     id SERIAL PRIMARY KEY,
     appointment_pet_id INT NOT NULL,
     appointment_vet_id INT,
-    appointment_date TIMESTAMP NOT NULL,
+    appointment_date TIMESTAMPTZ NOT NULL,
     appointment_description VARCHAR(255) NOT NULL,
     appointment_details TEXT,
-    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (appointment_pet_id) REFERENCES pets(id),
     FOREIGN KEY (appointment_vet_id) REFERENCES vets(id)
 );
@@ -305,21 +288,19 @@ VALUES
 DROP TABLE IF EXISTS property_inquiries;
 DROP TABLE IF EXISTS properties;
 DROP TABLE IF EXISTS leads;
-ALTER TABLE properties ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE properties ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
 
 CREATE TABLE leads (
     id SERIAL PRIMARY KEY,
-    first_name VARCHAR(50) NOT NULL,
-    last_name VARCHAR(50) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    email VARCHAR(320) UNIQUE NOT NULL,
     phone VARCHAR(20),
     lead_source VARCHAR(50) NOT NULL,
     lead_status VARCHAR(20) NOT NULL DEFAULT 'new',
     budget_min DECIMAL(12,2),
     budget_max DECIMAL(12,2),
-    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_contact_date TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    last_contact_date TIMESTAMPTZ
 );
 
 CREATE TABLE properties (
@@ -335,14 +316,16 @@ CREATE TABLE properties (
     listing_price DECIMAL(12,2) NOT NULL,
     listing_status VARCHAR(20) NOT NULL DEFAULT 'active',
     listing_date DATE NOT NULL,
-    description TEXT
+    description TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE property_inquiries (
     id SERIAL PRIMARY KEY,
     lead_id INT NOT NULL,
     property_id INT NOT NULL,
-    inquiry_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    inquiry_date TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     inquiry_type VARCHAR(50) NOT NULL,
     message TEXT,
     follow_up_needed BOOLEAN DEFAULT TRUE,
@@ -380,7 +363,6 @@ INSERT INTO property_inquiries (lead_id, property_id, inquiry_date, inquiry_type
 (6, 3, '2025-05-24 12:00:00', 'info_request', 'Interested in condo amenities', TRUE),
 (7, 7, '2025-05-29 17:00:00', 'viewing_request', 'Looking for luxury properties', TRUE);
 
--- Climbing Logs, Routes, and Climbers Tables
 DROP TABLE IF EXISTS climbing_logs;
 DROP TABLE IF EXISTS climbing_routes;
 DROP TABLE IF EXISTS climbers;
@@ -388,10 +370,10 @@ DROP TABLE IF EXISTS climbers;
 CREATE TABLE climbers (
     id SERIAL PRIMARY KEY,
     climber_name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
+    email VARCHAR(320) UNIQUE NOT NULL,
     experience_level VARCHAR(20) NOT NULL CHECK (experience_level IN ('beginner', 'intermediate', 'advanced')),
     home_crag VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE climbing_routes (
@@ -404,7 +386,7 @@ CREATE TABLE climbing_routes (
     description TEXT,
     first_ascent_year INT,
     rating DECIMAL(2,1) CHECK (rating >= 1.0 AND rating <= 5.0),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE climbing_logs (
@@ -414,6 +396,7 @@ CREATE TABLE climbing_logs (
     attempt_date DATE NOT NULL,
     completed BOOLEAN NOT NULL DEFAULT FALSE,
     notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (route_id) REFERENCES climbing_routes(id),
     FOREIGN KEY (climber_id) REFERENCES climbers(id)
 );
@@ -444,76 +427,69 @@ INSERT INTO climbing_logs (route_id, climber_id, attempt_date, completed, notes)
 (2, 5, '2025-06-01', TRUE, 'Took a few tries but got the beta figured out.'),
 (1, 5, '2025-06-02', FALSE, 'Weather was too hot, will return in the morning.');
 
-
--- ========================================================
--- Course Enrollment
--- ========================================================
-
--- (1) Drop Tables: reverse dependency order
 DROP TABLE IF EXISTS enrollment;
 DROP TABLE IF EXISTS courses;
 DROP TABLE IF EXISTS students;
 
--- (2) Tables: dependency order
--- --------------------------------------------------------
--- (2.1) students, no fks
 CREATE TABLE students (
-    id      SERIAL  PRIMARY KEY,
-    f_name  TEXT    NOT NULL,
-    m_name  TEXT,
-    l_name  TEXT    NOT NULL,
-    email   TEXT    NOT NULL
+    id SERIAL PRIMARY KEY,
+    first_name TEXT NOT NULL,
+    middle_name TEXT,
+    last_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- (2.2) courses, no fks
 CREATE TABLE courses (
-    id      SERIAL  PRIMARY KEY,
-    c_code  TEXT    NOT NULL UNIQUE,
-    c_name  TEXT    NOT NULL,
-    dept    TEXT    NOT NULL
+    id SERIAL PRIMARY KEY,
+    course_code TEXT NOT NULL UNIQUE,
+    course_name TEXT NOT NULL,
+    department TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- (2.3) enrollment (fk → students.id, fk → courses.id)
 CREATE TABLE enrollment (
-   id           SERIAL  PRIMARY KEY,
-   student_id   INT     NOT NULL,
-   course_id    INT     NOT NULL,
-   grade        TEXT,
-   CONSTRAINT fk_enroll_students
-       FOREIGN KEY (student_id)
-       REFERENCES students(id)
-       ON DELETE CASCADE
+    id SERIAL PRIMARY KEY,
+    student_id INT NOT NULL,
+    course_id INT NOT NULL,
+    grade TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_enroll_students
+        FOREIGN KEY (student_id)
+        REFERENCES students(id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_enroll_courses
+        FOREIGN KEY (course_id)
+        REFERENCES courses(id)
+        ON DELETE CASCADE
 );
 
--- (3) Seed data
--- --------------------------------------------------------
--- (3.1) students
-INSERT INTO students (f_name, m_name, l_name, email) VALUES
-    ('Alice',       NULL,       'Johnson',      'alice.johnson@example.edu'),
-    ('Bryce',       'Robert',   'Martinez',     'bryce.martinez@example.edu'),
-    ('Carol',       NULL,      'Neru',         'carol.neru@example.edu'),
-    ('David',       'Fraire',   'Sanchez',      'david.sanchez@example.edu'),
-    ('Elizabeth',   NULL,       'Smith',        'eliza.smith@example.edu');
+INSERT INTO students (first_name, middle_name, last_name, email) VALUES
+    ('Alice', NULL, 'Johnson', 'alice.johnson@example.edu'),
+    ('Bryce', 'Robert', 'Martinez', 'bryce.martinez@example.edu'),
+    ('Carol', NULL, 'Neru', 'carol.neru@example.edu'),
+    ('David', 'Fraire', 'Sanchez', 'david.sanchez@example.edu'),
+    ('Elizabeth', NULL, 'Smith', 'eliza.smith@example.edu');
 
--- (3.2) courses
-INSERT INTO courses (c_code, c_name, dept) VALUES
-    ('CS101',       'Intro to Computer Science',        'CS'),
-    ('MATH103',     'Intro to Home Finance',            'MATH'),
-    ('ENG150',      'Intro to Classical Literature',    'ENG'),
-    ('HIST210',     'World History',                    'HIST');
+INSERT INTO courses (course_code, course_name, department) VALUES
+    ('CS101', 'Intro to Computer Science', 'CS'),
+    ('MATH103', 'Intro to Home Finance', 'MATH'),
+    ('ENG150', 'Intro to Classical Literature', 'ENG'),
+    ('HIST210', 'World History', 'HIST');
 
 INSERT INTO enrollment (student_id, course_id, grade) VALUES
-    (1,     1,      'A'),       -- Alice in CS101
-    (1,     2,      'B+'),      -- Alice in MATH103
-    (2,     1,      'A-'),      -- Bryce in CS101
-    (3,     3,      'B'),       -- Carol in ENG150
-    (3,     4,      'A'),       -- Carol in HIST210
-    (4,     2,      'C+'),      -- David in MATH103
-    (5,     1,      'B'),       -- Elizabeth in CS101
-    (5,     3,      'A-');      -- Elizabeth in ENG150
+    (1, 1, 'A'),
+    (1, 2, 'B+'),
+    (2, 1, 'A-'),
+    (3, 3, 'B'),
+    (3, 4, 'A'),
+    (4, 2, 'C+'),
+    (5, 1, 'B'),
+    (5, 3, 'A-');
 
-
---ADS/USERS/BOOKING TABLES TOPHER
 DROP TABLE IF EXISTS ad_listings;
 
 CREATE TABLE ad_listings (
@@ -527,28 +503,25 @@ CREATE TABLE ad_listings (
     city VARCHAR(255),
     state VARCHAR(2),
     zip VARCHAR(10),
-    business_id VARCHAR(24) NOT NULL, 
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    business_id VARCHAR(24) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+DROP TABLE IF EXISTS tasks;
+DROP TABLE IF EXISTS users;
 
-drop Table if exists tasks;
-drop Table if exists users;
-
--- Create users table
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    email VARCHAR(255) UNIQUE NOT NULL,
+    user_name VARCHAR(100) NOT NULL,
+    email VARCHAR(320) UNIQUE NOT NULL,
     role VARCHAR(50) DEFAULT 'user' CHECK (role IN ('user', 'admin', 'manager')),
     avatar_url VARCHAR(500),
-    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create tasks table
-CREATE TABLE IF NOT EXISTS tasks (
+CREATE TABLE tasks (
     id SERIAL PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
     description TEXT,
@@ -557,27 +530,24 @@ CREATE TABLE IF NOT EXISTS tasks (
     due_date DATE,
     assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    completed_at TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMPTZ
 );
 
--- Create indexes for better performance
 CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(task_status);
 CREATE INDEX IF NOT EXISTS idx_tasks_priority ON tasks(priority);
 CREATE INDEX IF NOT EXISTS idx_tasks_assigned_to ON tasks(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 
--- Insert sample users
-INSERT INTO users (name, email, role) VALUES
+INSERT INTO users (user_name, email, role) VALUES
 ('John Doe', 'john@example.com', 'admin'),
 ('Jane Smith', 'jane@example.com', 'user'),
 ('Bob Johnson', 'bob@example.com', 'user'),
 ('Alice Brown', 'alice@example.com', 'manager')
 ON CONFLICT (email) DO NOTHING;
 
--- Insert sample tasks
 INSERT INTO tasks (title, description, task_status, priority, due_date, assigned_to, created_by) VALUES
 ('Design new homepage', 'Create wireframes and mockups for the new homepage design', 'in-progress', 'high', '2025-06-15', 2, 1),
 ('Fix login bug', 'Investigate and fix the authentication issue reported by users', 'pending', 'urgent', '2025-06-10', 3, 1),
@@ -586,33 +556,31 @@ INSERT INTO tasks (title, description, task_status, priority, due_date, assigned
 ('Setup deployment pipeline', 'Configure CI/CD pipeline for automated deployments', 'in-progress', 'medium', '2025-06-20', 3, 1)
 ON CONFLICT DO NOTHING;
 
--- Drop the incorrectly named table
--- DROP TABLE IF EXISTS bikes_leases;
 DROP TABLE IF EXISTS leases;
 DROP TABLE IF EXISTS bikes;
--- Create the correctly named bikes table
+
 CREATE TABLE bikes (
-  id SERIAL PRIMARY KEY,
-  title VARCHAR(255) NOT NULL, -- This is used as 'name' in the service
-  bike_type VARCHAR(20) NOT NULL CHECK (bike_type IN ('road','mountain','hybrid','electric')),
-  brand VARCHAR(100) NOT NULL,
-  model VARCHAR(100) NOT NULL,
-  description TEXT,
-  image_url TEXT,
-  price_per_day NUMERIC(8,2) NOT NULL,
-  price_per_week NUMERIC(8,2) NOT NULL,
-  price_per_month NUMERIC(8,2) NOT NULL,
-  available BOOLEAN NOT NULL DEFAULT TRUE,
-  features JSONB NOT NULL DEFAULT '[]',
-  specifications JSONB NOT NULL DEFAULT '{}',
-  city VARCHAR(100),
-  state CHAR(2),
-  zip VARCHAR(10),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    bike_type VARCHAR(20) NOT NULL CHECK (bike_type IN ('road','mountain','hybrid','electric')),
+    brand VARCHAR(100) NOT NULL,
+    model VARCHAR(100) NOT NULL,
+    description TEXT,
+    image_url TEXT,
+    price_per_day DECIMAL(10,2) NOT NULL,
+    price_per_week DECIMAL(10,2) NOT NULL,
+    price_per_month DECIMAL(10,2) NOT NULL,
+    is_available BOOLEAN NOT NULL DEFAULT TRUE,
+    features JSONB NOT NULL DEFAULT '[]',
+    specifications JSONB NOT NULL DEFAULT '{}',
+    city VARCHAR(100),
+    state CHAR(2),
+    zip VARCHAR(10),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-INSERT INTO bikes (title, bike_type, brand, model, description, image_url, price_per_day, price_per_week, price_per_month, available, features, specifications)
+INSERT INTO bikes (title, bike_type, brand, model, description, image_url, price_per_day, price_per_week, price_per_month, is_available, features, specifications)
 VALUES 
 ('Urban Commuter Pro', 'hybrid', 'CityRide', 'UC-2024', 'Perfect for daily commuting with comfortable seating and efficient gear system.', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&h=300&fit=crop&auto=format', 25.00, 150.00, 500.00, true, '["7-speed gear system", "LED lights", "Cargo rack", "Comfortable seat"]'::jsonb, '{"frameSize": "Medium (17\")", "weight": "12 kg", "gears": 7, "brakes": "Disc brakes"}'::jsonb),
 
@@ -624,22 +592,17 @@ VALUES
 
 ('City Glider Comfort', 'hybrid', 'ComfortRide', 'CG-Comfort', 'Maximum comfort for leisurely rides around the city with ergonomic design.', 'https://images.unsplash.com/photo-1502744688674-c619d1586c9e?w=500&h=300&fit=crop&auto=format', 20.00, 120.00, 400.00, true, '["Ergonomic seat", "Upright position", "Basket included", "Easy step-through"]'::jsonb, '{"frameSize": "One size fits most", "weight": "14 kg", "gears": 3, "brakes": "Coaster brakes"}'::jsonb);
 
--- Create an alias for bike_users pointing to gearUsers
--- CREATE VIEW bike_users AS SELECT * FROM gearUsers;
-
--- Update the leases table foreign key
-
 CREATE TABLE leases (
-  id SERIAL PRIMARY KEY,
-  bike_id INTEGER NOT NULL REFERENCES bikes(id) ON DELETE CASCADE,
-  renter_id INTEGER NOT NULL REFERENCES gearUsers(id) ON DELETE CASCADE,
-  start_date DATE NOT NULL,
-  end_date DATE NOT NULL,
-  duration INTEGER NOT NULL,
-  total_cost NUMERIC(10,2) NOT NULL,
-  status VARCHAR(20) NOT NULL CHECK (status IN ('pending','confirmed','active','completed','cancelled')),
-  pickup_location VARCHAR(255) NOT NULL,
-  return_location VARCHAR(255),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    id SERIAL PRIMARY KEY,
+    bike_id INTEGER NOT NULL REFERENCES bikes(id) ON DELETE CASCADE,
+    renter_id INTEGER NOT NULL REFERENCES gear_users(id) ON DELETE CASCADE,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    duration INTEGER NOT NULL,
+    total_cost DECIMAL(10,2) NOT NULL,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('pending','confirmed','active','completed','cancelled')),
+    pickup_location VARCHAR(255) NOT NULL,
+    return_location VARCHAR(255),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

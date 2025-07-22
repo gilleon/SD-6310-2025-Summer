@@ -122,13 +122,11 @@ export class UserConnector {
     }
 
     async delete(id) {
-        // First update tasks to unassign user
         await this.db.none(
             'UPDATE tasks SET assigned_to = NULL, created_by = NULL WHERE assigned_to = $1 OR created_by = $1',
             [id]
         );
         
-        // Then delete user
         return await this.db.one(
             'DELETE FROM users WHERE id = $1 RETURNING id, name, email, role',
             [id]

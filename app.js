@@ -18,9 +18,12 @@ import propertyRouter from "./routes/propertyRoutes.js";
 import { handleGetMovies, handlePostMovies } from "./movies/movieHandler.js";
 import createBikeRoutes from "./routes/bikes.routes.js";
 import taskRoutes from "./routes/tasks.js";
+// UPDATED: Import refactored user architecture
 import userRoutes from "./routes/users.js";
+import { createUserService } from "./users/userFactory.js";
 import holidayRouter from "./routes/holiday-app.js";
-import { handleGetUsers, handleGetUsersCount } from "./users/user.js";
+// REMOVED: Old user handlers no longer needed
+// import { handleGetUsers, handleGetUsersCount } from "./users/user.js";
 import groceryRouter from "./ai-endpoints/grocery_endpoints.js";
 import recipeRouter from "./ai-endpoints/recipe_endpoints.js";
 import fridgeRouter from "./ai-endpoints/fridge_endpoints.js";
@@ -61,6 +64,9 @@ let corsOptions = {
   origin: "*",
 };
 app.use(cors(corsOptions));
+
+// UPDATED: Create user service instance using dependency injection
+const userService = createUserService(db);
 
 app.use("/api/bikes", createBikeRoutes(db));
 app.use("/api/leases", createLeaseRoutes(db));
@@ -107,8 +113,31 @@ app.get("/confirm-teapot", (req, res) => {
   res.status(418).json({ message: "You are in fact, a tea-pot" });
 });
 
-app.get("/users", (req, res) => handleGetUsers(db, req, res));
-app.get("/users/count", (req, res) => handleGetUsersCount(db, req, res));
+// REMOVED: Old user endpoints - now handled by the new user routes
+// app.get("/users", (req, res) => handleGetUsers(db, req, res));
+// app.get("/users/count", (req, res) => handleGetUsersCount(db, req, res));
+
+// ADDED: Legacy endpoints for backward compatibility (optional)
+// These maintain the old API while using the new architecture
+app.get("/users", async (req, res) => {
+  try {
+    const users = await userService.getUsers(req.query);
+    res.json(users);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Server error :/" });
+  }
+});
+
+app.get("/users/count", async (req, res) => {
+  try {
+    const users = await userService.getUsers();
+    res.status(200).json({ count: users.length });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Server error :/" });
+  }
+});
 
 app.use("/api/pets", petsRouter(db));
 app.use("/api/appointments", appointmentsRouter(db));
@@ -335,7 +364,8 @@ app.get("/api/shorts-weather", (req, res) => {
 app.use("/api", adrouter(db));
 
 app.use("/api/tasks", taskRoutes(db));
-app.use("/api/users", userRoutes(db));
+// UPDATED: Use new refactored user routes with dependency injection
+app.use("/api/users", userRoutes(userService));
 
 app.get("/api/health", (req, res) => {
   res.json({

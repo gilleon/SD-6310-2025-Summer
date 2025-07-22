@@ -1,4 +1,4 @@
-import { ERROR_TYPES, RESPONSE_CODES } from "../utils/constants";
+import { ERROR_TYPES, RESPONSE_CODES } from "../utils/constants.js";
 
 export function validateClimberFields(climber_name, email, experience_level) {
     // Input validation

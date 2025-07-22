@@ -1,3 +1,5 @@
+import { createNewClimberRecord, handleClimberCreationError, handleClimberUpdateError, updateClimberRecord, validateClimberFields, validateClimberUpdateFields } from "./climbingHelpers.js";
+
 const handleGetClimber = async (db, req, res) => {
   let status = 200;
   const data = {};
@@ -51,62 +53,22 @@ const handleGetClimbers = async (db, req, res) => {
   res.status(status).json(data);
 }
 
+
 const handlePostClimbers = async (db, req, res) => {
   let status = 201;
   const data = {};
   
   try {
     const { climber_name, email, experience_level, home_crag } = req.body;
-    
-    // Input validation
-    if (!climber_name) {
-      const caughtError = new Error("Missing required field: climber_name");
-      caughtError.type = "MISSING_INPUT";
-      throw caughtError;
-    }
-    
-    if (!email) {
-      const caughtError = new Error("Missing required field: email");
-      caughtError.type = "MISSING_INPUT";
-      throw caughtError;
-    }
-    
-    if (!experience_level) {
-      const caughtError = new Error("Missing required field: experience_level");
-      caughtError.type = "MISSING_INPUT";
-      throw caughtError;
-    }
-    
-    // Experience_level validation
-    const validLevels = ['beginner', 'intermediate', 'advanced'];
-    if (!validLevels.includes(experience_level)) {
-      const caughtError = new Error(`Invalid experience_level. Must be one of: ${validLevels.join(', ')}`);
-      caughtError.type = "INVALID_INPUT";
-      throw caughtError;
-    }
-    
-    // Insert the new climber into db
-    const newClimber = await db.one(
-      'INSERT INTO climbers (climber_name, email, experience_level, home_crag) VALUES ($1, $2, $3, $4) RETURNING *',
-      [climber_name, email, experience_level, home_crag]
-    );
-    
+    validateClimberFields(climber_name, email, experience_level);
+    const newClimber = await createNewClimberRecord([climber_name, email, experience_level, home_crag]);
     data.message = "Climber created successfully";
     data.climber = newClimber;
     
   } catch (error) {
-    console.error("Error creating climber:", error);
-    
-    if (error.type === "MISSING_INPUT" || error.type === "INVALID_INPUT") {
-      data.message = error.message;
-      status = 400;
-    } else if (error.code === '23505') { // Postgres unique violation code
-      data.message = "A climber with this email already exists";
-      status = 409;
-    } else {
-      data.message = "An unexpected error occurred while creating the climber";
-      status = 500;
-    }
+    const errorData = handleClimberCreationError(error);
+    data.message = errorData.message;
+    status = errorData.status;
   }
   
   res.status(status).json(data);
@@ -119,65 +81,16 @@ const handlePutClimber = async (db, req, res) => {
   try {
     const { id } = req.params;
     const { climber_name, email, experience_level, home_crag } = req.body;
-    
-    if (!id || isNaN(id)) {
-      const caughtError = new Error("Invalid or missing climber ID");
-      caughtError.type = "INVALID_ID";
-      throw caughtError;
-    }
-    
-    // All fields required for PUT
-    if (!climber_name) {
-      const caughtError = new Error("Missing required field: climber_name");
-      caughtError.type = "MISSING_INPUT";
-      throw caughtError;
-    }
-    
-    if (!email) {
-      const caughtError = new Error("Missing required field: email");
-      caughtError.type = "MISSING_INPUT";
-      throw caughtError;
-    }
-    
-    if (!experience_level) {
-      const caughtError = new Error("Missing required field: experience_level");
-      caughtError.type = "MISSING_INPUT";
-      throw caughtError;
-    }
-    
-    // Validate experience_level
-    const validLevels = ['beginner', 'intermediate', 'advanced'];
-    if (!validLevels.includes(experience_level)) {
-      const caughtError = new Error(`Invalid experience_level. Must be one of: ${validLevels.join(', ')}`);
-      caughtError.type = "INVALID_INPUT";
-      throw caughtError;
-    }
-    
+    validateClimberUpdateFields(id, climber_name, email, experience_level);
     // Update the climber in db
-    const updatedClimber = await db.one(
-      'UPDATE climbers SET climber_name = $1, email = $2, experience_level = $3, home_crag = $4 WHERE id = $5 RETURNING *',
-      [climber_name, email, experience_level, home_crag, id]
-    );
-    
+    const updatedClimber = await updateClimberRecord(db, [climber_name, email, experience_level, home_crag, id]);
     data.message = "Climber updated successfully";
     data.climber = updatedClimber;
-    
+
   } catch (error) {
-    console.error("Error updating climber:", error);
-    
-    if (error.type === "INVALID_ID" || error.type === "MISSING_INPUT" || error.type === "INVALID_INPUT") {
-      data.message = error.message;
-      status = 400;
-    } else if (error.code === '23505') {
-      data.message = "A climber with this email already exists";
-      status = 409;
-    } else if (error.message && error.message.includes('No data returned')) {
-      data.message = "Climber not found";
-      status = 404;
-    } else {
-      data.message = "An unexpected error occurred while updating the climber";
-      status = 500;
-    }
+    const errorData = handleClimberUpdateError(error);
+    data.message = errorData.message;
+    status = errorData.status;
   }
   
   res.status(status).json(data);

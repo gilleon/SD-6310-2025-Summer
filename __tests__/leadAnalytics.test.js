@@ -1,5 +1,148 @@
 import { describe, test, expect, beforeEach, jest } from '@jest/globals';
-import { handleGetLeadAnalytics, handleGetLeadFunnel } from '../leads/leadAnalyticsHandler.js';
+import { 
+  handleGetLeadAnalytics, 
+  handleGetLeadFunnel, 
+  LeadAnalyticsGateway, 
+  LeadAnalyticsService, 
+  LeadAnalyticsConnection 
+} from '../leads/leadAnalyticsHandler.js';
+
+describe('Lead Analytics - Refactored Design', () => {
+  let mockDb;
+
+  beforeEach(() => {
+    mockDb = {
+      any: jest.fn(),
+      one: jest.fn()
+    };
+    jest.clearAllMocks();
+  });
+
+  describe('LeadAnalyticsGateway', () => {
+    test('validates analytics parameters correctly', () => {
+      const validResult = LeadAnalyticsGateway.validateAnalyticsParams('30', 'status');
+      expect(validResult.isValid).toBe(true);
+
+      const invalidPeriod = LeadAnalyticsGateway.validateAnalyticsParams('invalid', 'status');
+      expect(invalidPeriod.isValid).toBe(false);
+      expect(invalidPeriod.error).toContain('Period must be one of');
+
+      const invalidGroupBy = LeadAnalyticsGateway.validateAnalyticsParams('30', 'invalid');
+      expect(invalidGroupBy.isValid).toBe(false);
+      expect(invalidGroupBy.error).toContain('Group by must be one of');
+    });
+
+    test('builds date filter correctly', () => {
+      expect(LeadAnalyticsGateway.buildDateFilter('all')).toBe('');
+      expect(LeadAnalyticsGateway.buildDateFilter('30')).toBe("AND l.created_date >= CURRENT_DATE - INTERVAL '30 days'");
+    });
+
+    test('formats analytics response correctly', () => {
+      const rawAnalytics = [{ category: 'new', count: 5 }];
+      const rawSummary = { total_leads: 10, converted_leads: 2, qualified_leads: 3 };
+
+      const result = LeadAnalyticsGateway.formatAnalyticsResponse(rawAnalytics, rawSummary, '30', 'status');
+
+      expect(result.period).toBe('last_30_days');
+      expect(result.group_by).toBe('status');
+      expect(result.summary.conversion_rate_percent).toBe(20); 
+      expect(result.summary.qualification_rate_percent).toBe(50); 
+      expect(result.analytics).toEqual(rawAnalytics);
+      expect(result.generated_at).toBeDefined();
+    });
+
+    test('formats funnel response correctly', () => {
+      const rawFunnelData = [{ lead_source: 'web', total_leads: 5 }];
+      const rawTotals = { total_leads: 10, converted_count: 2, qualified_count: 3 };
+
+      const result = LeadAnalyticsGateway.formatFunnelResponse(rawFunnelData, rawTotals, 'all');
+
+      expect(result.period).toBe('all_time');
+      expect(result.overall.qualification_rate).toBe(50);
+      expect(result.overall.conversion_rate).toBe(20);
+      expect(result.by_source).toEqual(rawFunnelData);
+    });
+
+    test('handles zero leads in calculations', () => {
+      const rawSummary = { total_leads: 0, converted_leads: 0, qualified_leads: 0 };
+
+      const result = LeadAnalyticsGateway.formatAnalyticsResponse([], rawSummary, '30', 'status');
+
+      expect(result.summary.conversion_rate_percent).toBe(0);
+      expect(result.summary.qualification_rate_percent).toBe(0);
+    });
+  });
+
+  describe('LeadAnalyticsConnection', () => {
+    test('constructs correct SQL for analytics by status', async () => {
+      const mockResults = [{ category: 'new', count: 5 }];
+      mockDb.any.mockResolvedValue(mockResults);
+
+      const result = await LeadAnalyticsConnection.getAnalyticsByStatus(mockDb, "AND l.created_date >= CURRENT_DATE - INTERVAL '30 days'");
+
+      expect(mockDb.any).toHaveBeenCalledWith(expect.stringContaining('GROUP BY l.lead_status'));
+      expect(mockDb.any).toHaveBeenCalledWith(expect.stringContaining('ORDER BY count DESC'));
+      expect(result).toEqual(mockResults);
+    });
+
+    test('constructs correct SQL for summary data', async () => {
+      const mockSummary = { total_leads: 10, new_leads: 5 };
+      mockDb.one.mockResolvedValue(mockSummary);
+
+      const result = await LeadAnalyticsConnection.getSummaryData(mockDb, '');
+
+      expect(mockDb.one).toHaveBeenCalledWith(expect.stringContaining('COUNT(*) as total_leads'));
+      expect(result).toEqual(mockSummary);
+    });
+  });
+
+  describe('LeadAnalyticsService', () => {
+    test('gets complete analytics with proper data flow', async () => {
+      const mockAnalytics = [{ category: 'new', count: 5 }];
+      const mockSummary = { total_leads: 10, converted_leads: 2, qualified_leads: 3 };
+
+      mockDb.any.mockResolvedValue(mockAnalytics);
+      mockDb.one.mockResolvedValue(mockSummary);
+
+      const result = await LeadAnalyticsService.getCompleteAnalytics(mockDb, '30', 'status');
+
+      expect(result.analytics).toEqual(mockAnalytics);
+      expect(result.summary.total_leads).toBe(10);
+      expect(result.summary.conversion_rate_percent).toBe(20);
+    });
+
+    test('throws error for invalid parameters', async () => {
+      await expect(LeadAnalyticsService.getCompleteAnalytics(mockDb, 'invalid', 'status'))
+        .rejects.toThrow('Period must be one of');
+    });
+  });
+
+  describe('Integration Test - Complete Flow', () => {
+    test('validates, processes, and maps data end-to-end', async () => {
+
+      const mockAnalytics = [
+        { category: 'new', count: 5, avg_budget_min: 1000 },
+        { category: 'qualified', count: 3, avg_budget_min: 1500 }
+      ];
+      const mockSummary = { 
+        total_leads: 10, 
+        converted_leads: 2, 
+        qualified_leads: 3,
+        new_leads: 5
+      };
+
+      mockDb.any.mockResolvedValue(mockAnalytics);
+      mockDb.one.mockResolvedValue(mockSummary);
+
+      const result = await LeadAnalyticsService.getCompleteAnalytics(mockDb, '30', 'status');
+
+      expect(result.period).toBe('last_30_days');
+      expect(result.analytics).toEqual(mockAnalytics);
+      expect(result.summary.total_leads).toBe(10);
+      expect(result.summary.conversion_rate_percent).toBe(20);
+    });
+  });
+});
 
 const mockLeadAnalyticsData = [
   { category: 'new', count: 25, avg_budget_min: 300000, avg_budget_max: 500000, leads_with_budget: 20 },

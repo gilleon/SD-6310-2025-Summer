@@ -19,6 +19,12 @@ export const RESPONSE_CODES = {
     INTERNAL_SERVER_ERROR: 500,
 };
 
+export const ERROR_TYPES = { 
+    MISSING_INPUT: "MISSING_INPUT",
+    INVALID_INPUT: "INVALID_INPUT",
+    INVALID_ID: "INVALID_ID"
+}
+
 
 export default {
     RESPONSE_CODES,

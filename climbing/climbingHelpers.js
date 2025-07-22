@@ -1,21 +1,22 @@
+import { ERROR_TYPES, RESPONSE_CODES } from "../utils/constants";
 
 export function validateClimberFields(climber_name, email, experience_level) {
     // Input validation
     if (!climber_name) {
       const caughtError = new Error("Missing required field: climber_name");
-      caughtError.type = "MISSING_INPUT";
+      caughtError.type = ERROR_TYPES.MISSING_INPUT;
       throw caughtError;
     }
     
     if (!email) {
       const caughtError = new Error("Missing required field: email");
-      caughtError.type = "MISSING_INPUT";
+      caughtError.type = ERROR_TYPES.MISSING_INPUT;
       throw caughtError;
     }
     
     if (!experience_level) {
       const caughtError = new Error("Missing required field: experience_level");
-      caughtError.type = "MISSING_INPUT";
+      caughtError.type = ERROR_TYPES.MISSING_INPUT;
       throw caughtError;
     }
     
@@ -36,14 +37,15 @@ export async function createNewClimberRecord(db, params) {
 export function handleClimberCreationError(error) {
   const errorData = {
     message: "An unexpected error occurred while creating the climber",
-    status: 500
+    status: RESPONSE_CODES.INTERNAL_SERVER_ERROR
   }
-  if (error.type === "MISSING_INPUT" || error.type === "INVALID_INPUT") {
+  const validationTypes = [ERROR_TYPES.MISSING_INPUT, ERROR_TYPES.INVALID_INPUT];
+  if (validationTypes.includes(error.type)) {
     errorData.message = error.message;
-    errorData.status = 400;
+    errorData.status = RESPONSE_CODES.BAD_REQUEST;
   } else if (error.code === '23505') { // Postgres unique violation code
     errorData.message = "A climber with this email already exists";
-    errorData.status = 409;
+    errorData.status = RESPONSE_CODES.CONFLICT;
   }
   return errorData;
 }
@@ -54,26 +56,26 @@ export function validateClimberUpdateFields(id, climber_name, email, experience_
   
     if (isNotANumber(id)) {
       const caughtError = new Error("Invalid or missing climber ID");
-      caughtError.type = "INVALID_ID";
+      caughtError.type = ERROR_TYPES.INVALID_ID;
       throw caughtError;
     }
     
     // All fields required for PUT
     if (!climber_name) {
       const caughtError = new Error("Missing required field: climber_name");
-      caughtError.type = "MISSING_INPUT";
+      caughtError.type = ERROR_TYPES.MISSING_INPUT;
       throw caughtError;
     }
     
     if (!email) {
       const caughtError = new Error("Missing required field: email");
-      caughtError.type = "MISSING_INPUT";
+      caughtError.type = ERROR_TYPES.MISSING_INPUT;
       throw caughtError;
     }
     
     if (!experience_level) {
       const caughtError = new Error("Missing required field: experience_level");
-      caughtError.type = "MISSING_INPUT";
+      caughtError.type = ERROR_TYPES.MISSING_INPUT;
       throw caughtError;
     }
     
@@ -81,7 +83,7 @@ export function validateClimberUpdateFields(id, climber_name, email, experience_
     const validLevels = ['beginner', 'intermediate', 'advanced'];
     if (!validLevels.includes(experience_level)) {
       const caughtError = new Error(`Invalid experience_level. Must be one of: ${validLevels.join(', ')}`);
-      caughtError.type = "INVALID_INPUT";
+      caughtError.type = ERROR_TYPES.INVALID_INPUT;
       throw caughtError;
     }
 }
@@ -89,17 +91,18 @@ export function validateClimberUpdateFields(id, climber_name, email, experience_
 export function handleClimberUpdateError(error) {
   const errorData = {
     message: "An unexpected error occurred while updating the climber",
-    status: 500 
+    status: RESPONSE_CODES.INTERNAL_SERVER_ERROR 
   }
-  if (error.type === "INVALID_ID" || error.type === "MISSING_INPUT" || error.type === "INVALID_INPUT") {
+  const validationTypes = [ERROR_TYPES.INVALID_ID, ERROR_TYPES.MISSING_INPUT, ERROR_TYPES.INVALID_INPUT];
+  if (validationTypes.includes(error.type)) {
     errorData.message = error.message;
-    errorData.status = 400;
+    errorData.status = RESPONSE_CODES.BAD_REQUEST;
   } else if (error.code === '23505') {
     errorData.message = "A climber with this email already exists";
-    errorData.status = 409;
+    errorData.status = RESPONSE_CODES.CONFLICT;
   } else if (error.message && error.message.includes('No data returned')) {
     errorData.message = "Climber not found";
-    errorData.status = 404;
+    errorData.status = RESPONSE_CODES.NOT_FOUND;
   }
   
   return errorData;

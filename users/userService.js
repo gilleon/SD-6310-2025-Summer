@@ -1,196 +1,202 @@
 // users/userService.js
 export class UserService {
-    constructor(userGateway) {
-        this.userGateway = userGateway;
+  constructor(userGateway) {
+    this.userGateway = userGateway;
+  }
+
+  async getUsers(filters = {}) {
+    const validatedFilters = this._validateFilters(filters);
+    return await this.userGateway.getAllUsers(validatedFilters);
+  }
+
+  async getUsersWithPagination(filters = {}) {
+    const validatedFilters = this._validateFilters(filters);
+    return await this.userGateway.getUsersWithPagination(validatedFilters);
+  }
+
+  async getUserById(id) {
+    if (!this._isValidId(id)) {
+      throw new Error("Invalid user ID");
+    }
+    return await this.userGateway.getUserById(id);
+  }
+
+  async getUserWithStatistics(id) {
+    if (!this._isValidId(id)) {
+      throw new Error("Invalid user ID");
     }
 
-    async getUsers(filters = {}) {
-        const validatedFilters = this._validateFilters(filters);
-        return await this.userGateway.getAllUsers(validatedFilters);
+    const user = await this.userGateway.getUserWithStats(id);
+    if (!user) {
+      throw new Error("User not found");
+    }
+    return user;
+  }
+
+  async createUser(userData) {
+    this._validateUserData(userData);
+
+    const cleanUserData = {
+      user_name: userData.name.trim(),
+      email: userData.email.toLowerCase().trim(),
+      role: userData.role || "user",
+      avatar_url: userData.avatar_url || null,
+    };
+
+    return await this.userGateway.createUser(cleanUserData);
+  }
+
+  async updateUser(id, userData) {
+    if (!this._isValidId(id)) {
+      throw new Error("Invalid user ID");
     }
 
-    async getUsersWithPagination(filters = {}) {
-        const validatedFilters = this._validateFilters(filters);
-        return await this.userGateway.getUsersWithPagination(validatedFilters);
+    this._validateUserData(userData);
+
+    const cleanUserData = {
+      user_name: userData.name.trim(),
+      email: userData.email.toLowerCase().trim(),
+      role: userData.role || "user",
+      avatar_url: userData.avatar_url || null,
+    };
+
+    return await this.userGateway.updateUser(id, cleanUserData);
+  }
+
+  async partialUpdateUser(id, updates) {
+    if (!this._isValidId(id)) {
+      throw new Error("Invalid user ID");
     }
 
-    async getUserById(id) {
-        if (!this._isValidId(id)) {
-            throw new Error('Invalid user ID');
-        }
-        return await this.userGateway.getUserById(id);
+    if (Object.keys(updates).length === 0) {
+      throw new Error("No fields to update");
     }
 
-    async getUserWithStatistics(id) {
-        if (!this._isValidId(id)) {
-            throw new Error('Invalid user ID');
-        }
-        
-        const user = await this.userGateway.getUserWithStats(id);
-        if (!user) {
-            throw new Error('User not found');
-        }
-        return user;
+    this._validatePartialUpdate(updates);
+
+    const cleanUpdates = {};
+    if (updates.name !== undefined) {
+      cleanUpdates.user_name = updates.name.trim();
+    }
+    if (updates.email !== undefined) {
+      cleanUpdates.email = updates.email.toLowerCase().trim();
+    }
+    if (updates.role !== undefined) {
+      cleanUpdates.role = updates.role;
+    }
+    if (updates.avatar_url !== undefined) {
+      cleanUpdates.avatar_url = updates.avatar_url;
     }
 
-    async createUser(userData) {
-        this._validateUserData(userData);
-        
-        const cleanUserData = {
-            name: userData.name.trim(),
-            email: userData.email.toLowerCase().trim(),
-            role: userData.role || 'user',
-            avatar_url: userData.avatar_url || null
-        };
+    return await this.userGateway.partialUpdateUser(id, cleanUpdates);
+  }
 
-        return await this.userGateway.createUser(cleanUserData);
+  async deleteUser(id) {
+    if (!this._isValidId(id)) {
+      throw new Error("Invalid user ID");
+    }
+    return await this.userGateway.deleteUser(id);
+  }
+
+  async getUserTasks(userId, filters = {}) {
+    if (!this._isValidId(userId)) {
+      throw new Error("Invalid user ID");
     }
 
-    async updateUser(id, userData) {
-        if (!this._isValidId(id)) {
-            throw new Error('Invalid user ID');
-        }
-        
-        this._validateUserData(userData);
-        
-        const cleanUserData = {
-            name: userData.name.trim(),
-            email: userData.email.toLowerCase().trim(),
-            role: userData.role || 'user',
-            avatar_url: userData.avatar_url || null
-        };
+    const validatedFilters = this._validateTaskFilters(filters);
+    const result = await this.userGateway.getUserTasks(
+      userId,
+      validatedFilters
+    );
 
-        return await this.userGateway.updateUser(id, cleanUserData);
+    if (!result) {
+      throw new Error("User not found");
     }
 
-    async partialUpdateUser(id, updates) {
-        if (!this._isValidId(id)) {
-            throw new Error('Invalid user ID');
-        }
+    return result;
+  }
 
-        if (Object.keys(updates).length === 0) {
-            throw new Error('No fields to update');
-        }
+  _isValidId(id) {
+    return id && !isNaN(parseInt(id));
+  }
 
-        this._validatePartialUpdate(updates);
-        
-        const cleanUpdates = {};
-        if (updates.name !== undefined) {
-            cleanUpdates.name = updates.name.trim();
-        }
-        if (updates.email !== undefined) {
-            cleanUpdates.email = updates.email.toLowerCase().trim();
-        }
-        if (updates.role !== undefined) {
-            cleanUpdates.role = updates.role;
-        }
-        if (updates.avatar_url !== undefined) {
-            cleanUpdates.avatar_url = updates.avatar_url;
-        }
-
-        return await this.userGateway.partialUpdateUser(id, cleanUpdates);
+  _validateUserData(userData) {
+    if (!userData.name || !userData.email) {
+      throw new Error("Name and email are required");
     }
 
-    async deleteUser(id) {
-        if (!this._isValidId(id)) {
-            throw new Error('Invalid user ID');
-        }
-        return await this.userGateway.deleteUser(id);
+    if (userData.name.trim().length === 0) {
+      throw new Error("Name cannot be empty");
     }
 
-    async getUserTasks(userId, filters = {}) {
-        if (!this._isValidId(userId)) {
-            throw new Error('Invalid user ID');
-        }
+    if (!this._isValidEmail(userData.email)) {
+      throw new Error("Valid email is required");
+    }
+  }
 
-        const validatedFilters = this._validateTaskFilters(filters);
-        const result = await this.userGateway.getUserTasks(userId, validatedFilters);
-        
-        if (!result) {
-            throw new Error('User not found');
-        }
-        
-        return result;
+  _validatePartialUpdate(updates) {
+    if (
+      updates.name !== undefined &&
+      (!updates.name || updates.name.trim().length === 0)
+    ) {
+      throw new Error("Name cannot be empty");
     }
 
-    _isValidId(id) {
-        return id && !isNaN(parseInt(id));
+    if (updates.email !== undefined && !this._isValidEmail(updates.email)) {
+      throw new Error("Valid email is required");
+    }
+  }
+
+  _validateFilters(filters) {
+    const validatedFilters = {};
+
+    if (filters.role) {
+      validatedFilters.role = filters.role;
     }
 
-    _validateUserData(userData) {
-        if (!userData.name || !userData.email) {
-            throw new Error('Name and email are required');
-        }
-        
-        if (userData.name.trim().length === 0) {
-            throw new Error('Name cannot be empty');
-        }
-        
-        if (!this._isValidEmail(userData.email)) {
-            throw new Error('Valid email is required');
-        }
+    if (filters.search) {
+      validatedFilters.search = filters.search;
     }
 
-    _validatePartialUpdate(updates) {
-        if (updates.name !== undefined && (!updates.name || updates.name.trim().length === 0)) {
-            throw new Error('Name cannot be empty');
-        }
-        
-        if (updates.email !== undefined && !this._isValidEmail(updates.email)) {
-            throw new Error('Valid email is required');
-        }
+    if (filters.limit) {
+      const limit = parseInt(filters.limit);
+      validatedFilters.limit = limit > 0 && limit <= 100 ? limit : 50;
     }
 
-    _validateFilters(filters) {
-        const validatedFilters = {};
-        
-        if (filters.role) {
-            validatedFilters.role = filters.role;
-        }
-        
-        if (filters.search) {
-            validatedFilters.search = filters.search;
-        }
-        
-        if (filters.limit) {
-            const limit = parseInt(filters.limit);
-            validatedFilters.limit = limit > 0 && limit <= 100 ? limit : 50;
-        }
-        
-        if (filters.offset) {
-            const offset = parseInt(filters.offset);
-            validatedFilters.offset = offset >= 0 ? offset : 0;
-        }
-        
-        return validatedFilters;
+    if (filters.offset) {
+      const offset = parseInt(filters.offset);
+      validatedFilters.offset = offset >= 0 ? offset : 0;
     }
 
-    _validateTaskFilters(filters) {
-        const validatedFilters = {};
-        
-        if (filters.task_status) {
-            validatedFilters.task_status = filters.task_status;
-        }
-        
-        if (filters.priority) {
-            validatedFilters.priority = filters.priority;
-        }
-        
-        if (filters.limit) {
-            const limit = parseInt(filters.limit);
-            validatedFilters.limit = limit > 0 && limit <= 100 ? limit : 50;
-        }
-        
-        if (filters.offset) {
-            const offset = parseInt(filters.offset);
-            validatedFilters.offset = offset >= 0 ? offset : 0;
-        }
-        
-        return validatedFilters;
+    return validatedFilters;
+  }
+
+  _validateTaskFilters(filters) {
+    const validatedFilters = {};
+
+    if (filters.task_status) {
+      validatedFilters.task_status = filters.task_status;
     }
 
-    _isValidEmail(email) {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return emailRegex.test(email);
+    if (filters.priority) {
+      validatedFilters.priority = filters.priority;
     }
+
+    if (filters.limit) {
+      const limit = parseInt(filters.limit);
+      validatedFilters.limit = limit > 0 && limit <= 100 ? limit : 50;
+    }
+
+    if (filters.offset) {
+      const offset = parseInt(filters.offset);
+      validatedFilters.offset = offset >= 0 ? offset : 0;
+    }
+
+    return validatedFilters;
+  }
+
+  _isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  }
 }

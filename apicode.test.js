@@ -217,11 +217,22 @@ describe("GET /api/users/:id (New Refactored Endpoint)", () => {
       name: "Test User for ID",
       email: `test_id_${Date.now()}@example.com`,
       role: "user"
+      // Add more fields if required by your UserService/DB (e.g., password: "testpass" if not nullable).
     };
 
     const response = await request(app)
       .post("/api/users")
       .send(userData);
+
+    // NEW: Assert on creation to fail early if POST fails (e.g., validation/DB error).
+    expect(response.status).toBe(201);
+    expect(response.body).toHaveProperty("message", "User Created");
+    expect(response.body).toHaveProperty("user.id");
+
+    // NEW: Log body for debugging if needed (remove after fixing).
+    if (response.status !== 201) {
+      console.log('Creation failed in beforeAll:', response.body);
+    }
 
     testUserId = response.body.user.id;
   });
@@ -271,11 +282,22 @@ describe("PUT /api/users/:id (New Refactored Endpoint)", () => {
       name: "Test User for Update",
       email: `test_update_${Date.now()}@example.com`,
       role: "user"
+      // Add more fields if required (e.g., password: "testpass").
     };
 
     const response = await request(app)
       .post("/api/users")
       .send(userData);
+
+    // NEW: Assert on creation to fail early.
+    expect(response.status).toBe(201);
+    expect(response.body).toHaveProperty("message", "User Created");
+    expect(response.body).toHaveProperty("user.id");
+
+    // NEW: Log for debugging.
+    if (response.status !== 201) {
+      console.log('Creation failed in beforeEach:', response.body);
+    }
 
     testUserId = response.body.user.id;
   });
@@ -329,6 +351,14 @@ describe("PATCH /api/users/:id (New Refactored Endpoint)", () => {
     const response = await request(app)
       .post("/api/users")
       .send(userData);
+
+    // NEW: Add safeguards similar to above.
+    expect(response.status).toBe(201);
+    expect(response.body).toHaveProperty("user.id");
+
+    if (response.status !== 201) {
+      console.log('Creation failed in beforeEach:', response.body);
+    }
 
     testUserId = response.body.user.id;
   });
@@ -409,6 +439,14 @@ describe("GET /api/users/:id/tasks (New Refactored Endpoint)", () => {
     const response = await request(app)
       .post("/api/users")
       .send(userData);
+
+    // NEW: Add safeguards.
+    expect(response.status).toBe(201);
+    expect(response.body).toHaveProperty("user.id");
+
+    if (response.status !== 201) {
+      console.log('Creation failed in beforeAll:', response.body);
+    }
 
     testUserId = response.body.user.id;
   });

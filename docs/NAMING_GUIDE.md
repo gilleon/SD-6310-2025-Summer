@@ -65,24 +65,6 @@ Overview:
 - Markdown Docs:
   - All markdown docs should be UPPER_SNAKE
 
-## Variables & Functions:
-
-- Constants
-  - UPPER_SNAKE_CASE
-  - ex: const MAX_RETRIES = 3;
-- Variables:
-  - camelCase
-  - ex: let retryCount = 0;
-- Functions / Methods:
-  - camelCase
-  - ex: function fetchUserData() { … }
-- Components / Classes:
-  - Pascal Case
-  - ex: class UserService { … }
-- Private Helpers:
-  - \_camelCase
-  - \_triesRemaining() { … }
-
 ## Example:
 
 | Example:                  | Rule:                                    |

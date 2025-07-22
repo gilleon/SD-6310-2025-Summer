@@ -72,7 +72,7 @@ export class UserConnector {
             RETURNING id, user_name, email, role, avatar_url, created_at, updated_at
         `;
     return await this.db.one(query, [
-      userData.name,
+      userData.user_name,
       userData.email,
       userData.role,
       userData.avatar_url,
@@ -87,7 +87,7 @@ export class UserConnector {
             RETURNING id, user_name, email, role, avatar_url, created_at, updated_at
         `;
     return await this.db.one(query, [
-      userData.name,
+      userData.user_name,
       userData.email,
       userData.role,
       userData.avatar_url,

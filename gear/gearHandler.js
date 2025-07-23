@@ -1091,4 +1091,20 @@ const createGearHandlers = (db) => {
   };
 };
 
+export {
+  Gear,
+  GearBooking, 
+  GearUser,
+  GearConnector,
+  GearGateway,
+  BookingGateway,
+  UserGateway,
+  GearService,
+  BookingService,
+  UserService,
+  ValidationError,
+  BusinessRuleError,
+  NotFoundError
+};
+
 export default createGearHandlers;

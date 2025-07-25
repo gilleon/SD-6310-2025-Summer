@@ -12,9 +12,6 @@ function loadSql(name) {
 
 
 export default function recipeRouter(app, db) {
-
-    console.log('Registering recipe endpoints…');
-
     // quick test:
     app.get('/api/recipe/_health', (req, res) => {
         res.json({ ok: true });

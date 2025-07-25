@@ -12,9 +12,6 @@ function loadSql(name) {
 
 
 export default function groceryRouter(app, db) {
-
-    console.log('Registering grocery endpoints…');
-
     // quick test:
     app.get('/api/groceries/_health', (req, res) => {
         res.json({ ok: true });
@@ -24,7 +21,6 @@ export default function groceryRouter(app, db) {
 
     // list all groceries ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––
     app.get("/api/groceries", async (req, res) => {
-        console.log("Fetching grocery list...");
         try {
             const sql = loadSql("grocery_list.sql");
             const list = await db.any(sql);

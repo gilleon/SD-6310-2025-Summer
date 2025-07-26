@@ -2,7 +2,10 @@
 import { createUserService } from '../../users/userFactory.js';
 import db from '../../dbSetup.js';
 
-describe('User Service - Performance Tests', () => {
+// Skip tests if no database connection is available (CI environment)
+const skipIfNoDB = process.env.NODE_ENV === 'test' && !process.env.DATABASE_URL ? describe.skip : describe;
+
+skipIfNoDB('User Service - Performance Tests', () => {
     let userService;
 
     beforeAll(() => {

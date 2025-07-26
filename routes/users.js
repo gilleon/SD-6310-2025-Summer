@@ -14,7 +14,6 @@ export default (userService) => {
                 pagination: result.pagination
             });
         } catch (error) {
-            console.log(error);
             res.status(RESPONSE_CODES.INTERNAL_SERVER_ERROR).json({
                 message: "Unexpected Error :'("
             });
@@ -30,7 +29,6 @@ export default (userService) => {
                 user: user
             });
         } catch (error) {
-            console.log(error);
             
             if (error.message === 'Invalid user ID' || error.message === 'User not found') {
                 return res.status(RESPONSE_CODES.BAD_REQUEST).json({
@@ -53,7 +51,6 @@ export default (userService) => {
                 user: user
             });
         } catch (error) {
-            console.log(error);
             
             if (error.message.includes('required') || error.message.includes('email') || error.message.includes('empty')) {
                 return res.status(RESPONSE_CODES.BAD_REQUEST).json({
@@ -82,7 +79,6 @@ export default (userService) => {
                 user: user
             });
         } catch (error) {
-            console.log(error);
             
             if (error.message.includes('Invalid') || error.message.includes('required') || 
                 error.message.includes('email') || error.message.includes('empty')) {
@@ -112,7 +108,6 @@ export default (userService) => {
                 user: user
             });
         } catch (error) {
-            console.log(error);
             
             if (error.message.includes('Invalid') || error.message.includes('fields') || 
                 error.message.includes('email') || error.message.includes('empty')) {
@@ -142,7 +137,6 @@ export default (userService) => {
                 user: user
             });
         } catch (error) {
-            console.log(error);
             
             if (error.message === 'Invalid user ID') {
                 return res.status(RESPONSE_CODES.BAD_REQUEST).json({

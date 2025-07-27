@@ -3,7 +3,10 @@ import request from 'supertest';
 import app from '../../app.js';
 import db from '../../dbSetup.js';
 
-describe('User API - End-to-End Integration Tests', () => {
+// Skip tests if no database connection is available (CI environment)
+const skipIfNoDB = process.env.NODE_ENV === 'test' && !process.env.DATABASE_URL ? describe.skip : describe;
+
+skipIfNoDB('User API - End-to-End Integration Tests', () => {
     let testUserId;
 
     beforeEach(async () => {

@@ -7,8 +7,6 @@ function loadSql(name) {
 }
 
 export default function fridgeRouter(app, db) {
-    console.log("Registering fridge endpoints...");
-
     // quick test:
     app.get("/api/fridge/_health", (req, res) => {
         res.json({ ok: true });
@@ -19,7 +17,6 @@ export default function fridgeRouter(app, db) {
     // GET all categories
     app.get("/api/fridge/categories", async (req, res) => {
         try {
-            console.log("Fetching all categories...");
             const sql = loadSql("get-categories.sql");
             const categories = await db.any(sql);
             res.json(categories);
@@ -30,7 +27,6 @@ export default function fridgeRouter(app, db) {
     // GET category by id
     app.get("/api/fridge/categories/:id", async (req, res) => {
         try {
-            console.log(`Fetching category with id ${req.params.id}...`);
             const sql = loadSql("get-category-by-id.sql").replace(/:id/g, "$1");
             const category = await db.oneOrNone(sql, [req.params.id]);
             if (!category) return res.status(404).json({ error: "Not Found" });
@@ -43,7 +39,6 @@ export default function fridgeRouter(app, db) {
     // GET all meals
     app.get("/api/fridge/meals", async (req, res) => {
         try {
-            console.log("Fetching all meals...");
             const sql = loadSql("get-meals-all.sql");
             const meals = await db.any(sql);
             res.json(meals);
@@ -55,7 +50,6 @@ export default function fridgeRouter(app, db) {
     // GET meal by id
     app.get("/api/fridge/meals/:id", async (req, res) => {
         try {
-            console.log(`Fetching meal with id ${req.params.id}...`);
             const sql = loadSql("get-meal-by-id.sql").replace(/:id/g, "$1");
             const meal = await db.oneOrNone(sql, [req.params.id]);
             if (!meal) return res.status(404).json({ error: "Not Found" });
@@ -68,7 +62,6 @@ export default function fridgeRouter(app, db) {
     // GET all units
     app.get("/api/fridge/units", async (req, res) => {
         try {
-            console.log("Fetching all units...");
             const sql = loadSql("get-units.sql");
             const units = await db.any(sql);
             res.json(units);
@@ -80,7 +73,6 @@ export default function fridgeRouter(app, db) {
     // GET all photos
     app.get("/api/fridge/photos", async (req, res) => {
         try {
-            console.log("Fetching all photos...");
             const sql = loadSql("get-photos.sql");
             const photos = await db.any(sql);
             res.json(photos);
@@ -92,7 +84,6 @@ export default function fridgeRouter(app, db) {
     // GET all week-days
     app.get("/api/fridge/week-days", async (req, res) => {
         try {
-            console.log("Fetching all week days...");
             const sql = loadSql("get-week-days.sql");
             const weekDays = await db.any(sql);
             res.json(weekDays);
@@ -106,7 +97,6 @@ export default function fridgeRouter(app, db) {
     // GET all recipes in fridge
     app.get("/api/fridge/recipes", async (req, res) => {
         try {
-            console.log("Fetching all recipes...");
             const sql = loadSql("get-recipes-all.sql");
             const recipes = await db.any(sql);
             res.json(recipes);
@@ -118,7 +108,6 @@ export default function fridgeRouter(app, db) {
     // GET recipe by category_id
     app.get("/api/fridge/recipes/category/:category_id", async (req, res) => {
         try {
-            console.log(`Fetching recipes for category_id ${req.params.category_id}...`);
             const sql = loadSql("get-recipes-by-category.sql").replace(/:category_id/g, "$1");
             const recipes = await db.any(sql, [req.params.category_id]);
             res.json(recipes);
@@ -130,7 +119,6 @@ export default function fridgeRouter(app, db) {
     // GET recipe by id
     app.get("/api/fridge/recipes/:id", async (req, res) => {
         try {
-            console.log(`Fetching recipe with id ${req.params.id}...`);
             const sql = loadSql("get-recipe-by-id.sql").replace(/:id/g, "$1");
             const recipe = await db.oneOrNone(sql, [req.params.id]);
             if (!recipe) return res.status(404).json({ error: "Not Found" });
@@ -143,7 +131,6 @@ export default function fridgeRouter(app, db) {
     // GET ingredients for a recipe
     app.get("/api/fridge/recipes/:id/ingredients", async (req, res) => {
         try {
-            console.log(`Fetching ingredients for recipe id ${req.params.id}...`);
             const sql = loadSql("get-ingredients-by-recipe-id.sql").replace(/:id/g, "$1");
             const ingredients = await db.any(sql, [req.params.id]);
             res.json(ingredients);
@@ -155,7 +142,6 @@ export default function fridgeRouter(app, db) {
     // GET directions for a recipe
     app.get("/api/fridge/recipes/:id/directions", async (req, res) => {
         try {
-            console.log(`Fetching directions for recipe id ${req.params.id}...`);
             const sql = loadSql("get-directions-by-recipe-id.sql").replace(/:id/g, "$1");
             const directions = await db.any(sql, [req.params.id]);
             res.json(directions);
@@ -167,7 +153,6 @@ export default function fridgeRouter(app, db) {
     // POST new recipe ( ingredients, directions, highlights, nutrition )
     app.post("/api/fridge/recipes", async (req, res) => {
         try {
-            console.log("Inserting new recipe...");
             const insertSql = loadSql("insert-recipe.sql");
             const result = await db.one(insertSql, {
                 name: req.body.name,
@@ -227,7 +212,6 @@ export default function fridgeRouter(app, db) {
     // PUT update recipe by id
     app.put("/api/fridge/recipes/:id", async (req, res) => {
         try {
-            console.log(`Updating recipe with id ${req.params.id}...`);
             const updateSql = loadSql("update-recipe.sql").replace(/:id/g, "$1");
             const result = await db.none(updateSql, {
                 id: req.params.id,
@@ -285,7 +269,6 @@ export default function fridgeRouter(app, db) {
     // DELETE recipe by id
     app.delete("/api/fridge/recipes/:id", async (req, res) => {
         try {
-            console.log(`Deleting recipe with id ${req.params.id}...`);
             const deleteSql = loadSql("delete-recipe.sql").replace(/:id/g, "$1");
             const result = await db.result(deleteSql, [req.params.id]);
             if (result.rowCount === 0) return res.status(404).json({ error: "Not Found" });
@@ -300,7 +283,6 @@ export default function fridgeRouter(app, db) {
     // GET weekly meal plan
     app.get("/api/fridge/meal-plan", async (req, res) => {
         try {
-            console.log("Fetching weekly meal plan...");
             const sql = loadSql("get-meal-plan.sql");
             const mealPlan = await db.any(sql);
             res.json(mealPlan);
@@ -312,7 +294,6 @@ export default function fridgeRouter(app, db) {
     // POST new meal plan
     app.post("/api/fridge/meal-plan", async (req, res) => {
         try {
-            console.log("Creating new meal plan...");
             const insertSql = loadSql("insert-meal-plan.sql");
             const result = await db.one(insertSql, {
                 week_name: req.body.week_name,
@@ -330,7 +311,6 @@ export default function fridgeRouter(app, db) {
     // PUT update meal plan by id
     app.put("/api/fridge/meal-plan/:id", async (req, res) => {
         try {
-            console.log(`Updating meal plan with id ${req.params.id}...`);
             const updateSql = loadSql("update-meal-plan.sql").replace(/:id/g, "$1");
             const result = await db.none(updateSql, {
                 id: req.params.id,
@@ -349,7 +329,6 @@ export default function fridgeRouter(app, db) {
     // DELETE meal plan by id
     app.delete("/api/fridge/meal-plan/:id", async (req, res) => {
         try {
-            console.log(`Deleting meal plan with id ${req.params.id}...`);
             const deleteSql = loadSql("delete-meal-plan.sql").replace(/:id/g, "$1");
             const result = await db.result(deleteSql, [req.params.id]);
             if (result.rowCount === 0) return res.status(404).json({ error: "Not Found" });
@@ -364,7 +343,6 @@ export default function fridgeRouter(app, db) {
     // GET grocery list
     app.get("/api/fridge/grocery-list", async (req, res) => {
         try {
-            console.log("Fetching grocery list...");
             const sql = loadSql("get-grocery-list.sql");
             const groceryList = await db.any(sql);
             res.json(groceryList);
@@ -376,7 +354,6 @@ export default function fridgeRouter(app, db) {
     // backend
     app.post("/api/fridge/grocery-list", async (req, res) => {
         try {
-            console.log("Adding new grocery item...");
             const insertSql = loadSql("insert-grocery-item.sql");
             const result = await db.one(insertSql, [
                 req.body.name,
@@ -394,7 +371,6 @@ export default function fridgeRouter(app, db) {
     // GET grocery categories
     app.get("/api/fridge/grocery-categories", async (req, res) => {
         try {
-            console.log("Fetching grocery categories...");
             const sql = loadSql("get-grocery-categories.sql");
             const categories = await db.any(sql);
             res.json(categories);
@@ -408,7 +384,6 @@ export default function fridgeRouter(app, db) {
     // GET units
     app.get("/api/fridge/units", async (req, res) => {
         try {
-            console.log("Fetching units...");
             const sql = loadSql("get-units.sql");
             const units = await db.any(sql);
             res.json(units);

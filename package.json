@@ -11,7 +11,8 @@
     "test-once": "node --no-warnings --experimental-vm-modules node_modules/jest/bin/jest.js",
     "reset-local-db": "psql -h localhost -U postgres -d postgres -f ./sql/reset-db.sql",
     "test:db-integrity": "node scripts/check-db-integrity.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -22,9 +23,11 @@
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "eslint": "^9.32.0",
+    "eslint-plugin-react": "^7.37.5",
     "globals": "^16.3.0",
     "jest": "^29.7.0",
     "nodemon": "^3.0.1",
-    "supertest": "^7.1.1"
+    "supertest": "^7.1.1",
+    "typescript-eslint": "^8.38.0"
   }
 }

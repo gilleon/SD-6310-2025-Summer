@@ -256,7 +256,10 @@ function isValidUrl(string) {
   try {
     new URL(string);
     return true;
-  } catch (_) {
+  } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
+      console.error('Invalid URL:', string, error);
+    }
     return false;
   }
 }

@@ -10,7 +10,7 @@ describe('Task Stats API', () => {
             // Try a simple request to see if database works
             const res = await request(app).get('/api/task-stats');
             isDatabaseAvailable = res.status !== 500;
-        } catch (error) {
+        } catch {
             isDatabaseAvailable = false;
         }
     });

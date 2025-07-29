@@ -8,7 +8,7 @@ const handleGetUsers = async (db, req, res) => {
       users = users.filter((user) => user.role === role);
     }
     res.json(users);
-  } catch (error) {
+  } catch {
     res.status(500).json({ error: "Server error :/" });
   }
 };

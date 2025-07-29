@@ -5,8 +5,6 @@ import {
   GearUser,
   GearConnector,
   GearGateway,
-  BookingGateway,
-  UserGateway,
   GearService,
   BookingService,
   UserService,

@@ -1,6 +1,6 @@
 import express from "express";
 import createGearHandlers from "./gear/gearHandler.js";
-import { describe, it, expect, beforeEach, jest } from "@jest/globals";
+import { jest } from "@jest/globals";
 
 const mockDb = {
   none: jest.fn(),

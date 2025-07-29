@@ -151,7 +151,7 @@ const handlePostLead = async (req, res, db) => {
     }
     
     if (phone && phone.trim()) {
-      const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+      const phoneRegex = /^\+?[\d\s\-()]{10,}$/;
       if (!phoneRegex.test(phone.trim())) {
         return res.status(400).json({
           success: false,
@@ -258,7 +258,7 @@ const handlePutLead = async (req, res, db) => {
     }
     
     if (phone && phone.trim()) {
-      const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+      const phoneRegex = /^\+?[\d\s\-()]{10,}$/;
       if (!phoneRegex.test(phone.trim())) {
         return res.status(400).json({
           success: false,
@@ -380,7 +380,7 @@ const handlePatchLead = async (req, res, db) => {
         }
         
         if (key === 'phone' && value && value.trim()) {
-          const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/;
+          const phoneRegex = /^\+?[\d\s\-()]{10,}$/;
           if (!phoneRegex.test(value.trim())) {
             return res.status(400).json({
               success: false,

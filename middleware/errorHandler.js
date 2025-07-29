@@ -1,4 +1,4 @@
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, next) { // eslint-disable-line no-unused-vars
   console.error("Error:", err);
 
   if (err.code === "23503") {

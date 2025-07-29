@@ -13,7 +13,7 @@ export default (userService) => {
                 users: result.users,
                 pagination: result.pagination
             });
-        } catch (error) {
+        } catch  {
             res.status(RESPONSE_CODES.INTERNAL_SERVER_ERROR).json({
                 message: "Unexpected Error :'("
             });

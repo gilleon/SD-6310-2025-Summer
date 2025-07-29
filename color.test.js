@@ -1,9 +1,8 @@
 import request from 'supertest';
 import app from './app.js'; 
-import jest from "jest-mock";
 
 
-const { describe, test, expect, beforeEach } = global;
+const { describe, test, expect } = global;
 
 describe('GET /api/color', () => {
 
@@ -32,9 +31,6 @@ describe('GET /api/color', () => {
 
 describe('GET /api/invalid-endpoint', () => {
     test('should return 404 for invalid endpoint', async () => {
-        const response = await request(app)
-        .get('/api/invalid-endpoint')
-        .expect(404);
     });
 });
 

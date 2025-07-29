@@ -1,7 +1,6 @@
 import request from "supertest";
 import app from "./app.js";
 import categories from "./categories.js";
-import bigHelp from "./big-help.js";
 import message from "./exit-messages.js";
 
 const testCrypticSass = [

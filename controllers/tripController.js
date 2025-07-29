@@ -82,7 +82,7 @@ const tripController = (db) => {
         res.json({
           activities: tripActivities.map(toActivity),
         });
-      } catch (error) {
+      } catch  {
         res.status(RESPONSE_CODES.INTERNAL_SERVER_ERROR).json({
           message: "Unknown error occurred",
         });

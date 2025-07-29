@@ -81,7 +81,7 @@ class LeaseController {
             leaseData.bikeId, 
             leaseData.duration
           );
-        } catch (calcError) {
+        } catch {
           return res.status(400).json({
             error: 'Invalid bike ID',
             message: 'Could not calculate cost - bike not found'
@@ -134,7 +134,7 @@ class LeaseController {
             leaseData.bikeId, 
             leaseData.duration
           );
-        } catch (calcError) {
+        } catch {
           return res.status(400).json({
             error: 'Invalid bike ID',
             message: 'Could not calculate cost - bike not found'

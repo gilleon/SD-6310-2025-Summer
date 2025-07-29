@@ -38,7 +38,7 @@ const handleGetRoutes = async (db, req, res) => {
   const data = {};
   
   try {
-    const { route_type, location, grade, sort_by, sort_order } = req.query;
+    const { route_type, location, grade } = req.query;
     
     // Build WHERE conditions
     const conditions = [];

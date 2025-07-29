@@ -29,7 +29,7 @@ export default (db) => {
     if (layer.route) {
       layer.route.stack.forEach(routeLayer => {
         const originalHandler = routeLayer.handle;
-        routeLayer.handle = (req, res, next) => originalHandler(req, res, db);
+        routeLayer.handle = (req, res) => originalHandler(req, res, db);
       });
     }
   });

@@ -15,18 +15,18 @@ const pgPromise = pgp({
 
 const databaseName = process.env.DATABASE_NAME || "postgres";
 const userName = process.env.USER_NAME || "postgres";
-const password = process.env.PASSWORD;
+const password = process.env.PASSWORD || "";
 const host = process.env.HOST || "localhost";
 
 const isTestEnvironment =
   process.env.NODE_ENV === "test" || process.env.JEST_WORKER_ID !== undefined;
 
-if (!password) {
-  console.error("Database password not provided in environment variables");
-  if (!isTestEnvironment) {
-    process.exit(1);
-  }
-}
+// if (!password) {
+//   console.error("Database password not provided in environment variables");
+//   if (!isTestEnvironment) {
+//     process.exit(1);
+//   }
+// }
 
 const connection = {
   host: host,

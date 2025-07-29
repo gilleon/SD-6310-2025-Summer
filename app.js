@@ -4,7 +4,7 @@ import { getListings } from "./listingsService.js";
 import booksRouter from "./routes/book-journal/books.js";
 import readersRouter from "./routes/book-journal/readers.js";
 import reviewsRouter from "./routes/book-journal/reviews.js";
-import categories from "./categories.js";
+// import categories from "./categories.js";
 import climbingRouter from "./routes/climbing.js";
 import quotes from "./routes/quotes.js";
 import db from "./dbSetup.js";
@@ -317,7 +317,7 @@ app.get("/api/joke", (req, res) => {
       category: randomJoke.category,
       timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch {
     res.status(500).json({
       error: "Internal server error",
       message: "Failed to retrieve joke",
